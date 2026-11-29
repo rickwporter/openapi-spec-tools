@@ -750,8 +750,6 @@ ask_ai:
         subcommandId: ask_ai_voice
     -   name: voice-token
         operationId: postAsk_aiVoice_token
-        pagination:
-            itemProperty: data
 ask_ai_attachments:
     description: Manage ask-ai attachments
     operations:
@@ -1012,8 +1010,6 @@ auth_impersonate:
         operationId: postAuthImpersonate
     -   name: delete
         operationId: deleteAuthImpersonateToken
-        pagination:
-            itemProperty: data
     -   name: show
         operationId: getAuthImpersonate
 auth_office_addin:
@@ -1290,8 +1286,6 @@ changelog_entries:
     operations:
     -   name: create
         operationId: postChangelog_entries
-        pagination:
-            itemProperty: data
     -   name: list
         operationId: getChangelog_entries
         pagination:
@@ -1861,16 +1855,12 @@ comms_hub:
     operations:
     -   name: approval-preview
         operationId: postComms_hubApproval_preview
-        pagination:
-            itemProperty: data
     -   name: approval-requests
         subcommandId: comms_hub_approval_requests
     -   name: audiences
         subcommandId: comms_hub_audiences
     -   name: campaign-membership
         operationId: patchComms_hubCampaign_membership
-        pagination:
-            itemProperty: data
     -   name: campaigns
         subcommandId: comms_hub_campaigns
     -   name: dashboard
@@ -1886,10 +1876,8 @@ comms_hub_approval_requests:
             itemProperty: data
             pageStart: page
             pageSize: per_page
-    -   name: list
+    -   name: show
         operationId: getComms_hubApproval_requestsId
-        pagination:
-            itemProperty: data
 comms_hub_audiences:
     description: Manage comms-hub audiences
     operations:
@@ -1899,10 +1887,8 @@ comms_hub_audiences:
             itemProperty: data
             pageStart: page
             pageSize: per_page
-    -   name: list
+    -   name: show
         operationId: getComms_hubAudiencesId
-        pagination:
-            itemProperty: data
 comms_hub_campaigns:
     description: Manage comms-hub campaigns
     operations:
@@ -1912,21 +1898,15 @@ comms_hub_campaigns:
         operationId: getComms_hubCampaigns
         pagination:
             itemProperty: data
-    -   name: list
+    -   name: show
         operationId: getComms_hubCampaignsId
-        pagination:
-            itemProperty: data
 comms_hub_campaigns_follows:
     description: Manage comms-hub campaigns follows
     operations:
     -   name: create
         operationId: postComms_hubCampaignsIdFollows
-        pagination:
-            itemProperty: data
     -   name: delete
         operationId: deleteComms_hubCampaignsIdFollowsTrigger_id
-        pagination:
-            itemProperty: data
 comms_hub_publications:
     description: Manage comms-hub publications
     operations:
@@ -1938,10 +1918,8 @@ comms_hub_publications:
             itemProperty: data
             pageStart: page
             pageSize: per_page
-    -   name: list
+    -   name: show
         operationId: getComms_hubPublicationsId
-        pagination:
-            itemProperty: data
 comms_hub_publications_issues:
     description: Manage comms-hub publications issues
     operations:
@@ -1951,17 +1929,14 @@ comms_hub_publications_issues:
             itemProperty: data
             pageStart: page
             pageSize: per_page
-    -   name: list
+    -   name: show
         operationId: getComms_hubPublicationsPublication_idIssuesId
-        pagination:
-            itemProperty: data
 communications:
     description: Manage communications
     operations:
     -   name: action-outcomes
         operationId: getCommunicationsAction-outcomesTarget_kindTarget_id
         pagination:
-            itemProperty: data
             pageStart: page
     -   name: delegated-reviews
         subcommandId: communications_delegated_reviews
@@ -1969,8 +1944,6 @@ communications:
         subcommandId: communications_delivery
     -   name: experiments
         operationId: getCommunicationsExperimentsIssue_id
-        pagination:
-            itemProperty: data
     -   name: sms
         subcommandId: communications_sms
     -   name: whatsapp
@@ -1980,12 +1953,8 @@ communications_delegated_reviews:
     operations:
     -   name: approve
         operationId: postCommunicationsDelegated_reviewsKindIdApprove
-        pagination:
-            itemProperty: data
     -   name: decline
         operationId: postCommunicationsDelegated_reviewsKindIdDecline
-        pagination:
-            itemProperty: data
     -   name: list
         operationId: getCommunicationsDelegated_reviews
         pagination:
@@ -1995,20 +1964,12 @@ communications_delivery:
     operations:
     -   name: create
         operationId: postCommunicationsDeliveryTarget_kindTarget_id
-        pagination:
-            itemProperty: data
-    -   name: list
-        operationId: getCommunicationsDeliveryTarget_kindTarget_id
-        pagination:
-            itemProperty: data
     -   name: reconcile
         operationId: postCommunicationsDeliveryTarget_kindTarget_idIdReconcile
-        pagination:
-            itemProperty: data
     -   name: retry
         operationId: postCommunicationsDeliveryTarget_kindTarget_idIdRetry
-        pagination:
-            itemProperty: data
+    -   name: show
+        operationId: getCommunicationsDeliveryTarget_kindTarget_id
     -   name: whatsapp
         subcommandId: communications_delivery_whatsapp
 communications_delivery_whatsapp:
@@ -2016,16 +1977,10 @@ communications_delivery_whatsapp:
     operations:
     -   name: reconcile
         operationId: postCommunicationsDeliveryTarget_kindTarget_idWhatsappIdReconcile
-        pagination:
-            itemProperty: data
     -   name: retry
         operationId: postCommunicationsDeliveryTarget_kindTarget_idWhatsappIdRetry
-        pagination:
-            itemProperty: data
     -   name: send
         operationId: postCommunicationsDeliveryTarget_kindTarget_idWhatsappSend
-        pagination:
-            itemProperty: data
 communications_sms:
     description: Manage communications sms
     operations:
@@ -2038,23 +1993,15 @@ communications_sms:
             pageStart: page
     -   name: reconcile
         operationId: postCommunicationsSmsBroadcast_idIdReconcile
-        pagination:
-            itemProperty: data
     -   name: reply
         operationId: postCommunicationsSmsBroadcast_idIdReply
-        pagination:
-            itemProperty: data
     -   name: retry
         operationId: postCommunicationsSmsBroadcast_idIdRetry
-        pagination:
-            itemProperty: data
 communications_sms_held:
     description: Manage communications sms held
     operations:
     -   name: dismiss
         operationId: postCommunicationsSmsHeldIdDismiss
-        pagination:
-            itemProperty: data
     -   name: list
         operationId: getCommunicationsSmsHeld
         pagination:
@@ -2062,8 +2009,6 @@ communications_sms_held:
             pageStart: page
     -   name: resolve
         operationId: postCommunicationsSmsHeldIdResolve
-        pagination:
-            itemProperty: data
 communications_whatsapp:
     description: Manage communications whatsapp
     operations:
@@ -2072,14 +2017,10 @@ communications_whatsapp:
 communications_whatsapp_preference:
     description: Manage communications whatsapp preference
     operations:
-    -   name: list
+    -   name: show
         operationId: getCommunicationsWhatsappPreference
-        pagination:
-            itemProperty: data
     -   name: update
         operationId: patchCommunicationsWhatsappPreference
-        pagination:
-            itemProperty: data
 company_store:
     description: Manage company-store
     operations:
@@ -4273,8 +4214,6 @@ news_feed_smes:
     operations:
     -   name: by-topic
         operationId: getNews-feedSmesBy_topic
-        pagination:
-            itemProperty: data
     -   name: gaps
         operationId: getNews-feedSmesGaps
         pagination:
@@ -4596,38 +4535,24 @@ process_run_requests_approval:
     operations:
     -   name: decision
         operationId: decideProcessApprovalRequest
-        pagination:
-            itemProperty: data
-    -   name: list
+    -   name: show
         operationId: getProcessApprovalRequest
-        pagination:
-            itemProperty: data
 process_run_requests_input:
     description: Manage process-run-requests input
     operations:
     -   name: confirm
         operationId: confirmProcessInputAnswers
-        pagination:
-            itemProperty: data
-    -   name: list
-        operationId: getProcessInputRequest
-        pagination:
-            itemProperty: data
     -   name: review
         operationId: reviewProcessInputAnswers
-        pagination:
-            itemProperty: data
+    -   name: show
+        operationId: getProcessInputRequest
 profile:
     description: Manage profile
     operations:
     -   name: actions
         operationId: postProfileActions
-        pagination:
-            itemProperty: data
     -   name: bulk
         operationId: patchProfileBulk
-        pagination:
-            itemProperty: data
     -   name: show
         operationId: getProfile
 recipient_group_parameters:
@@ -5586,18 +5511,12 @@ shift_marketplace_direct_offers:
     operations:
     -   name: accept
         operationId: postShift_marketplaceDirect_offersIdAccept
-        pagination:
-            itemProperty: data
     -   name: cancel
         operationId: postShift_marketplaceDirect_offersIdCancel
-        pagination:
-            itemProperty: data
     -   name: create
         operationId: postShift_marketplaceDirect_offers
     -   name: decline
         operationId: postShift_marketplaceDirect_offersIdDecline
-        pagination:
-            itemProperty: data
     -   name: list
         operationId: getShift_marketplaceDirect_offers
         pagination:
@@ -6266,8 +6185,6 @@ training_courses_lessons_help:
         operationId: postTrainingCoursesCourse_idLessonsLesson_idHelpKind
     -   name: source
         operationId: getTrainingCoursesCourse_idLessonsLesson_idHelpSource
-        pagination:
-            itemProperty: data
 training_courses_lessons_practice:
     description: Manage training courses lessons practice
     operations:
