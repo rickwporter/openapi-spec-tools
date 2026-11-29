@@ -31,11 +31,14 @@ from openapi_spec_tools.utils import short_ref
 from openapi_spec_tools.utils import unroll
 from openapi_spec_tools.utils import write_oas
 from tests.constants import ALL_OF
+from tests.constants import COMPONENTS
 from tests.constants import DESC
 from tests.constants import FORMAT
 from tests.constants import ITEMS
+from tests.constants import PARAMS
 from tests.constants import PROPS
 from tests.constants import REFS
+from tests.constants import SCHEMAS
 from tests.constants import TITLE
 from tests.constants import TYPE
 from tests.constants import X_REF
@@ -800,35 +803,73 @@ def test_remove_property():
     assert expected == remove_property(original, "d")
 
 
-def test_add_models_merges_sections() -> None:
-    schema = {"openapi": "3.0.3", OasField.COMPONENTS: {OasField.SCHEMAS: {"Local": {TYPE: "object"}}}}
+def test_add_models_merges_sections(caplog: pytest.LogCaptureFixture) -> None:
+    schema = {"openapi": "3.0.3", COMPONENTS: {SCHEMAS: {"Local": {TYPE: "object"}}}}
     pet = {TYPE: "object", PROPS: {"id": {TYPE: "integer"}}}
     page_size = {"name": "pageSize", "in": "query", "schema": {TYPE: "integer"}}
-    add_models(schema, {OasField.SCHEMAS: {"Pet": pet}, OasField.PARAMS: {"PageSize": page_size}})
+    with caplog.at_level("WARNING", logger="oas.utils"):
+        add_models(schema, {SCHEMAS: {"Pet": pet}, PARAMS: {"PageSize": page_size}})
 
-    components = schema[OasField.COMPONENTS]
+    components = schema[COMPONENTS]
     assert schema["openapi"] == "3.0.3"
-    assert components[OasField.SCHEMAS]["Local"] == {TYPE: "object"}
-    assert components[OasField.SCHEMAS]["Pet"] is pet
-    assert components[OasField.PARAMS]["PageSize"] is page_size
+    assert components[SCHEMAS]["Local"] == {TYPE: "object"}
+    assert components[SCHEMAS]["Pet"] is pet
+    assert components[PARAMS]["PageSize"] is page_size
+    assert [] == caplog.records
 
 
-def test_add_models_replaces_existing_name() -> None:
-    schema = {OasField.COMPONENTS: {OasField.SCHEMAS: {"Pet": {TYPE: "object"}, "Error": {TYPE: "object"}}}}
+def test_add_models_replaces_existing_name(caplog: pytest.LogCaptureFixture) -> None:
+    schema = {COMPONENTS: {SCHEMAS: {"Pet": {TYPE: "object"}, "Error": {TYPE: "object"}}}}
     replacement = {TYPE: "string"}
-    add_models(schema, {OasField.SCHEMAS: {"Pet": replacement}})
+    with caplog.at_level("WARNING", logger="oas.utils"):
+        add_models(schema, {SCHEMAS: {"Pet": replacement}})
 
-    schemas = schema[OasField.COMPONENTS][OasField.SCHEMAS]
+    schemas = schema[COMPONENTS][SCHEMAS]
     assert schemas["Pet"] is replacement
     assert schemas["Error"] == {TYPE: "object"}
+    assert [("WARNING", f"Overwriting {SCHEMAS} models for Pet")] == [
+        (record.levelname, record.message) for record in caplog.records
+    ]
+
+
+def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> None:
+    schema = {
+        COMPONENTS: {
+            SCHEMAS: {"Pet": {TYPE: "object"}, "Error": {TYPE: "object"}},
+            PARAMS: {"Limit": {"name": "limit"}},
+        },
+    }
+    with caplog.at_level("WARNING", logger="oas.utils"):
+        add_models(
+            schema,
+            {
+                SCHEMAS: {
+                    "Pet": {TYPE: "string"},
+                    "Error": {TYPE: "string"},
+                    "Owner": {TYPE: "object"},
+                },
+                PARAMS: {"Limit": {"name": "pageSize"}, "Offset": {"name": "offset"}},
+            },
+        )
+
+    logged: dict[str, set[str]] = {}
+    for record in caplog.records:
+        assert record.levelname == "WARNING"
+        assert record.name == "oas.utils"
+        prefix, listed = record.message.split(" models for ", 1)
+        logged[prefix.removeprefix("Overwriting ")] = set(listed.split(", "))
+    assert logged == {
+        f"{SCHEMAS}": {"Error", "Pet"},
+        f"{PARAMS}": {"Limit"},
+    }
 
 
 def test_add_models_creates_components() -> None:
     schema = {"openapi": "3.0.3"}
     pet = {TYPE: "object"}
-    add_models(schema, {OasField.SCHEMAS: {"Pet": pet}})
+    add_models(schema, {SCHEMAS: {"Pet": pet}})
 
-    assert schema[OasField.COMPONENTS][OasField.SCHEMAS]["Pet"] is pet
+    assert schema[COMPONENTS][SCHEMAS]["Pet"] is pet
 
 
 def test_replace_references_updates_nested_refs() -> None:
