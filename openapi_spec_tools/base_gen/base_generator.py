@@ -33,10 +33,10 @@ from openapi_spec_tools.constants import NULL_TYPES
 from openapi_spec_tools.expand import expand_schema
 from openapi_spec_tools.flatten import flatten_schema
 from openapi_spec_tools.flatten import is_simple_type
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import ContentType
 from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import _or
-from openapi_spec_tools.utils import get_logger
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import reference_classname
 

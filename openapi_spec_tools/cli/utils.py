@@ -22,7 +22,7 @@ from openapi_spec_tools.layout import LayoutNode
 from openapi_spec_tools.layout import file_to_tree
 from openapi_spec_tools.layout import open_layout
 from openapi_spec_tools.layout import write_layout
-from openapi_spec_tools.utils import get_logger
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.utils import open_oas
 
 # Common argument definition

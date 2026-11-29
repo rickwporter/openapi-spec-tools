@@ -1,6 +1,5 @@
 """Utilties for analyzing and manipulating OpenAPI specifications."""
 import json
-import logging
 from copy import deepcopy
 from itertools import zip_longest
 from pathlib import Path
@@ -8,10 +7,11 @@ from typing import Any
 
 import yaml
 
-from openapi_spec_tools.constants import LOG_CLASS
 from openapi_spec_tools.constants import NULL_TYPES
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import OasField
 
+logger = get_logger(__name__)
 
 def _or(*args) -> Any:
     """Select the first non-None argument.
@@ -752,6 +752,9 @@ def add_models(schema: dict[str, Any], models: dict[str, Any]) -> None:
     components = schema.setdefault(OasField.COMPONENTS.value, {})
     for component, values in models.items():
         current = components.setdefault(component, {})
+        existing = {name for name in values if name in current}
+        if existing:
+            logger.warning(f"Overwriting {component} models for {', '.join(existing)}")
         current.update(values)
 
 
@@ -770,12 +773,3 @@ def replace_references(schema: dict[str, Any], replacements: dict[str, str]) -> 
                 _walk(item)
 
     _walk(schema)
-
-
-def get_logger(name: str) -> logging.Logger:
-    """Return a logger with the package prefix shortened.
-
-    For example, `openapi_spec_tools.utils` becomes `oas.utils`.
-    """
-    log_name = name.replace(__package__, LOG_CLASS)
-    return logging.getLogger(log_name)
