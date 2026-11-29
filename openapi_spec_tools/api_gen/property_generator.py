@@ -10,8 +10,8 @@ from openapi_spec_tools.flatten import apply_any_of
 from openapi_spec_tools.flatten import apply_one_of
 from openapi_spec_tools.flatten import flatten_collection
 from openapi_spec_tools.layout import LayoutNode
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import get_logger
 
 logger = get_logger(__name__)
 

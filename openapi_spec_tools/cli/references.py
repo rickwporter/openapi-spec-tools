@@ -21,10 +21,10 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import add_models
 from openapi_spec_tools.utils import find_references
-from openapi_spec_tools.utils import get_logger
 from openapi_spec_tools.utils import map_models
 from openapi_spec_tools.utils import replace_references
 from openapi_spec_tools.utils import unmap_models

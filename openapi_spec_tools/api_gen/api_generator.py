@@ -17,8 +17,8 @@ from openapi_spec_tools.base_gen import quoted
 from openapi_spec_tools.base_gen import simple_escape
 from openapi_spec_tools.base_gen import to_snake_case
 from openapi_spec_tools.layout import LayoutNode
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import get_logger
 
 DEFAULT_VAR_LOG_LEVEL = "API_LOG_LEVEL"
 DEFAULT_VALUE_LOG_LEVEL = "info"

@@ -11,10 +11,10 @@ from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import DEFAULT_START
 from openapi_spec_tools.layout.utils import path_to_parts
+from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import ContentType
 from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import _or
-from openapi_spec_tools.utils import get_logger
 from openapi_spec_tools.utils import operation_id
 
 CREATE = "create"
