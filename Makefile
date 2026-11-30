@@ -81,7 +81,7 @@ cov: ## Run unit tests with code coverage measurments (use TEST_TARGET to scope)
 ###########
 ##@ Examples
 example-all: ## Complete cycle on all examples
-	@for dname in $(EXAMPLE_GEN_DIRS); do \
+	@for dname in $(EXAMPLE_DIRS); do \
 		echo "Entering $${dname}" && make -C $${dname} all || exit 1; \
 	done
 
