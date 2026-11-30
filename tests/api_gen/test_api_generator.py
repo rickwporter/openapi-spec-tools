@@ -1,12 +1,12 @@
 import pytest
 
 from openapi_spec_tools.layout.types import LayoutNode
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
 from tests.api_gen.helpers import TestApiGenerator
 from tests.constants import DESC
 from tests.constants import ENUM
+from tests.constants import PATHS
 from tests.constants import REQUIRED
 from tests.constants import SUM
 from tests.constants import X_REF
@@ -92,7 +92,7 @@ def test_command_infra_arguments(
 
 def test_op_path_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = TestApiGenerator(package_name="api_package", oas=oas)
     path_params = uut.op_params(op, "path")
@@ -115,7 +115,7 @@ def test_op_path_arguments():
 
 def test_op_query_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = TestApiGenerator(package_name="api_package", oas=oas)
     query_params = uut.op_params(op, "query")

@@ -1,15 +1,15 @@
 from openapi_spec_tools.api_gen.flat_generator import FlatApiGenerator
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.utils import file_to_tree
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
+from tests.constants import PATHS
 from tests.helpers import asset_filename
 
 
 def test_op_body_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = FlatApiGenerator(package_name="api_package", oas=oas)
     body_params = uut.op_body_settable_properties(op)

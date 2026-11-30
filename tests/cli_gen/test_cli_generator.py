@@ -8,9 +8,9 @@ from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import file_to_tree
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
+from tests.constants import PATHS
 from tests.helpers import asset_filename
 
 S1 = '\n    '
@@ -67,7 +67,7 @@ def test_app_definition():
 
 def test_op_path_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = CliGenerator(package_name="cli_package", oas=oas)
     path_params = uut.op_params(op, "path")
@@ -105,7 +105,7 @@ def test_op_path_arguments():
 
 def test_op_query_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = CliGenerator(package_name="cli_package", oas=oas)
     query_params = uut.op_params(op, "query")
@@ -207,7 +207,7 @@ def test_op_query_arguments():
 
 def test_op_body_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = CliGenerator(package_name="cli_package", oas=oas)
     body_params = uut.op_body_settable_properties(op)
@@ -378,7 +378,7 @@ def test_op_infra_arguments(command, has_details):
 
 def test_op_check_missing():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = CliGenerator(package_name="cli_package", oas=oas)
     query_params = uut.op_params(op, "query")

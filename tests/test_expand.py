@@ -4,6 +4,19 @@ import pytest
 
 from openapi_spec_tools.expand import expand_schema
 from openapi_spec_tools.expand import merge_schema
+from tests.constants import ALL_OF
+from tests.constants import DESC
+from tests.constants import ENUM
+from tests.constants import FORMAT
+from tests.constants import ITEMS
+from tests.constants import ONE_OF
+from tests.constants import PROPS
+from tests.constants import REFS
+from tests.constants import REQUIRED
+from tests.constants import SCHEMAS
+from tests.constants import TYPE
+from tests.constants import X_ENUM
+from tests.constants import X_REF
 
 
 @pytest.mark.parametrize(
@@ -11,46 +24,46 @@ from openapi_spec_tools.expand import merge_schema
     [
         pytest.param(
             {
-                "type": "object",
-                "description": "base",
-                "properties": {
-                    "id": {"type": "integer"},
-                    "name": {"type": "string", "format": "password"},
+                TYPE: "object",
+                DESC: "base",
+                PROPS: {
+                    "id": {TYPE: "integer"},
+                    "name": {TYPE: "string", FORMAT: "password"},
                 },
-                "required": ["id", "name"],
+                REQUIRED: ["id", "name"],
             },
             {
-                "description": "overlay",
-                "properties": {"name": {"type": "string", "description": "user"}},
-                "required": ["name", "tag"],
+                DESC: "overlay",
+                PROPS: {"name": {TYPE: "string", DESC: "user"}},
+                REQUIRED: ["name", "tag"],
             },
             {
-                "type": "object",
-                "description": "overlay",
-                "properties": {
-                    "id": {"type": "integer"},
-                    "name": {"type": "string", "description": "user"},
+                TYPE: "object",
+                DESC: "overlay",
+                PROPS: {
+                    "id": {TYPE: "integer"},
+                    "name": {TYPE: "string", DESC: "user"},
                 },
-                "required": ["id", "name", "tag"],
+                REQUIRED: ["id", "name", "tag"],
             },
             id="replace-and-combine",
         ),
         pytest.param(
-            {"type": "object"},
-            {"properties": {"name": {"type": "string"}}, "required": ["name"]},
-            {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]},
+            {TYPE: "object"},
+            {PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]},
             id="missing-base",
         ),
         pytest.param(
-            {"type": "object", "properties": {"name": {"type": "string"}}},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}},
             {},
-            {"type": "object", "properties": {"name": {"type": "string"}}},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}},
             id="empty-overlay",
         ),
         pytest.param(
-            {"properties": {"name": {"type": "string"}}, "required": ["name"]},
-            {"properties": "bad", "required": "name"},
-            {"properties": "bad", "required": "name"},
+            {PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]},
+            {PROPS: "bad", REQUIRED: "name"},
+            {PROPS: "bad", REQUIRED: "name"},
             id="non-collection",
         ),
     ],
@@ -60,33 +73,33 @@ def test_merge_schema(base: dict[str, Any], overlay: dict[str, Any], expected: d
 
 
 def test_merge_schema_copies() -> None:
-    base = {"properties": {"name": {"type": "string"}}, "required": ["name"]}
-    overlay = {"properties": {"tag": {"type": "string"}}, "required": ["tag"]}
+    base = {PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]}
+    overlay = {PROPS: {"tag": {TYPE: "string"}}, REQUIRED: ["tag"]}
     merged = merge_schema(base, overlay)
 
-    merged["properties"]["name"]["type"] = "integer"
-    merged["required"].append("extra")
+    merged[PROPS]["name"][TYPE] = "integer"
+    merged[REQUIRED].append("extra")
 
-    assert base == {"properties": {"name": {"type": "string"}}, "required": ["name"]}
-    assert overlay == {"properties": {"tag": {"type": "string"}}, "required": ["tag"]}
+    assert base == {PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]}
+    assert overlay == {PROPS: {"tag": {TYPE: "string"}}, REQUIRED: ["tag"]}
 
 
 PET_COMPONENTS = {
-    "schemas": {
+    SCHEMAS: {
         "Pet": {
-            "type": "object",
-            "description": "A pet",
-            "properties": {"id": {"type": "integer"}, "name": {"type": "string"}},
-            "required": ["name"],
+            TYPE: "object",
+            DESC: "A pet",
+            PROPS: {"id": {TYPE: "integer"}, "name": {TYPE: "string"}},
+            REQUIRED: ["name"],
         },
         "ComposedPet": {
-            "description": "Pet plus extra",
-            "allOf": [
-                {"$ref": "#/components/schemas/Pet"},
+            DESC: "Pet plus extra",
+            ALL_OF: [
+                {REFS: "#/components/schemas/Pet"},
                 {
-                    "type": "object",
-                    "required": ["tag"],
-                    "properties": {"tag": {"type": "string"}},
+                    TYPE: "object",
+                    REQUIRED: ["tag"],
+                    PROPS: {"tag": {TYPE: "string"}},
                 },
             ],
         },
@@ -94,17 +107,17 @@ PET_COMPONENTS = {
 }
 
 LOOP_COMPONENTS = {
-    "schemas": {
+    SCHEMAS: {
         "LoopA": {
-            "allOf": [
-                {"$ref": "#/components/schemas/LoopB"},
-                {"type": "object", "properties": {"fromA": {"type": "string"}}},
+            ALL_OF: [
+                {REFS: "#/components/schemas/LoopB"},
+                {TYPE: "object", PROPS: {"fromA": {TYPE: "string"}}},
             ],
         },
         "LoopB": {
-            "allOf": [
-                {"$ref": "#/components/schemas/LoopA"},
-                {"type": "object", "properties": {"fromB": {"type": "integer"}}},
+            ALL_OF: [
+                {REFS: "#/components/schemas/LoopA"},
+                {TYPE: "object", PROPS: {"fromB": {TYPE: "integer"}}},
             ],
         },
         "LoopC": [],
@@ -112,52 +125,52 @@ LOOP_COMPONENTS = {
 }
 
 EXPANDED_PET = {
-    "type": "object",
-    "description": "A pet",
-    "properties": {
-        "id": {"type": "integer", "x-reference": "Pet"},
-        "name": {"type": "string", "x-reference": "Pet"},
+    TYPE: "object",
+    DESC: "A pet",
+    PROPS: {
+        "id": {TYPE: "integer", X_REF: "Pet"},
+        "name": {TYPE: "string", X_REF: "Pet"},
     },
-    "required": ["name"],
-    "x-reference": "Pet",
+    REQUIRED: ["name"],
+    X_REF: "Pet",
 }
 
 ENUM_COMPONENTS = {
-    "schemas": {
+    SCHEMAS: {
         "Status": {
-            "type": "string",
-            "enum": ["open", "closed"],
+            TYPE: "string",
+            ENUM: ["open", "closed"],
         },
         "EmptyStatus": {
-            "type": "string",
-            "enum": [],
+            TYPE: "string",
+            ENUM: [],
         },
         "BadStatus": {
-            "type": "string",
-            "enum": "open",
+            TYPE: "string",
+            ENUM: "open",
         },
         "LabeledStatus": {
-            "description": "A labeled status",
-            "allOf": [
-                {"$ref": "#/components/schemas/Status"},
-                {"description": "labeled"},
+            DESC: "A labeled status",
+            ALL_OF: [
+                {REFS: "#/components/schemas/Status"},
+                {DESC: "labeled"},
             ],
         },
         "Pet": {
-            "type": "object",
-            "properties": {
-                "status": {"$ref": "#/components/schemas/Status"},
-                "name": {"type": "string"},
+            TYPE: "object",
+            PROPS: {
+                "status": {REFS: "#/components/schemas/Status"},
+                "name": {TYPE: "string"},
             },
         },
     }
 }
 
 EXPANDED_STATUS = {
-    "type": "string",
-    "enum": ["open", "closed"],
-    "x-reference": "Status",
-    "x-enum": "Status",
+    TYPE: "string",
+    ENUM: ["open", "closed"],
+    X_REF: "Status",
+    X_ENUM: "Status",
 }
 
 
@@ -167,272 +180,272 @@ EXPANDED_STATUS = {
         pytest.param(None, {}, None, {}, id="none"),
         pytest.param({}, {}, None, {}, id="empty"),
         pytest.param(
-            {"type": "object", "properties": {"name": {"type": "string"}}},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}},
             {},
             None,
-            {"type": "object", "properties": {"name": {"type": "string"}}},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}},
             id="plain",
         ),
-        pytest.param({"$ref": "#/components/schemas/Pet"}, PET_COMPONENTS, None, EXPANDED_PET, id="ref"),
+        pytest.param({REFS: "#/components/schemas/Pet"}, PET_COMPONENTS, None, EXPANDED_PET, id="ref"),
         pytest.param(
-            {"$ref": "#/components/schemas/Missing"},
+            {REFS: "#/components/schemas/Missing"},
             PET_COMPONENTS,
             None,
-            {"$ref": "#/components/schemas/Missing"},
+            {REFS: "#/components/schemas/Missing"},
             id="missing-ref",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Missing", "description": "still here"},
+            {REFS: "#/components/schemas/Missing", DESC: "still here"},
             PET_COMPONENTS,
             None,
-            {"$ref": "#/components/schemas/Missing", "description": "still here"},
+            {REFS: "#/components/schemas/Missing", DESC: "still here"},
             id="missing-ref-sibling",
         ),
         pytest.param(
-            {"type": "object", "properties": {"pet": {"$ref": "#/components/schemas/Missing"}}},
+            {TYPE: "object", PROPS: {"pet": {REFS: "#/components/schemas/Missing"}}},
             PET_COMPONENTS,
             None,
-            {"type": "object", "properties": {"pet": {"$ref": "#/components/schemas/Missing"}}},
+            {TYPE: "object", PROPS: {"pet": {REFS: "#/components/schemas/Missing"}}},
             id="missing-property-ref",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Pet", "description": "Custom pet"},
+            {REFS: "#/components/schemas/Pet", DESC: "Custom pet"},
             PET_COMPONENTS,
             None,
-            {**EXPANDED_PET, "description": "Custom pet"},
+            {**EXPANDED_PET, DESC: "Custom pet"},
             id="ref-sibling",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/ComposedPet"},
+            {REFS: "#/components/schemas/ComposedPet"},
             PET_COMPONENTS,
             None,
             {
-                "type": "object",
-                "description": "Pet plus extra",
-                "properties": {
-                    "id": {"type": "integer", "x-reference": "Pet"},
-                    "name": {"type": "string", "x-reference": "Pet"},
-                    "tag": {"type": "string", "x-reference": "ComposedPet"},
+                TYPE: "object",
+                DESC: "Pet plus extra",
+                PROPS: {
+                    "id": {TYPE: "integer", X_REF: "Pet"},
+                    "name": {TYPE: "string", X_REF: "Pet"},
+                    "tag": {TYPE: "string", X_REF: "ComposedPet"},
                 },
-                "required": ["name", "tag"],
-                "x-reference": "ComposedPet",
+                REQUIRED: ["name", "tag"],
+                X_REF: "ComposedPet",
             },
             id="allOf",
         ),
         pytest.param(
-            PET_COMPONENTS["schemas"]["ComposedPet"],
+            PET_COMPONENTS[SCHEMAS]["ComposedPet"],
             PET_COMPONENTS,
             None,
             {
-                "type": "object",
-                "description": "Pet plus extra",
-                "properties": {
-                    "id": {"type": "integer", "x-reference": "Pet"},
-                    "name": {"type": "string", "x-reference": "Pet"},
-                    "tag": {"type": "string"},
+                TYPE: "object",
+                DESC: "Pet plus extra",
+                PROPS: {
+                    "id": {TYPE: "integer", X_REF: "Pet"},
+                    "name": {TYPE: "string", X_REF: "Pet"},
+                    "tag": {TYPE: "string"},
                 },
-                "required": ["name", "tag"],
-                "x-reference": "Pet",
+                REQUIRED: ["name", "tag"],
+                X_REF: "Pet",
             },
             id="allOf-inline",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Owned"},
+            {REFS: "#/components/schemas/Owned"},
             {
-                "schemas": {
-                    **PET_COMPONENTS["schemas"],
+                SCHEMAS: {
+                    **PET_COMPONENTS[SCHEMAS],
                     "Owned": {
-                        "type": "object",
-                        "properties": {
-                            "pet": {"$ref": "#/components/schemas/Pet"},
-                            "note": {"type": "string"},
+                        TYPE: "object",
+                        PROPS: {
+                            "pet": {REFS: "#/components/schemas/Pet"},
+                            "note": {TYPE: "string"},
                         },
                     },
                 },
             },
             None,
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet": EXPANDED_PET,
-                    "note": {"type": "string", "x-reference": "Owned"},
+                    "note": {TYPE: "string", X_REF: "Owned"},
                 },
-                "x-reference": "Owned",
+                X_REF: "Owned",
             },
             id="property-ref",
         ),
         pytest.param(
-            {"type": "array", "items": {"$ref": "#/components/schemas/Pet"}},
+            {TYPE: "array", ITEMS: {REFS: "#/components/schemas/Pet"}},
             PET_COMPONENTS,
             None,
-            {"type": "array", "items": EXPANDED_PET},
+            {TYPE: "array", ITEMS: EXPANDED_PET},
             id="nested-ref",
         ),
         pytest.param(
-            {"oneOf": [{"$ref": "#/components/schemas/Pet"}, {"type": "string"}]},
+            {ONE_OF: [{REFS: "#/components/schemas/Pet"}, {TYPE: "string"}]},
             PET_COMPONENTS,
             None,
-            {"oneOf": [EXPANDED_PET, {"type": "string"}]},
+            {ONE_OF: [EXPANDED_PET, {TYPE: "string"}]},
             id="list",
         ),
         pytest.param(
             {
-                "allOf": [
-                    {"properties": {"name": {"type": "string"}, "id": {"type": "integer"}}, "required": ["name"]},
-                    {"properties": {"name": {"description": "overridden"}}, "required": ["id"]},
+                ALL_OF: [
+                    {PROPS: {"name": {TYPE: "string"}, "id": {TYPE: "integer"}}, REQUIRED: ["name"]},
+                    {PROPS: {"name": {DESC: "overridden"}}, REQUIRED: ["id"]},
                 ]
             },
             {},
             None,
             {
-                "properties": {
-                    "name": {"description": "overridden"},
-                    "id": {"type": "integer"},
+                PROPS: {
+                    "name": {DESC: "overridden"},
+                    "id": {TYPE: "integer"},
                 },
-                "required": ["name", "id"],
+                REQUIRED: ["name", "id"],
             },
             id="allOf-replace",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/LoopA"},
+            {REFS: "#/components/schemas/LoopA"},
             LOOP_COMPONENTS,
             None,
             {
-                "type": "object",
-                "properties": {
-                    "fromB": {"type": "integer", "x-reference": "LoopB"},
-                    "fromA": {"type": "string", "x-reference": "LoopA"},
+                TYPE: "object",
+                PROPS: {
+                    "fromB": {TYPE: "integer", X_REF: "LoopB"},
+                    "fromA": {TYPE: "string", X_REF: "LoopA"},
                 },
-                "x-reference": "LoopA",
+                X_REF: "LoopA",
             },
             id="cycle",
         ),
         pytest.param(
-            {"$ref": "#/components/schema/LoopC"},
+            {REFS: "#/components/schema/LoopC"},
             LOOP_COMPONENTS,
             None,
-            {"$ref": "#/components/schema/LoopC"},
+            {REFS: "#/components/schema/LoopC"},
             id="bad-ref",
         ),
         pytest.param(
-            {"$ref": "#/components/schema/LoopC"},
+            {REFS: "#/components/schema/LoopC"},
             LOOP_COMPONENTS,
             None,
-            {"$ref": "#/components/schema/LoopC"},
+            {REFS: "#/components/schema/LoopC"},
             id="missing-ref",
         ),
         pytest.param(
-            {"$ref": "#/components/schema/LoopA"},
+            {REFS: "#/components/schema/LoopA"},
             [],
             None,
-            {"$ref": "#/components/schema/LoopA"},
+            {REFS: "#/components/schema/LoopA"},
             id="bad-component",
         ),
         pytest.param(
-            {"properties": []},
+            {PROPS: []},
             {},
             "foo",
-            {"properties": []},
+            {PROPS: []},
             id="prop-list",
         ),
         pytest.param(
-            {"properties": {"name": []}},
+            {PROPS: {"name": []}},
             {},
             "foo",
-            {"properties": {"name": []}},
+            {PROPS: {"name": []}},
             id="prop-value",
         ),
         pytest.param(
-            {"properties": {"a": {"type": "string"}, "b":{"typer": "integer"}}},
+            {PROPS: {"a": {TYPE: "string"}, "b":{"typer": "integer"}}},
             {},
             "/foo/Bar",
             {
-                "properties":{
-                    "a": {"type": "string", "x-reference": "Bar"},
-                    "b":{"typer": "integer", "x-reference": "Bar"},
+                PROPS:{
+                    "a": {TYPE: "string", X_REF: "Bar"},
+                    "b":{"typer": "integer", X_REF: "Bar"},
                 },
             },
             id="name",
         ),
         pytest.param(
-            {"type": "string", "enum": ["open", "closed"]},
+            {TYPE: "string", ENUM: ["open", "closed"]},
             {},
             None,
-            {"type": "string", "enum": ["open", "closed"]},
+            {TYPE: "string", ENUM: ["open", "closed"]},
             id="inline-enum",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Status"},
+            {REFS: "#/components/schemas/Status"},
             ENUM_COMPONENTS,
             None,
             EXPANDED_STATUS,
             id="enum-ref",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Status", "description": "Custom status"},
+            {REFS: "#/components/schemas/Status", DESC: "Custom status"},
             ENUM_COMPONENTS,
             None,
-            {**EXPANDED_STATUS, "description": "Custom status"},
+            {**EXPANDED_STATUS, DESC: "Custom status"},
             id="enum-ref-sibling",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/EmptyStatus"},
+            {REFS: "#/components/schemas/EmptyStatus"},
             ENUM_COMPONENTS,
             None,
-            {"type": "string", "enum": [], "x-reference": "EmptyStatus"},
+            {TYPE: "string", ENUM: [], X_REF: "EmptyStatus"},
             id="empty-enum",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/BadStatus"},
+            {REFS: "#/components/schemas/BadStatus"},
             ENUM_COMPONENTS,
             None,
-            {"type": "string", "enum": "open", "x-reference": "BadStatus"},
+            {TYPE: "string", ENUM: "open", X_REF: "BadStatus"},
             id="non-list-enum",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/Pet"},
+            {REFS: "#/components/schemas/Pet"},
             ENUM_COMPONENTS,
             None,
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": EXPANDED_STATUS,
-                    "name": {"type": "string", "x-reference": "Pet"},
+                    "name": {TYPE: "string", X_REF: "Pet"},
                 },
-                "x-reference": "Pet",
+                X_REF: "Pet",
             },
             id="property-enum",
         ),
         pytest.param(
-            {"type": "array", "items": {"$ref": "#/components/schemas/Status"}},
+            {TYPE: "array", ITEMS: {REFS: "#/components/schemas/Status"}},
             ENUM_COMPONENTS,
             None,
-            {"type": "array", "items": EXPANDED_STATUS},
+            {TYPE: "array", ITEMS: EXPANDED_STATUS},
             id="nested-enum",
         ),
         pytest.param(
-            ENUM_COMPONENTS["schemas"]["LabeledStatus"],
+            ENUM_COMPONENTS[SCHEMAS]["LabeledStatus"],
             ENUM_COMPONENTS,
             None,
             {
-                "type": "string",
-                "enum": ["open", "closed"],
-                "description": "A labeled status",
-                "x-reference": "Status",
-                "x-enum": "Status",
+                TYPE: "string",
+                ENUM: ["open", "closed"],
+                DESC: "A labeled status",
+                X_REF: "Status",
+                X_ENUM: "Status",
             },
             id="allOf-enum",
         ),
         pytest.param(
-            {"$ref": "#/components/schemas/LabeledStatus"},
+            {REFS: "#/components/schemas/LabeledStatus"},
             ENUM_COMPONENTS,
             None,
             {
-                "type": "string",
-                "enum": ["open", "closed"],
-                "description": "A labeled status",
-                "x-reference": "LabeledStatus",
-                "x-enum": "LabeledStatus",
+                TYPE: "string",
+                ENUM: ["open", "closed"],
+                DESC: "A labeled status",
+                X_REF: "LabeledStatus",
+                X_ENUM: "LabeledStatus",
             },
             id="allOf-enum-ref",
         ),
@@ -448,11 +461,11 @@ def test_expand_schema(
 
 
 def test_expand_schema_copies() -> None:
-    components = {"schemas": {"Pet": {"type": "object", "properties": {"name": {"type": "string"}}}}}
-    schema = {"$ref": "#/components/schemas/Pet", "description": "Custom"}
+    components = {SCHEMAS: {"Pet": {TYPE: "object", PROPS: {"name": {TYPE: "string"}}}}}
+    schema = {REFS: "#/components/schemas/Pet", DESC: "Custom"}
     expanded = expand_schema(schema, components)
 
-    expanded["properties"]["name"]["type"] = "integer"
-    assert components["schemas"]["Pet"]["properties"]["name"]["type"] == "string"
-    assert schema == {"$ref": "#/components/schemas/Pet", "description": "Custom"}
+    expanded[PROPS]["name"][TYPE] = "integer"
+    assert components[SCHEMAS]["Pet"][PROPS]["name"][TYPE] == "string"
+    assert schema == {REFS: "#/components/schemas/Pet", DESC: "Custom"}
 
