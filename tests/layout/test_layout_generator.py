@@ -14,13 +14,13 @@ from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import write_layout
 from openapi_spec_tools.types import ContentType
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
 from tests.constants import DESC
 from tests.constants import ITEMS
 from tests.constants import NAME
 from tests.constants import OP_ID
+from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REQUIRED
 from tests.constants import TYPE
@@ -218,7 +218,7 @@ def test_get_response_body(op_id, expected):
     oas = open_oas(asset_filename("misc2.yaml"))
     uut = LayoutGenerator(oas)
 
-    operations = map_operations(oas.get(OasField.PATHS, {}))
+    operations = map_operations(oas.get(PATHS, {}))
     op = operations.get(op_id)
     actual = uut.get_response_body(op)
     assert expected == actual
@@ -430,9 +430,9 @@ def test_generate_misc():
     ]
 
     # generated ids are written back so later steps can read operationId
-    paths = oas[OasField.PATHS]
-    assert paths["/owners/"]["delete"][OasField.OP_ID] == "deleteOwners"
-    assert paths["/owners/{ownerId}"]["get"][OasField.OP_ID] == "getOwnersOwnerId"
+    paths = oas[PATHS]
+    assert paths["/owners/"]["delete"][OP_ID] == "deleteOwners"
+    assert paths["/owners/{ownerId}"]["get"][OP_ID] == "getOwnersOwnerId"
 
 
 def test_generate_node_file():
@@ -529,7 +529,7 @@ pets:
 def test_get_pagination(gen_args: dict[str, Any], expected: PaginationNames | None) -> None:
     oas = open_oas(asset_filename("misc3.yaml"))
     path = "/pets/{numFeet}/{species}/{neutered}/{birthday}"
-    op_data = oas.get(OasField.PATHS).get(path).get("get")
+    op_data = oas.get(PATHS).get(path).get("get")
 
     uut = LayoutGenerator(oas, **gen_args)
     assert expected == uut.get_pagination(op_data)
@@ -610,8 +610,8 @@ def test_get_summary_fields_non_dict_properties():
 
 def test_get_summary_fields_top_level_object():
     oas = open_oas(asset_filename("pet.yaml"))
-    show = oas.get(OasField.PATHS).get("/pets/{petId}").get("get")
-    listed = oas.get(OasField.PATHS).get("/pets").get("get")
+    show = oas.get(PATHS).get("/pets/{petId}").get("get")
+    listed = oas.get(PATHS).get("/pets").get("get")
     uut = LayoutGenerator(oas, summary_fields=["tag", "missing", "id"])
 
     assert ["tag", "id"] == uut.get_summary_fields(show, None)
@@ -630,7 +630,7 @@ def test_get_summary_fields_top_level_object():
 def test_get_summary_fields_items_property():
     oas = open_oas(asset_filename("misc3.yaml"))
     path = "/pets/{numFeet}/{species}/{neutered}/{birthday}"
-    op_data = oas.get(OasField.PATHS).get(path).get("get")
+    op_data = oas.get(PATHS).get(path).get("get")
     uut = LayoutGenerator(oas, summary_fields=["name", "absent", "id"])
     pagination = PaginationNames(page_size="limit", items_property="items")
 
@@ -688,7 +688,7 @@ def test_get_summary_fields_nested_items_property():
 
 def test_get_summary_fields_allof_body():
     oas = open_oas(asset_filename("misc2.yaml"))
-    op_data = map_operations(oas.get(OasField.PATHS, {})).get("getComposed")
+    op_data = map_operations(oas.get(PATHS, {})).get("getComposed")
     uut = LayoutGenerator(oas, summary_fields=["id", "name", "extra"])
     assert ["extra"] == uut.get_summary_fields(op_data, None)
     pagination = PaginationNames(page_size="limit", items_property="data")
@@ -709,7 +709,7 @@ def test_generate_summary_fields():
 
 def test_get_pagination_allof_body():
     oas = open_oas(asset_filename("misc2.yaml"))
-    op = map_operations(oas.get(OasField.PATHS, {})).get("getComposed")
+    op = map_operations(oas.get(PATHS, {})).get("getComposed")
     uut = LayoutGenerator(oas, page_size_params="limit", page_start_params="page", items_properties="data")
     expected = PaginationNames(page_size="limit", page_start="page", items_property="data")
     assert expected == uut.get_pagination(op)

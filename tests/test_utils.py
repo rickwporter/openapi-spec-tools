@@ -4,7 +4,6 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import _or
 from openapi_spec_tools.utils import add_models
 from openapi_spec_tools.utils import count_values
@@ -34,13 +33,25 @@ from tests.constants import ALL_OF
 from tests.constants import COMPONENTS
 from tests.constants import DESC
 from tests.constants import FORMAT
+from tests.constants import IN
 from tests.constants import ITEMS
+from tests.constants import NAME
+from tests.constants import OP_ID
 from tests.constants import PARAMS
+from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REFS
+from tests.constants import REQUIRED
+from tests.constants import RESPONSES
+from tests.constants import SCHEMA
 from tests.constants import SCHEMAS
+from tests.constants import SUM
+from tests.constants import TAGS
 from tests.constants import TITLE
 from tests.constants import TYPE
+from tests.constants import X_METHOD
+from tests.constants import X_PATH
+from tests.constants import X_PATH_PARAMS
 from tests.constants import X_REF
 from tests.helpers import asset_filename
 from tests.helpers import open_test_oas
@@ -168,7 +179,7 @@ def test_reference_classname(full_name, expected) -> None:
 )
 def test_utils_find_path_references(asset, path, references) -> None:
     oas = open_test_oas(asset)
-    path_data = oas.get(OasField.PATHS, {}).get(path)
+    path_data = oas.get(PATHS, {}).get(path)
     found = find_references(path_data)
     assert references == found
 
@@ -228,18 +239,18 @@ def test_find_diffs_pet_forward() -> None:
     orig = open_test_oas("pet.yaml")
     updated = open_test_oas("pet2.yaml")
     diff = find_diffs(orig, updated)
-    assert diff[OasField.TAGS] == "added"
-    assert diff[OasField.COMPONENTS][OasField.SCHEMAS] == {
+    assert diff[TAGS] == "added"
+    assert diff[COMPONENTS][SCHEMAS] == {
         "Pet": {
-            OasField.PROPS: {"owner": "added"},
-            OasField.REQUIRED: "added owner",
+            PROPS: {"owner": "added"},
+            REQUIRED: "added owner",
         },
     }
-    assert diff[OasField.PATHS] == {
+    assert diff[PATHS] == {
         "/pets/{petId}": {
-            OasField.PARAMS: "added",
+            PARAMS: "added",
             "delete": "added",
-            "get": {OasField.PARAMS: "removed"},
+            "get": {PARAMS: "removed"},
         }
     }
 
@@ -249,18 +260,18 @@ def test_find_diffs_pet_reverse() -> None:
     orig = open_test_oas("pet2.yaml")
     updated = open_test_oas("pet.yaml")
     diff = find_diffs(orig, updated)
-    assert diff[OasField.TAGS] == "removed"
-    assert diff[OasField.COMPONENTS][OasField.SCHEMAS] == {
+    assert diff[TAGS] == "removed"
+    assert diff[COMPONENTS][SCHEMAS] == {
         "Pet": {
-            OasField.PROPS: {"owner": "removed"},
-            OasField.REQUIRED: "removed owner",
+            PROPS: {"owner": "removed"},
+            REQUIRED: "removed owner",
         },
     }
-    assert diff[OasField.PATHS] == {
+    assert diff[PATHS] == {
         "/pets/{petId}": {
-            OasField.PARAMS: "removed",
+            PARAMS: "removed",
             "delete": "removed",
-            "get": {OasField.PARAMS: "added"},
+            "get": {PARAMS: "added"},
         }
     }
 
@@ -336,7 +347,7 @@ def test_count_values_failure() -> None:
 
 def test_model_references() -> None:
     oas = open_test_oas("pet2.yaml")
-    models = map_models(oas.get(OasField.COMPONENTS, {}))
+    models = map_models(oas.get(COMPONENTS, {}))
     expected = {
         "schemas/Pets": {"schemas/Pet"},
         "schemas/Pet": set(),
@@ -358,7 +369,7 @@ def test_model_filter(
     keys: list[str],
 ) -> None:
     schema = open_test_oas(asset)
-    models = map_models(schema.get(OasField.COMPONENTS, {}))
+    models = map_models(schema.get(COMPONENTS, {}))
     filtered = model_filter(models, {model_name})
     assert set(keys) == set(filtered)
 
@@ -374,7 +385,7 @@ def test_model_filter(
 )
 def test_model_full_name(needle, expected) -> None:
     schema = open_test_oas("pet2.yaml")
-    models = map_models(schema.get(OasField.COMPONENTS, {}))
+    models = map_models(schema.get(COMPONENTS, {}))
     assert expected == model_full_name(models, needle)
 
 
@@ -391,7 +402,7 @@ def test_models_referenced_by(
     keys: list[str],
 ) -> None:
     schema = open_test_oas(asset)
-    models = map_models(schema.get(OasField.COMPONENTS, {}))
+    models = map_models(schema.get(COMPONENTS, {}))
     referenced_by = models_referenced_by(models, model_name)
     assert set(keys) == set(referenced_by)
 
@@ -399,7 +410,7 @@ def test_models_referenced_by(
 
 def test_map_models() -> None:
     oas = open_test_oas("misc3.yaml")
-    models = map_models(oas.get(OasField.COMPONENTS))
+    models = map_models(oas.get(COMPONENTS))
     keys = models.keys()
     expected = {
         "parameters/PageSize",
@@ -413,63 +424,63 @@ def test_map_models() -> None:
 
 def test_map_operations() -> None:
     oas = open_test_oas("pet2.yaml")
-    ops = map_operations(oas.get(OasField.PATHS))
+    ops = map_operations(oas.get(PATHS))
     assert {"listPets", "createPets", "showPetById", "deletePetById"} == ops.keys()
     baseline_keys = {
-        OasField.OP_ID,
-        OasField.RESPONSES,
-        OasField.SUMMARY,
-        OasField.TAGS,
-        OasField.X_PATH,
-        OasField.X_PATH_PARAMS,
-        OasField.X_METHOD,
+        OP_ID,
+        RESPONSES,
+        SUM,
+        TAGS,
+        X_PATH,
+        X_PATH_PARAMS,
+        X_METHOD,
     }
 
-    expected_keys = baseline_keys | {OasField.PARAMS}
+    expected_keys = baseline_keys | {PARAMS}
     item = ops["listPets"]
     assert expected_keys == set(item.keys())
-    assert item[OasField.OP_ID] == "listPets"
-    assert item[OasField.X_PATH] == "/pets"
-    assert item[OasField.X_METHOD] == "get"
-    assert item[OasField.X_PATH_PARAMS] is None
+    assert item[OP_ID] == "listPets"
+    assert item[X_PATH] == "/pets"
+    assert item[X_METHOD] == "get"
+    assert item[X_PATH_PARAMS] is None
 
     expected_keys = baseline_keys | {"requestBody"}
     item = ops["createPets"]
     assert expected_keys == set(item.keys())
-    assert item[OasField.OP_ID] == "createPets"
-    assert item[OasField.X_PATH] == "/pets"
-    assert item[OasField.X_METHOD] == "post"
-    assert item[OasField.X_PATH_PARAMS] is None
+    assert item[OP_ID] == "createPets"
+    assert item[X_PATH] == "/pets"
+    assert item[X_METHOD] == "post"
+    assert item[X_PATH_PARAMS] is None
 
     expected_keys = baseline_keys
     item = ops["deletePetById"]
     assert expected_keys == set(item.keys())
-    assert item[OasField.OP_ID] == "deletePetById"
-    assert item[OasField.X_PATH] == "/pets/{petId}"
-    assert item[OasField.X_METHOD] == "delete"
-    assert item[OasField.X_PATH_PARAMS] == [
+    assert item[OP_ID] == "deletePetById"
+    assert item[X_PATH] == "/pets/{petId}"
+    assert item[X_METHOD] == "delete"
+    assert item[X_PATH_PARAMS] == [
         {
-            OasField.NAME: "petId",
-            OasField.IN: "path",
-            OasField.REQUIRED: True,
-            OasField.DESCRIPTION: "The id of the pet to retrieve",
-            OasField.SCHEMA: {OasField.TYPE: "string"},
+            NAME: "petId",
+            IN: "path",
+            REQUIRED: True,
+            DESC: "The id of the pet to retrieve",
+            SCHEMA: {TYPE: "string"},
         },
     ]
 
     expected_keys = baseline_keys
     item = ops["showPetById"]
     assert expected_keys == set(item.keys())
-    assert item[OasField.OP_ID] == "showPetById"
-    assert item[OasField.X_PATH] == "/pets/{petId}"
-    assert item[OasField.X_METHOD] == "get"
-    assert item[OasField.X_PATH_PARAMS] == [
+    assert item[OP_ID] == "showPetById"
+    assert item[X_PATH] == "/pets/{petId}"
+    assert item[X_METHOD] == "get"
+    assert item[X_PATH_PARAMS] == [
         {
-            OasField.NAME: "petId",
-            OasField.IN: "path",
-            OasField.REQUIRED: True,
-            OasField.DESCRIPTION: "The id of the pet to retrieve",
-            OasField.SCHEMA: {OasField.TYPE: "string"},
+            NAME: "petId",
+            IN: "path",
+            REQUIRED: True,
+            DESC: "The id of the pet to retrieve",
+            SCHEMA: {TYPE: "string"},
         },
     ]
 
@@ -482,11 +493,11 @@ def test_map_operations() -> None:
 @pytest.mark.parametrize(
     ["op_data", "method", "path", "expected"],
     [
-        pytest.param({OasField.OP_ID: "listPets"}, "get", "/pets", "listPets", id="present"),
-        pytest.param({OasField.OP_ID: "listPets"}, "GET", "/ignored", "listPets", id="present-ignores-path"),
+        pytest.param({OP_ID: "listPets"}, "get", "/pets", "listPets", id="present"),
+        pytest.param({OP_ID: "listPets"}, "GET", "/ignored", "listPets", id="present-ignores-path"),
         pytest.param({}, "GET", "/pets", "getPets", id="missing"),
-        pytest.param({OasField.OP_ID: ""}, "post", "/pets", "postPets", id="empty"),
-        pytest.param({OasField.OP_ID: None}, "delete", "/pets/{petId}", "deletePetsPetId", id="null"),
+        pytest.param({OP_ID: ""}, "post", "/pets", "postPets", id="empty"),
+        pytest.param({OP_ID: None}, "delete", "/pets/{petId}", "deletePetsPetId", id="null"),
         pytest.param({}, "PUT", "/pet-stores/{store-id}/hours", "putPet-storesStore-idHours", id="hyphen-param"),
         pytest.param({}, "patch", "/", "patch", id="root"),
         pytest.param({}, "get", "/{id}", "getId", id="param-only"),
@@ -500,29 +511,29 @@ def test_operation_id(op_data: dict[str, Any], method: str, path: str, expected:
 
 def test_map_operations_without_operation_id() -> None:
     oas = open_test_oas("misc3.yaml")
-    ops = map_operations(oas.get(OasField.PATHS))
+    ops = map_operations(oas.get(PATHS))
 
     item = ops["deleteOwners"]
-    assert OasField.OP_ID not in item
-    assert item[OasField.X_PATH] == "/owners/"
-    assert item[OasField.X_METHOD] == "delete"
-    assert item[OasField.X_PATH_PARAMS] is None
+    assert OP_ID not in item
+    assert item[X_PATH] == "/owners/"
+    assert item[X_METHOD] == "delete"
+    assert item[X_PATH_PARAMS] is None
 
     item = ops["getOwnersOwnerId"]
-    assert OasField.OP_ID not in item
-    assert item[OasField.X_PATH] == "/owners/{ownerId}"
-    assert item[OasField.X_METHOD] == "get"
-    assert item[OasField.X_PATH_PARAMS] == [
+    assert OP_ID not in item
+    assert item[X_PATH] == "/owners/{ownerId}"
+    assert item[X_METHOD] == "get"
+    assert item[X_PATH_PARAMS] == [
         {
-            OasField.NAME: "ownerId",
-            OasField.IN: "path",
-            OasField.REQUIRED: True,
-            OasField.SCHEMA: {OasField.TYPE: "string"},
+            NAME: "ownerId",
+            IN: "path",
+            REQUIRED: True,
+            SCHEMA: {TYPE: "string"},
         },
     ]
 
     # an operationId in the same document is left as the map key
-    assert ops["listOwners"][OasField.OP_ID] == "listOwners"
+    assert ops["listOwners"][OP_ID] == "listOwners"
 
     # make sure this was non-destructive
     reread = open_test_oas("misc3.yaml")
@@ -533,15 +544,15 @@ def test_map_operations_mixed_operation_ids() -> None:
     paths = {
         "/widgets": {
             "get": {"summary": "List"},
-            "post": {OasField.OP_ID: "createWidget", "summary": "Create"},
-            "put": {OasField.OP_ID: "", "summary": "Replace"},
+            "post": {OP_ID: "createWidget", "summary": "Create"},
+            "put": {OP_ID: "", "summary": "Replace"},
         },
     }
     ops = map_operations(paths)
     assert set(ops) == {"getWidgets", "createWidget", "putWidgets"}
-    assert OasField.OP_ID not in ops["getWidgets"]
-    assert ops["createWidget"][OasField.OP_ID] == "createWidget"
-    assert ops["putWidgets"][OasField.OP_ID] == ""
+    assert OP_ID not in ops["getWidgets"]
+    assert ops["createWidget"][OP_ID] == "createWidget"
+    assert ops["putWidgets"][OP_ID] == ""
 
 
 @pytest.mark.parametrize(
@@ -556,19 +567,19 @@ def test_map_operations_mixed_operation_ids() -> None:
 )
 def test_find_paths(filename, search, subpaths, expected) -> None:
     oas = open_test_oas(filename)
-    actual = find_paths(oas.get(OasField.PATHS), search, subpaths)
+    actual = find_paths(oas.get(PATHS), search, subpaths)
     assert set(expected) == set(actual.keys())
 
 
 def path_tag_count(schema: dict[str, Any]) -> int:
     tag_count = 0
 
-    for path_data in schema.get(OasField.PATHS, {}).values():
+    for path_data in schema.get(PATHS, {}).values():
         for op_data in path_data.values():
             # parameters field is a list, instead of a dict
             if not isinstance(op_data, dict):
                 continue
-            tags = op_data.get(OasField.TAGS, [])
+            tags = op_data.get(TAGS, [])
             tag_count += len(tags)
 
     return tag_count
@@ -578,26 +589,26 @@ def test_remove_schema_tags_full() -> None:
     orig = open_test_oas("pet2.yaml")
     orig_count = path_tag_count(orig)
     assert 0 != orig_count
-    assert OasField.TAGS in orig
+    assert TAGS in orig
 
     updated = remove_schema_tags(orig)
     up_count = path_tag_count(updated)
     assert 0 == up_count
-    assert OasField.TAGS not in updated
+    assert TAGS not in updated
 
     diff = find_diffs(orig, updated)
     assert diff == {
-        OasField.PATHS.value: {
+        PATHS: {
             '/pets': {
-                "get": {OasField.TAGS.value: "removed"},
-                "post": {OasField.TAGS.value: "removed"},
+                "get": {TAGS: "removed"},
+                "post": {TAGS: "removed"},
             },
             "/pets/{petId}": {
-                "delete": {OasField.TAGS.value: "removed"},
-                "get": {OasField.TAGS.value: "removed"}
+                "delete": {TAGS: "removed"},
+                "get": {TAGS: "removed"}
             }
         },
-        OasField.TAGS.value: "removed",
+        TAGS: "removed",
     }
 
 
@@ -605,12 +616,12 @@ def test_remove_schema_tags_no_top() -> None:
     orig = open_test_oas("ct.yaml")
     orig_count = path_tag_count(orig)
     assert 0 != orig_count
-    assert OasField.TAGS not in orig
+    assert TAGS not in orig
 
     updated = remove_schema_tags(orig)
     up_count = path_tag_count(updated)
     assert 0 == up_count
-    assert OasField.TAGS not in updated
+    assert TAGS not in updated
 
     diff = find_diffs(orig, updated)
     assert 191 == count_values(diff)
@@ -621,33 +632,17 @@ def test_remove_schema_tags_no_top() -> None:
     [
         pytest.param(
             "pet2.yaml",
-            {
-                OasField.COMPONENTS.value: {
-                    OasField.SCHEMAS.value: {'Pet' : {OasField.REQUIRED.value: "removed owner"}},
-                },
-            },
+            {COMPONENTS: {SCHEMAS: {'Pet' : {REQUIRED: "removed owner"}}}},
             id="pet2",
         ),
         pytest.param(
             "oas31.yaml",
-            {
-                OasField.COMPONENTS.value: {
-                    OasField.SCHEMAS.value: {
-                        'Service': {OasField.REQUIRED.value: "removed consumers, websites"},
-                    },
-                },
-            },
+            {COMPONENTS: {SCHEMAS: {'Service': {REQUIRED: "removed consumers, websites"}}}},
             id="oas31"
         ),
         pytest.param(
             "misc2.yaml",
-            {
-                OasField.COMPONENTS.value: {
-                    OasField.SCHEMAS.value: {
-                        'Foo': {'required': 'removed'}
-                    },
-                },
-            },
+            {COMPONENTS: {SCHEMAS: {'Foo': {'required': 'removed'}}}},
             id="no-required"
         ),
     ]
@@ -666,8 +661,8 @@ def test_schema_operations_filter_remove() -> None:
 
     diff = find_diffs(original, updated)
     assert diff == {
-        OasField.PATHS.value: {"/pets/{petId}": {"delete": "removed"}},
-        OasField.TAGS.value: "different lengths: 2 != 1"
+        PATHS: {"/pets/{petId}": {"delete": "removed"}},
+        TAGS: "different lengths: 2 != 1"
     }
 
     # make sure we throw an exception when operation is not found
@@ -677,8 +672,8 @@ def test_schema_operations_filter_remove() -> None:
     third = schema_operations_filter(updated, remove={"listPets"})
     diff = find_diffs(updated, third)
     assert diff == {
-        OasField.COMPONENTS.value: {OasField.SCHEMAS: {"Pets": "removed"}},
-        OasField.PATHS.value: {"/pets": {"get": "removed"}},
+        COMPONENTS: {SCHEMAS: {"Pets": "removed"}},
+        PATHS: {"/pets": {"get": "removed"}},
     }
 
 
@@ -692,9 +687,9 @@ def test_schema_operations_filter_remove_tags() -> None:
     updated = schema_operations_filter(original, remove={"deleteSomethingElse"})
     diff = find_diffs(original, updated)
     assert diff == {
-        OasField.COMPONENTS.value: {OasField.SCHEMAS: {"Foo": "removed"}},
-        OasField.PATHS.value: {"/something/else": {"delete": "removed"}},
-        OasField.TAGS.value: "removed",
+        COMPONENTS: {SCHEMAS: {"Foo": "removed"}},
+        PATHS: {"/something/else": {"delete": "removed"}},
+        TAGS: "removed",
     }
 
 
@@ -704,10 +699,8 @@ def test_schema_operations_filter_allow() -> None:
 
     diff = find_diffs(original, updated)
     assert diff == {
-        OasField.PATHS.value: {
-            "/pets": "removed",
-        },
-        OasField.COMPONENTS.value: {OasField.SCHEMAS.value: {"Pets": "removed"}},
+        PATHS: {"/pets": "removed"},
+        COMPONENTS: {SCHEMAS: {"Pets": "removed"}},
     }
 
     # make sure we throw an exception when operation is not found
@@ -717,9 +710,9 @@ def test_schema_operations_filter_allow() -> None:
     third = schema_operations_filter(updated, allow={"deletePetById"})
     diff = find_diffs(updated, third)
     assert diff == {
-        OasField.PATHS.value: {"/pets/{petId}": {"get": "removed"}},
-        OasField.TAGS.value: "different lengths: 2 != 1",
-        OasField.COMPONENTS.value: {OasField.SCHEMAS.value: {"Pet": "removed"}},
+        PATHS: {"/pets/{petId}": {"get": "removed"}},
+        TAGS: "different lengths: 2 != 1",
+        COMPONENTS: {SCHEMAS: {"Pet": "removed"}},
     }
 
 
@@ -739,10 +732,10 @@ def test_map_content_types_without_operation_id() -> None:
 def test_schema_operations_filter_without_operation_id() -> None:
     original = open_test_oas("misc3.yaml")
     updated = schema_operations_filter(original, remove={"deleteOwners"})
-    paths = updated[OasField.PATHS]
-    assert find_diffs(original[OasField.PATHS], paths) == {"/owners/": {"delete": "removed"}}
-    assert OasField.OP_ID not in paths["/owners/{ownerId}"]["get"]
-    assert paths["/owners/"]["get"][OasField.OP_ID] == "listOwners"
+    paths = updated[PATHS]
+    assert find_diffs(original[PATHS], paths) == {"/owners/": {"delete": "removed"}}
+    assert OP_ID not in paths["/owners/{ownerId}"]["get"]
+    assert paths["/owners/"]["get"][OP_ID] == "listOwners"
 
 
 @pytest.mark.parametrize(

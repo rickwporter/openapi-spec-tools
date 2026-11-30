@@ -11,12 +11,12 @@ from openapi_spec_tools.base_gen.base_generator import BaseGenerator
 from openapi_spec_tools.base_gen.config import ErrorHandling
 from openapi_spec_tools.base_gen.config import GeneratorConfig
 from openapi_spec_tools.base_gen.exceptions import CodeGeneration
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
 from tests.constants import ADDITIONAL_PROPS
 from tests.constants import ANY_OF
 from tests.constants import COLLECT
+from tests.constants import CONTENT
 from tests.constants import DEF
 from tests.constants import DEPRECATED
 from tests.constants import DESC
@@ -26,9 +26,12 @@ from tests.constants import ITEMS
 from tests.constants import NAME
 from tests.constants import NULLABLE
 from tests.constants import ONE_OF
+from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REFS
+from tests.constants import REQ_BODY
 from tests.constants import REQUIRED
+from tests.constants import SCHEMA
 from tests.constants import SINGLE
 from tests.constants import SUM
 from tests.constants import TYPE
@@ -329,7 +332,7 @@ def test_op_url_params(path, expected):
 
 def test_op_param_formation():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = BaseGenerator(oas=oas, package_name=PKG)
     query_params = uut.op_params(op, "query")
@@ -518,7 +521,7 @@ def test_get_property_pytype(prop_name, prop_data, expected):
 )
 def test_op_content_type(op_id, expected):
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get(op_id)
     uut = BaseGenerator(oas=oas, package_name=PKG)
 
@@ -589,7 +592,7 @@ def test_op_content_type_prefers_json():
 
 def test_op_body_formation_ref():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = BaseGenerator(oas=oas, package_name=PKG)
     body_params = uut.op_body_settable_properties(op)
@@ -636,7 +639,7 @@ def test_op_body_formation_ref():
 
 def test_op_body_formation_none():
     oas = open_oas(asset_filename("pet.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("showPetById")
     uut = BaseGenerator(oas=oas, package_name=PKG)
     body_params = uut.op_body_settable_properties(op)
@@ -646,7 +649,7 @@ def test_op_body_formation_none():
 
 def test_op_body_formation_props() -> None:
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("snaFooSearch")
     uut = BaseGenerator(oas=oas, package_name=PKG)
     body_params = uut.op_body_settable_properties(op)
@@ -662,10 +665,10 @@ def test_op_body_formation_forced_single_no_parents() -> None:
     # Flattening marks each field x-forced-single and records no x-parents.
     oas = open_oas(asset_filename("misc3.yaml"))
     op = {
-        OasField.REQ_BODY: {
-            OasField.CONTENT: {
+        REQ_BODY: {
+            CONTENT: {
                 "application/json": {
-                    OasField.SCHEMA: {OasField.REFS: "#/components/schemas/MultiAttachmentList"},
+                    SCHEMA: {REFS: "#/components/schemas/MultiAttachmentList"},
                 }
             }
         }
@@ -692,7 +695,7 @@ def test_op_body_formation_forced_single_no_parents() -> None:
 
 def test_op_body_formation_depth() -> None:
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("createOwner")
     uut = BaseGenerator(oas=oas, package_name=PKG)
     body_params = uut.op_body_settable_properties(op)

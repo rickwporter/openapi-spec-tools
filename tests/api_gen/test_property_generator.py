@@ -2,9 +2,9 @@ import pytest
 
 from openapi_spec_tools.api_gen.property_generator import PropertyApiGenerator
 from openapi_spec_tools.layout.types import LayoutNode
-from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
+from tests.constants import PATHS
 from tests.helpers import asset_filename
 
 
@@ -70,7 +70,7 @@ def test_model_properties(reference, prop_names):
 
 def test_op_body_arguments():
     oas = open_oas(asset_filename("misc3.yaml"))
-    operations = map_operations(oas.get(OasField.PATHS))
+    operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
     uut = PropertyApiGenerator(package_name="api_package", oas=oas)
     body_params = uut.op_body_top_properties(op)
