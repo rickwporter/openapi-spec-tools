@@ -218,8 +218,6 @@ code_refs:
     operations:
     -   name: extinctions
         operationId: getExtinctions
-        pagination:
-            itemProperty: items
     -   name: repositories
         subcommandId: code_refs_repositories
     -   name: statistics
@@ -1707,12 +1705,10 @@ users_expiring_user_targets:
 users_flags:
     description: Manage users flags
     operations:
-    -   name: list
-        operationId: getUserFlagSettings
-        pagination:
-            itemProperty: items
     -   name: set
         operationId: putFlagSetting
+    -   name: show
+        operationId: getUserFlagSettings
     -   name: show
         operationId: getUserFlagSetting
 webhooks:

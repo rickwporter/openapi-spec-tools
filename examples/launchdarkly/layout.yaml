@@ -218,8 +218,6 @@ code_refs:
     operations:
     -   name: extinctions
         operationId: getExtinctions
-        pagination:
-            itemProperty: items
     -   name: repositories
         subcommandId: code_refs_repositories
     -   name: statistics
@@ -1713,8 +1711,6 @@ users_flags:
     operations:
     -   name: list
         operationId: getUserFlagSettings
-        pagination:
-            itemProperty: items
     -   name: set
         operationId: putFlagSetting
     -   name: show
