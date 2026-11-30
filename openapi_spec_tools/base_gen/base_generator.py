@@ -456,7 +456,7 @@ class BaseGenerator:
             model = self.get_model(ref)
             if model:
                 item = deepcopy(model)
-                item[OasField.X_REF] = reference_classname(ref)
+                item[OasField.X_REF.value] = reference_classname(ref)
             if item.get(OasField.IN) != location:
                 continue
 
