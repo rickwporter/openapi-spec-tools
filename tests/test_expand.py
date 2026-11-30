@@ -8,6 +8,8 @@ from tests.constants import ALL_OF
 from tests.constants import DESC
 from tests.constants import ENUM
 from tests.constants import FORMAT
+from tests.constants import ITEMS
+from tests.constants import ONE_OF
 from tests.constants import PROPS
 from tests.constants import REFS
 from tests.constants import REQUIRED
@@ -228,7 +230,7 @@ EXPANDED_STATUS = {
                 REQUIRED: ["name", "tag"],
                 X_REF: "ComposedPet",
             },
-            id=ALL_OF,
+            id="allOf",
         ),
         pytest.param(
             PET_COMPONENTS[SCHEMAS]["ComposedPet"],
@@ -273,17 +275,17 @@ EXPANDED_STATUS = {
             id="property-ref",
         ),
         pytest.param(
-            {TYPE: "array", "items": {REFS: "#/components/schemas/Pet"}},
+            {TYPE: "array", ITEMS: {REFS: "#/components/schemas/Pet"}},
             PET_COMPONENTS,
             None,
-            {TYPE: "array", "items": EXPANDED_PET},
+            {TYPE: "array", ITEMS: EXPANDED_PET},
             id="nested-ref",
         ),
         pytest.param(
-            {"oneOf": [{REFS: "#/components/schemas/Pet"}, {TYPE: "string"}]},
+            {ONE_OF: [{REFS: "#/components/schemas/Pet"}, {TYPE: "string"}]},
             PET_COMPONENTS,
             None,
-            {"oneOf": [EXPANDED_PET, {TYPE: "string"}]},
+            {ONE_OF: [EXPANDED_PET, {TYPE: "string"}]},
             id="list",
         ),
         pytest.param(
@@ -415,10 +417,10 @@ EXPANDED_STATUS = {
             id="property-enum",
         ),
         pytest.param(
-            {TYPE: "array", "items": {REFS: "#/components/schemas/Status"}},
+            {TYPE: "array", ITEMS: {REFS: "#/components/schemas/Status"}},
             ENUM_COMPONENTS,
             None,
-            {TYPE: "array", "items": EXPANDED_STATUS},
+            {TYPE: "array", ITEMS: EXPANDED_STATUS},
             id="nested-enum",
         ),
         pytest.param(
