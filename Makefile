@@ -20,6 +20,7 @@ EXAMPLE_DIRS += examples/close_cli
 EXAMPLE_DIRS += examples/figma
 EXAMPLE_DIRS += examples/github
 EXAMPLE_DIRS += examples/launchdarkly
+EXAMPLE_DIRS += examples/mangovoice
 EXAMPLE_DIRS += examples/pets-api
 
 default: help
