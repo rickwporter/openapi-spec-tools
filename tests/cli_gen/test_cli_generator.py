@@ -10,7 +10,10 @@ from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import file_to_tree
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
+from tests.constants import OP_ID
 from tests.constants import PATHS
+from tests.constants import SERVERS
+from tests.constants import URL
 from tests.helpers import asset_filename
 
 S1 = '\n    '
@@ -374,6 +377,35 @@ def test_op_infra_arguments(command, has_details):
     # the host default comes from the generated constants module
     assert '= _c.DEFAULT_HOST' in text
     assert uut.default_host == "http://petstore.swagger.io/v1"
+
+
+def test_op_infra_arguments_operation_server():
+    common = "https://api.workforce.mangoapps.com/api/v1"
+    other = "https://widgets.example/api"
+    oas = {
+        SERVERS: [{URL: common}],
+        PATHS: {
+            "/businesses/by_email": {
+                "post": {
+                    OP_ID: "postBusinessesByEmail",
+                    SERVERS: [{URL: common}, {URL: "https://dev.example/api/v1"}],
+                },
+            },
+            "/widgets": {
+                "get": {
+                    OP_ID: "listWidgets",
+                    SERVERS: [{URL: other}],
+                },
+            },
+        },
+    }
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+
+    same = uut.command_infra_arguments(LayoutNode(command="create", identifier="postBusinessesByEmail"))
+    assert "_api_host: _a.ApiHostOption = _c.DEFAULT_HOST" in same
+
+    different = uut.command_infra_arguments(LayoutNode(command="list", identifier="listWidgets"))
+    assert f'_api_host: _a.ApiHostOption = "{other}"' in different
 
 
 def test_op_check_missing():

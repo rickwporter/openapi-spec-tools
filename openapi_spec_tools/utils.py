@@ -431,6 +431,9 @@ def map_operations(paths: dict[str, Any]) -> dict[str, Any]:
 
     The resulting map is useful for dealing with operations (e.g. filtering).
 
+    Path-level servers are copied onto operations that do not declare their own, so each
+    operation carries the server URL that applies to it.
+
     Example:
     =======
 
@@ -477,12 +480,16 @@ def map_operations(paths: dict[str, Any]) -> dict[str, Any]:
     for path, path_data in paths.items():
         local_path = deepcopy(path_data)
         path_params = local_path.pop(OasField.PARAMS, None)
+        path_servers = local_path.pop(OasField.SERVERS, None)
         for method, op_data in local_path.items():
+            if not isinstance(op_data, dict):
+                continue
             op_id = operation_id(op_data, method, path)
-            # op_data[OasField.OP_ID.value] = op_id  # in case it was not set
             op_data[OasField.X_PATH.value] = path
             op_data[OasField.X_PATH_PARAMS.value] = path_params
             op_data[OasField.X_METHOD.value] = method
+            if path_servers and OasField.SERVERS not in op_data:
+                op_data[OasField.SERVERS.value] = path_servers
             result[op_id] = op_data
 
     return result

@@ -159,8 +159,9 @@ if __name__ == "__main__":
 
     def command_infra_arguments(self, command: LayoutNode) -> list[str]:
         """Get the standard CLI function arguments to the command."""
+        operation = self.operations.get(command.identifier) if command.identifier else None
         args = [
-            '_api_host: _a.ApiHostOption = _c.DEFAULT_HOST',
+            f'_api_host: _a.ApiHostOption = {self.api_host_default(operation)}',
             '_api_key: _a.ApiKeyOption = None',
             f'_api_timeout: _a.ApiTimeoutOption = {self.default_timeout}',
             f'_log_level: _a.LogLevelOption = _a.LogLevel.{self.default_log.upper()}',
