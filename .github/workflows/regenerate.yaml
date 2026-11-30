@@ -26,5 +26,7 @@ jobs:
         run: uv sync --locked
       - name: Regenerate
         run: make example-all
+      - name: Clean up extra files
+        run: make example-clean
       - name: Check unchanged
         run: make uncommitted
