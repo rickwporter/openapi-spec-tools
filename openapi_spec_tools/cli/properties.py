@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Implement the 'oas analyze properties' CLI commands."""
+
 from copy import deepcopy
 from enum import Enum
 from typing import Annotated
@@ -17,6 +18,8 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
+from openapi_spec_tools.properties import PropertyMap
+from openapi_spec_tools.properties import PropertyReference
 from openapi_spec_tools.properties import map_model_properties
 from openapi_spec_tools.properties import map_parameter_properties
 from openapi_spec_tools.properties import map_request_properties
@@ -25,7 +28,7 @@ from openapi_spec_tools.types import OasField
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to properties")
 
-PropertyMap = Callable[[dict[str, Any]], dict[str, set[str]]]
+PropertyCollector = Callable[[dict[str, Any]], PropertyMap]
 
 
 class PropertySource(str, Enum):
@@ -38,7 +41,7 @@ class PropertySource(str, Enum):
     PARAMETERS = "parameters"
 
 
-_PROPERTY_MAPS: dict[PropertySource, PropertyMap] = {
+_PROPERTY_MAPS: dict[PropertySource, PropertyCollector] = {
     PropertySource.COMPONENTS: map_model_properties,
     PropertySource.REQUESTS: map_request_properties,
     PropertySource.RESPONSES: map_response_properties,
@@ -107,13 +110,26 @@ def _expand_spec(spec: dict[str, Any], expansion: ExpansionType) -> dict[str, An
     return prepared
 
 
-def _merge_property_maps(*prop_maps: dict[str, set[str]]) -> dict[str, set[str]]:
-    """Combine property maps, keeping every owner for a shared property name."""
-    found: dict[str, set[str]] = {}
+def _parent_label(reference: PropertyReference) -> str:
+    """Return the parent name with required and read-only markers."""
+    parent = reference.parent
+    if reference.required:
+        parent += "*"
+    if reference.read_only:
+        parent += "+"
+    return parent
+
+
+def _merge_property_maps(*prop_maps: PropertyMap) -> PropertyMap:
+    """Combine property maps, keeping every reference for a shared property name."""
+    found: PropertyMap = {}
     for prop_map in prop_maps:
-        for name, owners in prop_map.items():
-            found.setdefault(name, set()).update(owners)
-    return found
+        for name, references in prop_map.items():
+            existing = found.setdefault(name, [])
+            for reference in references:
+                if reference not in existing:
+                    existing.append(reference)
+    return PropertyMap(sorted(found.items()))
 
 
 @app.command(name="list", short_help="List properties in OpenAPI spec")
@@ -131,6 +147,21 @@ def properties_list(
             help="Property sources to list. Models come from components, and others come from operations.",
         ),
     ] = PropertySource.ALL,
+    type_: Annotated[
+        str | None,
+        typer.Option(
+            "--type",
+            help="Only show properties of the specified OAS type (e.g. string, number, object, array).",
+        ),
+    ] = None,
+    required: Annotated[
+        bool | None,
+        typer.Option(help="Show only parents whose reference is, or is not, required matching the specified value"),
+    ] = None,
+    read_only: Annotated[
+        bool | None,
+        typer.Option(help="Show only parents whose reference is, or is not, read_only matching the specified value"),
+    ] = None,
     expansion: ExpansionOption = "none",
     log_level: LogLevelOption = "info",
 ) -> None:
@@ -139,21 +170,53 @@ def properties_list(
 
     collectors = _PROPERTY_MAPS.values() if source == PropertySource.ALL else (_PROPERTY_MAPS[source],)
     properties = _merge_property_maps(*(collector(spec) for collector in collectors))
-    names = sorted(properties)
+    criteria = []
+
     if search:
+        criteria.append(f"matching '{search}'")
         needle = search.lower()
-        names = [_ for _ in names if needle in _.lower()]
+        properties = {name: refs for name, refs in properties.items() if needle in name.lower()}
+
+    if type_:
+        criteria.append(f"type='{type_}'")
+        needle = type_.lower()
+        updated = PropertyMap()
+        for name, refs in properties.items():
+            items = [ref for ref in refs if ref.oas_type.lower() == needle]
+            if items:
+                updated[name] = items
+        properties = updated
+
+    if required is not None:
+        criteria.append(f"required='{required}'")
+        updated = PropertyMap()
+        for name, refs in properties.items():
+            items = [ref for ref in refs if ref.required == required]
+            if items:
+                updated[name] = items
+        properties = updated
+
+    if read_only is not None:
+        criteria.append(f"read_only='{read_only}'")
+        updated = PropertyMap()
+        for name, refs in properties.items():
+            items = [ref for ref in refs if ref.read_only == read_only]
+            if items:
+                updated[name] = items
+        properties = updated
+
+    match_info = "" if not criteria else " " + ", ".join(criteria)
 
     console = console_factory()
-    match_info = f" matching '{search}'" if search else ""
-    if not names:
+    if not properties:
         console.print(f"No properties found{match_info}")
         return
 
-    console.print(f"Found {len(names)} properties{match_info}:")
-    for name in names:
+    console.print(f"Found {len(properties)} properties{match_info}:")
+    for name, references in properties.items():
         console.print(f"{INDENT}{name}:")
-        for parent in sorted(properties[name]):
-            console.print(f"{INDENT}{INDENT}{parent}")
+        for reference in sorted(references, key=lambda x: x.parent):
+            console.print(f"{INDENT}{INDENT}{_parent_label(reference)}")
 
+    console.print("'*' denotes a required value, and '+' denotes a read-only value")
     return

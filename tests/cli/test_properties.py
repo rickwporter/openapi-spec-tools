@@ -4,32 +4,36 @@ import pytest
 
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
+from openapi_spec_tools.cli.properties import _merge_property_maps
 from openapi_spec_tools.cli.properties import properties_list
+from openapi_spec_tools.properties import PropertyReference
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
 MISC2_YAML = asset_filename("misc2.yaml")
 PET_YAML = asset_filename("pet.yaml")
+LEGEND = "'*' denotes a required value, and '+' denotes a read-only value"
 
-PET_PROPERTIES = """\
+PET_PROPERTIES = f"""\
 Found 7 properties:
     code:
-        component/schemas/Error
+        component/schemas/Error*
     id:
-        component/schemas/Pet
+        component/schemas/Pet*
     limit:
         parameter/listPets
     message:
-        component/schemas/Error
+        component/schemas/Error*
     name:
-        component/schemas/Pet
+        component/schemas/Pet*
     petId:
-        parameter/showPetById
+        parameter/showPetById*
     tag:
         component/schemas/Pet
+{LEGEND}
 """
 
-MISC_PROPERTIES = """\
+MISC_PROPERTIES = f"""\
 Found 12 properties:
     data:
         component/schemas/Wrapper
@@ -48,7 +52,7 @@ Found 12 properties:
         component/schemas/Wrapper
         response/getComposed
     name:
-        component/schemas/Foo
+        component/schemas/Foo*
         component/schemas/Pet
     next:
         component/schemas/LinksPage
@@ -57,33 +61,36 @@ Found 12 properties:
     species:
         response/getSomethingElse
     tag:
-        component/schemas/ComposedPet
+        component/schemas/ComposedPet*
+{LEGEND}
 """
 
 
-PET_MODELS = """\
+PET_MODELS = f"""\
 Found 5 properties:
     code:
-        component/schemas/Error
+        component/schemas/Error*
     id:
-        component/schemas/Pet
+        component/schemas/Pet*
     message:
-        component/schemas/Error
+        component/schemas/Error*
     name:
-        component/schemas/Pet
+        component/schemas/Pet*
     tag:
         component/schemas/Pet
+{LEGEND}
 """
 
-PET_PARAMETERS = """\
+PET_PARAMETERS = f"""\
 Found 2 properties:
     limit:
         parameter/listPets
     petId:
-        parameter/showPetById
+        parameter/showPetById*
+{LEGEND}
 """
 
-MISC_RESPONSES = """\
+MISC_RESPONSES = f"""\
 Found 4 properties:
     data:
         response/getComposed
@@ -93,6 +100,7 @@ Found 4 properties:
         response/getComposed
     species:
         response/getSomethingElse
+{LEGEND}
 """
 
 
@@ -106,11 +114,12 @@ Found 4 properties:
             PropertySource.ALL,
             "Found 3 properties matching 'a':\n"
             "    message:\n"
-            "        component/schemas/Error\n"
+            "        component/schemas/Error*\n"
             "    name:\n"
-            "        component/schemas/Pet\n"
+            "        component/schemas/Pet*\n"
             "    tag:\n"
-            "        component/schemas/Pet\n",
+            "        component/schemas/Pet\n"
+            f"{LEGEND}\n",
             id="search",
         ),
         pytest.param(PET_YAML, "Elliot", PropertySource.ALL, "No properties found matching 'Elliot'\n", id="not-found"),
@@ -133,17 +142,18 @@ def test_properties_list(
         assert mock_stdout.getvalue() == expected
 
 
-PET_REQUESTS_EXPANDED = """\
+PET_REQUESTS_EXPANDED = f"""\
 Found 3 properties:
     id:
-        request/createPets
+        request/createPets*
     name:
-        request/createPets
+        request/createPets*
     tag:
         request/createPets
+{LEGEND}
 """
 
-MISC_COMPONENTS_EXPANDED = """\
+MISC_COMPONENTS_EXPANDED = f"""\
 Found 8 properties:
     data:
         component/schemas/Wrapper
@@ -159,16 +169,17 @@ Found 8 properties:
     links:
         component/schemas/Wrapper
     name:
-        component/schemas/ComposedPet
-        component/schemas/Foo
+        component/schemas/ComposedPet*
+        component/schemas/Foo*
         component/schemas/Pet
     next:
         component/schemas/LinksPage
     tag:
-        component/schemas/ComposedPet
+        component/schemas/ComposedPet*
+{LEGEND}
 """
 
-MISC_RESPONSES_FLATTENED = """\
+MISC_RESPONSES_FLATTENED = f"""\
 Found 10 properties:
     data.id:
         response/getComposed
@@ -190,14 +201,15 @@ Found 10 properties:
         response/getComposed
     name:
         response/deleteSomethingElse
-        response/getComposedModel
+        response/getComposedModel*
         response/getSomething
         response/postSomething
         response/putSomething
     species:
         response/getSomethingElse
     tag:
-        response/getComposedModel
+        response/getComposedModel*
+{LEGEND}
 """
 
 
@@ -220,7 +232,7 @@ def test_properties_list_expansion(
     expected: str,
 ) -> None:
     with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
-        properties_list(filename, None, source, expansion)
+        properties_list(filename, None, source, expansion=expansion)
 
         assert mock_stdout.getvalue() == expected
 
@@ -247,7 +259,190 @@ def test_properties_list_expansion_skips_malformed(tmp_path) -> None:
     empty.write_text("components: []\n", encoding="utf-8")
 
     with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
-        properties_list(str(malformed), None, PropertySource.ALL, ExpansionType.EXPAND)
-        properties_list(str(empty), None, PropertySource.ALL, ExpansionType.EXPAND)
+        properties_list(str(malformed), None, PropertySource.ALL, expansion=ExpansionType.EXPAND)
+        properties_list(str(empty), None, PropertySource.ALL, expansion=ExpansionType.EXPAND)
 
         assert mock_stdout.getvalue() == "No properties found\nNo properties found\n"
+
+
+def test_properties_list_marks_read_only(tmp_path) -> None:
+    spec = tmp_path / "readonly.yaml"
+    spec.write_text(
+        "components:\n"
+        "  schemas:\n"
+        "    Pet:\n"
+        "      type: object\n"
+        "      required: [id]\n"
+        "      properties:\n"
+        "        id:\n"
+        "          type: integer\n"
+        "          readOnly: true\n"
+        "        name:\n"
+        "          type: string\n"
+        "          readOnly: true\n"
+        "paths: {}\n",
+        encoding="utf-8",
+    )
+    expected = f"""\
+Found 2 properties:
+    id:
+        component/schemas/Pet*+
+    name:
+        component/schemas/Pet+
+{LEGEND}
+"""
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_list(str(spec), None, PropertySource.COMPONENTS)
+        properties_list(str(spec), None, PropertySource.COMPONENTS, read_only=True)
+        properties_list(str(spec), None, PropertySource.COMPONENTS, required=True, read_only=True)
+        properties_list(str(spec), None, PropertySource.COMPONENTS, read_only=False)
+
+        assert mock_stdout.getvalue() == (
+            expected
+            + f"""\
+Found 2 properties read_only='True':
+    id:
+        component/schemas/Pet*+
+    name:
+        component/schemas/Pet+
+{LEGEND}
+Found 1 properties required='True', read_only='True':
+    id:
+        component/schemas/Pet*+
+{LEGEND}
+No properties found read_only='False'
+"""
+        )
+
+
+PET_INTEGERS = f"""\
+Found 3 properties type='integer':
+    code:
+        component/schemas/Error*
+    id:
+        component/schemas/Pet*
+    limit:
+        parameter/listPets
+{LEGEND}
+"""
+
+PET_REQUIRED = f"""\
+Found 5 properties required='True':
+    code:
+        component/schemas/Error*
+    id:
+        component/schemas/Pet*
+    message:
+        component/schemas/Error*
+    name:
+        component/schemas/Pet*
+    petId:
+        parameter/showPetById*
+{LEGEND}
+"""
+
+PET_OPTIONAL = f"""\
+Found 2 properties required='False':
+    limit:
+        parameter/listPets
+    tag:
+        component/schemas/Pet
+{LEGEND}
+"""
+
+PET_STRING_REQUIRED = f"""\
+Found 3 properties type='string', required='True':
+    message:
+        component/schemas/Error*
+    name:
+        component/schemas/Pet*
+    petId:
+        parameter/showPetById*
+{LEGEND}
+"""
+
+MISC_REQUIRED = f"""\
+Found 2 properties required='True':
+    name:
+        component/schemas/Foo*
+    tag:
+        component/schemas/ComposedPet*
+{LEGEND}
+"""
+
+MISC_STRINGS = f"""\
+Found 6 properties type='string':
+    extra:
+        response/getComposed
+    fromA:
+        component/schemas/LoopA
+    name:
+        component/schemas/Pet
+    next:
+        component/schemas/LinksPage
+    species:
+        response/getSomethingElse
+    tag:
+        component/schemas/ComposedPet*
+{LEGEND}
+"""
+
+MISC_NULLABLE_STRINGS = f"""\
+Found 1 properties type='string|null':
+    name:
+        component/schemas/Foo*
+{LEGEND}
+"""
+
+
+@pytest.mark.parametrize(
+    ["filename", "type_", "required", "read_only", "expected"],
+    [
+        pytest.param(PET_YAML, "integer", None, None, PET_INTEGERS, id="type"),
+        pytest.param(
+            PET_YAML,
+            "Integer",
+            None,
+            None,
+            PET_INTEGERS.replace("type='integer'", "type='Integer'"),
+            id="type-case",
+        ),
+        pytest.param(PET_YAML, "boolean", None, None, "No properties found type='boolean'\n", id="type-missing"),
+        pytest.param(PET_YAML, None, True, None, PET_REQUIRED, id="required"),
+        pytest.param(PET_YAML, None, False, None, PET_OPTIONAL, id="optional"),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            False,
+            PET_PROPERTIES.replace("Found 7 properties:", "Found 7 properties read_only='False':"),
+            id="not-read-only",
+        ),
+        pytest.param(PET_YAML, None, None, True, "No properties found read_only='True'\n", id="read-only-missing"),
+        pytest.param(PET_YAML, "string", True, None, PET_STRING_REQUIRED, id="type-and-required"),
+        pytest.param(MISC2_YAML, None, True, None, MISC_REQUIRED, id="required-subset"),
+        pytest.param(MISC2_YAML, "string", None, None, MISC_STRINGS, id="type-subset"),
+        pytest.param(MISC2_YAML, "string|null", None, None, MISC_NULLABLE_STRINGS, id="nullable-type"),
+    ],
+)
+def test_properties_list_filters(
+    filename: str,
+    type_: str | None,
+    required: bool | None,
+    read_only: bool | None,
+    expected: str,
+) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_list(filename, None, PropertySource.ALL, type_, required, read_only)
+
+        assert mock_stdout.getvalue() == expected
+
+
+def test_merge_property_maps_skips_duplicate_reference() -> None:
+    shared = PropertyReference(parent="component/schemas/Pet", required=True, read_only=False, oas_type="string")
+    other = PropertyReference(parent="component/schemas/Error", required=False, read_only=True, oas_type="string")
+
+    merged = _merge_property_maps({"name": [shared]}, {"name": [shared, other]})
+
+    assert merged == {"name": [shared, other]}
