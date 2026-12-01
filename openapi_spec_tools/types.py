@@ -25,6 +25,7 @@ class OasField(str, Enum):
     NAME = "name"
     NULLABLE = "nullable"
     ONE_OF = "oneOf"
+    OPENAPI = "openapi"
     OP_ID = "operationId"
     PARAMS = "parameters"
     PATHS = "paths"

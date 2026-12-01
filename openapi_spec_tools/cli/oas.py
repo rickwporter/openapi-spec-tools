@@ -2,6 +2,7 @@
 """Implement the 'oas' CLI with options for analyzing and modifying OpenAPI specs."""
 from copy import deepcopy
 from enum import Enum
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -9,9 +10,11 @@ import yaml
 from rich_objects import console_factory
 
 from openapi_spec_tools.cli.analyze import app as analyze_app
+from openapi_spec_tools.cli.arguments import IndentOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import UpdatedOpenApiFilenameOption
+from openapi_spec_tools.cli.constants import FILENAME
 from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.history import app as history_app
 from openapi_spec_tools.cli.references import app as references_app
@@ -19,6 +22,7 @@ from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import short_filename
+from openapi_spec_tools.merge import merge_oas
 from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import count_values
 from openapi_spec_tools.utils import find_diffs
@@ -204,6 +208,34 @@ def update(
         diff_count = count_values(diffs)
         console.print(f"Found {diff_count} differences from {short_filename(original_filename)}")
 
+    return
+
+
+@app.command("merge", short_help="Merge OpenAPI specifications into one file")
+def merge_specs(
+    output_file: Annotated[
+        str,
+        typer.Argument(metavar=FILENAME, help="Destination filename for merge OpenAPI specification")
+    ],
+    input_files: Annotated[
+        list[str],
+        typer.Argument(metavar="FILENAMES", show_default=False, help="OpenAPI specification filenames", min=2),
+    ],
+    indent: IndentOption = 4,
+    log_level: LogLevelOption = "info",
+) -> None:
+    init_logging(log_level)
+    if output_file in input_files:
+        error_out(f"Cannot rewrite one of the inputs -- {output_file} is listed as the output and an input file")
+
+    input_data = {
+        Path(name).as_posix(): open_oas_with_error_handling(name) for name in input_files
+    }
+    result, errors = merge_oas(input_data)
+    if errors:
+        error_out("\n".join(errors))
+
+    write_oas(output_file, result, indent=indent)
     return
 
 
