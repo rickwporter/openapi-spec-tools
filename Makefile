@@ -37,6 +37,7 @@ clean: example-clean ## Remove build/test artifacts
 	rm -rf `find . -name .coverage`
 	rm -rf `find . -name htmlcov`
 	rm -rf `find . -name dist`
+	make -C tools clean
 
 uv-update: ## Update uv lockfiles in top-level, and then all examples (part of release)
 	uv sync --upgrade
