@@ -26,6 +26,7 @@ MIN_ITEMS = OasField.MIN_ITEMS.value
 NAME = OasField.NAME.value
 NULLABLE = OasField.NULLABLE.value
 ONE_OF = OasField.ONE_OF.value
+OPENAPI = OasField.OPENAPI.value
 OP_ID = OasField.OP_ID.value
 PARAMS = OasField.PARAMS.value
 PATHS = OasField.PATHS.value
