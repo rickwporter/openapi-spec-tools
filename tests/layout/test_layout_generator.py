@@ -38,7 +38,7 @@ NEXT_HEAD = "next_headers"
 
 def test_config():
     config = LayoutConfig(
-        prefix="/api/v1",
+        prefixes="/api/v1",
         max_help_length=40,
         supported_content=[ContentType.APP_JSON],
         common_operations={"add": "create"},

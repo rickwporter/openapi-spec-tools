@@ -110,7 +110,7 @@ class LayoutGenerator:
         self.paths = oas.get(OasField.PATHS, {})
         self.components = oas.get(OasField.COMPONENTS, {})
         self.description = oas.get(OasField.INFO, {}).get(OasField.DESCRIPTION)
-        self.prefixes = _to_list(_or(prefixes, config.prefix, ""))
+        self.prefixes = _to_list(_or(prefixes, config.prefixes, None))
         self.max_help_length = _or(max_help_length, config.max_help_length, DEFAULT_MAX_HELP_LENGTH)
         self.supported_response_content = _or(supported_content, config.supported_content, DEFAULT_SUPPORTED_CONTENT)
         self.common_ops = _or(common_operations, config.common_operations, DEFAULT_OPERATION_MAP)
