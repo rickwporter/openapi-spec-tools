@@ -26,15 +26,18 @@ from tests.constants import ITEMS
 from tests.constants import NAME
 from tests.constants import NULLABLE
 from tests.constants import ONE_OF
+from tests.constants import OP_ID
 from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REFS
 from tests.constants import REQ_BODY
 from tests.constants import REQUIRED
 from tests.constants import SCHEMA
+from tests.constants import SERVERS
 from tests.constants import SINGLE
 from tests.constants import SUM
 from tests.constants import TYPE
+from tests.constants import URL
 from tests.constants import X_ENUM
 from tests.constants import X_FIELD
 from tests.constants import X_PARENTS
@@ -99,6 +102,54 @@ def test_config():
     config = GeneratorConfig()
     with pytest.raises(ValueError, match="Missing package_name"):
         BaseGenerator({}, config=config)
+
+
+def test_api_host_default():
+    common = "https://api.workforce.mangoapps.com/api/v1"
+    business = "https://{business}.workforce.mangoapps.com/api/v1"
+    oas = {
+        SERVERS: [
+            {URL: common},
+            {URL: business},
+        ],
+        PATHS: {
+            "/businesses/by_email": {
+                "post": {
+                    OP_ID: "postBusinessesByEmail",
+                    SERVERS: [{URL: common}],
+                },
+            },
+            "/widgets": {
+                "get": {
+                    OP_ID: "listWidgets",
+                    SERVERS: [{URL: "https://widgets.example/api"}],
+                },
+            },
+            "/plain": {
+                "get": {OP_ID: "listPlain"},
+            },
+            "/other": {
+                "get": {OP_ID: "someOther", SERVERS: [common]},
+            }
+        },
+    }
+    uut = BaseGenerator(oas=oas, package_name=PKG)
+    assert uut.default_host == common
+    by_email = uut.operations["postBusinessesByEmail"]
+    widgets = uut.operations["listWidgets"]
+    plain = uut.operations["listPlain"]
+    other = uut.operations["someOther"]
+
+    assert "_c.DEFAULT_HOST" == uut.api_host_default(None)
+    assert "_c.DEFAULT_HOST" == uut.api_host_default(plain)
+    assert "_c.DEFAULT_HOST" == uut.api_host_default(by_email)
+    assert '"https://widgets.example/api"' == uut.api_host_default(widgets)
+
+    # a configured default that differs from the operation server uses that server string
+    uut.default_host = business
+    assert f'"{common}"' == uut.api_host_default(by_email)
+    assert "_c.DEFAULT_HOST" == uut.api_host_default(plain)
+    assert "_c.DEFAULT_HOST" == uut.api_host_default(other)
 
 
 @pytest.mark.parametrize(

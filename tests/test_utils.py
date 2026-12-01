@@ -45,10 +45,12 @@ from tests.constants import REQUIRED
 from tests.constants import RESPONSES
 from tests.constants import SCHEMA
 from tests.constants import SCHEMAS
+from tests.constants import SERVERS
 from tests.constants import SUM
 from tests.constants import TAGS
 from tests.constants import TITLE
 from tests.constants import TYPE
+from tests.constants import URL
 from tests.constants import X_METHOD
 from tests.constants import X_PATH
 from tests.constants import X_PATH_PARAMS
@@ -553,6 +555,31 @@ def test_map_operations_mixed_operation_ids() -> None:
     assert OP_ID not in ops["getWidgets"]
     assert ops["createWidget"][OP_ID] == "createWidget"
     assert ops["putWidgets"][OP_ID] == ""
+
+
+def test_map_operations_servers() -> None:
+    paths = {
+        "/businesses/by_email": {
+            "summary": "ignored path field",
+            "post": {
+                OP_ID: "postBusinessesByEmail",
+                SERVERS: [{URL: "https://api.example/v1"}],
+            },
+        },
+        "/inherited": {
+            SERVERS: [{URL: "https://path.example/v1"}],
+            "get": {OP_ID: "getInherited"},
+            "delete": {
+                OP_ID: "deleteInherited",
+                SERVERS: [{URL: "https://op.example/v1"}],
+            },
+        },
+    }
+    ops = map_operations(paths)
+    assert set(ops) == {"postBusinessesByEmail", "getInherited", "deleteInherited"}
+    assert ops["postBusinessesByEmail"][SERVERS][0][URL] == "https://api.example/v1"
+    assert ops["getInherited"][SERVERS][0][URL] == "https://path.example/v1"
+    assert ops["deleteInherited"][SERVERS][0][URL] == "https://op.example/v1"
 
 
 @pytest.mark.parametrize(

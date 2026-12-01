@@ -6,9 +6,12 @@ from openapi_spec_tools.utils import open_oas
 from tests.api_gen.helpers import TestApiGenerator
 from tests.constants import DESC
 from tests.constants import ENUM
+from tests.constants import OP_ID
 from tests.constants import PATHS
 from tests.constants import REQUIRED
+from tests.constants import SERVERS
 from tests.constants import SUM
+from tests.constants import URL
 from tests.constants import X_REF
 from tests.helpers import asset_filename
 
@@ -88,6 +91,42 @@ def test_command_infra_arguments(
     args = uut.command_infra_arguments(node)
     text = "\n".join(args)
     assert expected == text
+
+
+def test_operation_server_host_default():
+    common = "https://api.workforce.mangoapps.com/api/v1"
+    other = "https://widgets.example/api"
+    oas = {
+        SERVERS: [{URL: common}],
+        PATHS: {
+            "/businesses/by_email": {
+                "post": {
+                    OP_ID: "postBusinessesByEmail",
+                    SERVERS: [{URL: common}],
+                },
+            },
+            "/widgets": {
+                "get": {
+                    OP_ID: "listWidgets",
+                    SERVERS: [{URL: other}],
+                },
+            },
+        },
+    }
+    uut = TestApiGenerator(package_name="api_package", oas=oas)
+    by_email = uut.operations["postBusinessesByEmail"]
+    widgets = uut.operations["listWidgets"]
+
+    same = uut.init_infra_args(by_email)
+    assert 'default=_c.DEFAULT_HOST, except_missing=True' in same
+
+    different = uut.init_infra_args(widgets)
+    assert f'default="{other}", except_missing=True' in different
+
+    help_text = "\n".join(
+        uut.command_infra_arguments(LayoutNode(command="list", identifier="listWidgets"))
+    )
+    assert f"defaults to {other}" in help_text
 
 
 def test_op_path_arguments():

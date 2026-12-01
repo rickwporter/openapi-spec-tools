@@ -163,6 +163,35 @@ class BaseGenerator:
             'DEFAULT_HOST = ""': f'DEFAULT_HOST = {quoted(self.default_host or "")}',
         }
 
+    def operation_server_url(self, operation: dict[str, Any] | None) -> str:
+        """Return the first server URL declared for an operation.
+
+        OpenAPI lets a path or operation override the document servers. ``map_operations``
+        copies a path-level server list onto operations that do not declare their own, so
+        this reads ``operation["servers"]`` in either case. An empty string means the
+        operation uses ``default_host``.
+        """
+        if not operation:
+            return ""
+        servers = operation.get(OasField.SERVERS) or []
+        if not servers or not isinstance(servers, list):
+            return ""
+        first = servers[0]
+        if not isinstance(first, dict):
+            return ""
+        return first.get(OasField.URL) or ""
+
+    def api_host_default(self, operation: dict[str, Any] | None = None) -> str:
+        """Python expression for a generated ``_api_host`` default.
+
+        Uses the operation server URL when it differs from ``default_host``. Otherwise
+        uses the package ``DEFAULT_HOST`` constant so one constants edit still applies.
+        """
+        url = self.operation_server_url(operation)
+        if url and url != self.default_host:
+            return quoted(url)
+        return "_c.DEFAULT_HOST"
+
     def default_test_files(self) -> dict[Path, str]:
         """Default map of test files to copy."""
         return {}

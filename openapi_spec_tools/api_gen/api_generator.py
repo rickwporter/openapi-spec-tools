@@ -116,7 +116,7 @@ from {self.package_name} import _requests as _r
         """Provide initialization of standard arguments inside body."""
         host_default = (
             f'_e.env_string({maybe_quoted(self.env_host)}, '
-            f'default=_c.DEFAULT_HOST, except_missing=True)'
+            f'default={self.api_host_default(operation)}, except_missing=True)'
         )
         key_default = f'_e.env_string({maybe_quoted(self.env_key)}, except_missing=True)'
         timeout_default = f'_e.env_int({maybe_quoted(self.env_timeout)}, default={self.default_timeout})'
@@ -132,9 +132,11 @@ from {self.package_name} import _requests as _r
 
     def command_infra_arguments(self, command: LayoutNode) -> list[str]:
         """Get the standard CLI function arguments to the command."""
+        operation = self.operations.get(command.identifier) if command.identifier else None
+        host = self.operation_server_url(operation) or self.default_host
         host_help = f'API host, read from {self.env_host} if not provided'
-        if self.default_host:
-            host_help += f', defaults to {self.default_host}'
+        if host:
+            host_help += f', defaults to {host}'
         key_help = f'API key for bearer auth, read from {self.env_key} if not provided'
         timeout_help = (
             f'timeout for operation, read from {self.env_timeout} if not provided, '
