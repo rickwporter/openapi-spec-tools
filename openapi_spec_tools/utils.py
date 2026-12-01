@@ -9,6 +9,7 @@ import yaml
 
 from openapi_spec_tools.constants import NULL_TYPES
 from openapi_spec_tools.logging import get_logger
+from openapi_spec_tools.types import HttpMethod
 from openapi_spec_tools.types import OasField
 
 logger = get_logger(__name__)
@@ -432,7 +433,8 @@ def map_operations(paths: dict[str, Any]) -> dict[str, Any]:
     The resulting map is useful for dealing with operations (e.g. filtering).
 
     Path-level servers are copied onto operations that do not declare their own, so each
-    operation carries the server URL that applies to it.
+    operation carries the server URL that applies to it. Path item fields other than the
+    standard HTTP methods are ignored.
 
     Example:
     =======
@@ -482,7 +484,7 @@ def map_operations(paths: dict[str, Any]) -> dict[str, Any]:
         path_params = local_path.pop(OasField.PARAMS, None)
         path_servers = local_path.pop(OasField.SERVERS, None)
         for method, op_data in local_path.items():
-            if not isinstance(op_data, dict):
+            if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
                 continue
             op_id = operation_id(op_data, method, path)
             op_data[OasField.X_PATH.value] = path

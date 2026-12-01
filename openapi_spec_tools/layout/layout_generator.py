@@ -13,6 +13,7 @@ from openapi_spec_tools.layout.utils import DEFAULT_START
 from openapi_spec_tools.layout.utils import path_to_parts
 from openapi_spec_tools.logging import get_logger
 from openapi_spec_tools.types import ContentType
+from openapi_spec_tools.types import HttpMethod
 from openapi_spec_tools.types import OasField
 from openapi_spec_tools.utils import _or
 from openapi_spec_tools.utils import operation_id
@@ -388,7 +389,8 @@ class LayoutGenerator:
             commands = self.parts_to_commands(path_parts)
 
             for method, op_data in path_data.items():
-                if method == OasField.PARAMS:
+                if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
+                    logger.debug(f"Ignoring {path_name} value {method}")
                     continue
 
                 path_node = self.get_or_create_node_with_parents(main, commands)

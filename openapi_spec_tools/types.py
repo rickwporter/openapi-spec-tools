@@ -55,6 +55,29 @@ class OasField(str, Enum):
     X_ENUM = "x-enum"
 
 
+class HttpMethod(str, Enum):
+    """HTTP methods defined on an OpenAPI Path Item Object."""
+
+    DELETE = "delete"
+    GET = "get"
+    HEAD = "head"
+    OPTIONS = "options"
+    PATCH = "patch"
+    POST = "post"
+    PUT = "put"
+    QUERY = "query"
+    TRACE = "trace"
+
+    @classmethod
+    def is_value(cls, proposed: str) -> bool:
+        """Check if the proposed value is one of the enum values."""
+        try:
+            cls(proposed.lower())
+            return True
+        except ValueError:
+            return False
+
+
 class ContentType(str, Enum):
     """Common HTTP content types."""
 

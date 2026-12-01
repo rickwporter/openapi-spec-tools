@@ -557,6 +557,44 @@ def test_map_operations_mixed_operation_ids() -> None:
     assert ops["putWidgets"][OP_ID] == ""
 
 
+def test_map_operations_ignores_non_http_methods() -> None:
+    paths = {
+        "/pets": {
+            SUM: "Pets collection",
+            DESC: "All pets",
+            REFS: "#/components/pathItems/Pets",
+            PARAMS: [{NAME: "limit", IN: "query"}],
+            SERVERS: [{URL: "https://pets.example"}],
+            "x-internal": {OP_ID: "skipExtension"},
+            "additionalOperations": {"LINK": {OP_ID: "linkPets"}},
+            "get": {OP_ID: "listPets"},
+            "put": "putPets",
+            "post": {OP_ID: "createPets"},
+            "DELETE": {OP_ID: "deletePets"},
+            "optioNs": {OP_ID: "optionsPets"},
+            "head": {OP_ID: "headPets"},
+            "patch": {},
+            "trace": {OP_ID: "tracePets"},
+            "query": {OP_ID: "queryPets"},
+        },
+    }
+    ops = map_operations(paths)
+    assert set(ops) == {
+        "listPets",
+        "createPets",
+        "deletePets",
+        "optionsPets",
+        "headPets",
+        "patchPets",
+        "tracePets",
+        "queryPets",
+    }
+    assert ops["listPets"][X_PATH_PARAMS] == [{NAME: "limit", IN: "query"}]
+    assert ops["listPets"][SERVERS][0][URL] == "https://pets.example"
+    assert ops["listPets"][X_METHOD] == "get"
+    assert ops["queryPets"][X_METHOD] == "query"
+
+
 def test_map_operations_servers() -> None:
     paths = {
         "/businesses/by_email": {
