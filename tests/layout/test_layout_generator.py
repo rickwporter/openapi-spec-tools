@@ -53,12 +53,12 @@ def test_config():
     uut = LayoutGenerator(
         {},
         config=config,
-        prefix="/pets",
+        prefixes="/pets",
         max_help_length=12,
         page_size_params="count",
         summary_fields="title",
     )
-    assert uut.prefix == "/pets"
+    assert uut.prefixes == ["/pets"]
     assert uut.max_help_length == 12
     assert uut.supported_response_content == [ContentType.APP_JSON]
     assert uut.common_ops == {"add": "create"}
@@ -71,11 +71,11 @@ def test_config():
     assert uut.summary_fields == ["title"]
 
     uut = LayoutGenerator({}, config=config)
-    assert uut.prefix == "/api/v1"
+    assert uut.prefixes == ["/api/v1"]
     assert uut.summary_fields == ["id", "name"]
 
     uut = LayoutGenerator({})
-    assert uut.prefix == ""
+    assert uut.prefixes == []
     assert uut.max_help_length == DEFAULT_MAX_HELP_LENGTH
     assert uut.supported_response_content == DEFAULT_SUPPORTED_CONTENT
     assert uut.common_ops == DEFAULT_OPERATION_MAP
@@ -367,7 +367,7 @@ def test_condense(node: LayoutNode, expected: LayoutNode) -> None:
 def test_generate_pets():
     oas = open_oas(asset_filename("pet.yaml"))
 
-    uut = LayoutGenerator(oas, prefix="/pets")
+    uut = LayoutGenerator(oas, prefixes="/pets")
     node = uut.generate()
     assert [] == node.subcommands()
     ops = node.operations()
@@ -379,7 +379,7 @@ def test_generate_pets():
 def test_generate_cloudtruth():
     oas = open_oas(asset_filename("ct.yaml"))
 
-    uut = LayoutGenerator(oas, prefix="/api/v1")
+    uut = LayoutGenerator(oas, prefixes="/api/v1")
     node = uut.generate()
 
     assert 'CloudTruth centralizes your configuration parameters' in node.description

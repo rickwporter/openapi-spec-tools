@@ -87,7 +87,7 @@ class LayoutGenerator:
         self,
         oas: dict[str, Any],
         config: LayoutConfig | None = None,
-        prefix: str | None = None,
+        prefixes: str | list[str] | None = None,
         max_help_length: int | None = None,
         supported_content: list[ContentType] | None = None,
         common_operations: dict[str, str] | None = None,
@@ -110,7 +110,7 @@ class LayoutGenerator:
         self.paths = oas.get(OasField.PATHS, {})
         self.components = oas.get(OasField.COMPONENTS, {})
         self.description = oas.get(OasField.INFO, {}).get(OasField.DESCRIPTION)
-        self.prefix = _or(prefix, config.prefix, "")
+        self.prefixes = _to_list(_or(prefixes, config.prefix, ""))
         self.max_help_length = _or(max_help_length, config.max_help_length, DEFAULT_MAX_HELP_LENGTH)
         self.supported_response_content = _or(supported_content, config.supported_content, DEFAULT_SUPPORTED_CONTENT)
         self.common_ops = _or(common_operations, config.common_operations, DEFAULT_OPERATION_MAP)
@@ -384,7 +384,7 @@ class LayoutGenerator:
         op_count = 0
 
         for path_name, path_data in self.paths.items():
-            path_parts = path_to_parts(path_name, self.prefix)
+            path_parts = path_to_parts(path_name, self.prefixes)
             commands = self.parts_to_commands(path_parts)
 
             for method, op_data in path_data.items():
