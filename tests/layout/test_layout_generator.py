@@ -17,13 +17,19 @@ from openapi_spec_tools.types import ContentType
 from openapi_spec_tools.utils import map_operations
 from openapi_spec_tools.utils import open_oas
 from tests.constants import DESC
+from tests.constants import IN
 from tests.constants import ITEMS
 from tests.constants import NAME
 from tests.constants import OP_ID
+from tests.constants import PARAMS
 from tests.constants import PATHS
 from tests.constants import PROPS
+from tests.constants import REFS
 from tests.constants import REQUIRED
+from tests.constants import SERVERS
+from tests.constants import SUM
 from tests.constants import TYPE
+from tests.constants import URL
 from tests.constants import X_METHOD
 from tests.constants import X_REF
 from tests.helpers import asset_filename
@@ -402,6 +408,34 @@ def test_generate_cloudtruth():
     key_list = node.find("integrations", "azure", "key-vault", "list")
     assert "list" == key_list.command
     assert "integrations_azure_key_vault_list" == key_list.identifier
+
+
+def test_generate_ignores_non_http_methods():
+    oas = {
+        PATHS: {
+            "/pets": {
+                SUM: "Pets collection",
+                DESC: "All pets",
+                REFS: "#/components/pathItems/Pets",
+                SERVERS: [{URL: "https://pets.example"}],
+                PARAMS: [{NAME: "limit", IN: "query"}],
+                "x-internal": {OP_ID: "skipExtension"},
+                "additionalOperations": {"LINK": {OP_ID: "linkPets"}},
+                "get": {OP_ID: "listPets", SUM: "List pets"},
+                "QUERY": {OP_ID: "queryPets"},
+                "delete": {},
+            },
+        },
+    }
+    node = LayoutGenerator(oas).generate()
+
+    def identifiers(current: LayoutNode) -> set[str]:
+        found = {op.identifier for op in current.operations()}
+        for child in current.subcommands():
+            found.update(identifiers(child))
+        return found
+
+    assert identifiers(node) == {"listPets", "queryPets", "deletePets"}
 
 
 def test_generate_misc():
