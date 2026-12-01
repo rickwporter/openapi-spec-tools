@@ -218,7 +218,7 @@ def layout_suggest(
         bool,
         typer.Option(help="Read from original file and update, rather than completely new suggestion."),
     ] = False,
-    prefix: PathPrefixOption = "",
+    prefixes: PathPrefixOption = None,
     indent: IndentOption = 4,
     log_level: LogLevelOption = "info",
 ) -> None:
@@ -233,7 +233,7 @@ def layout_suggest(
     init_logging(log_level)
     oas = open_oas_with_error_handling(openapi_file)
     config = layout_config_from_file(config_file)
-    generator = LayoutGenerator(oas, config=config, prefix=prefix or None)
+    generator = LayoutGenerator(oas, config=config, prefixes=prefixes)
     node = generator.generate()
 
     if update:

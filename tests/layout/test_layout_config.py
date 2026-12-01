@@ -10,7 +10,7 @@ from openapi_spec_tools.types import ContentType
 def test_from_config_defaults():
     uut = LayoutConfig()
 
-    assert uut.prefix is None
+    assert uut.prefixes is None
     assert uut.max_help_length is None
     assert uut.supported_content is None
     assert uut.common_operations is None
@@ -28,7 +28,7 @@ def test_from_config_overrides():
     operations = {"add": "create", "get": "show"}
 
     uut = LayoutConfig(
-        prefix="/api/v1",
+        prefixes="/api/v1",
         max_help_length=40,
         supported_content=supported,
         common_operations=operations,
@@ -41,7 +41,7 @@ def test_from_config_overrides():
         summary_fields=["id", "name"],
     )
 
-    assert "/api/v1" == uut.prefix
+    assert "/api/v1" == uut.prefixes
     assert 40 == uut.max_help_length
     assert supported == uut.supported_content
     assert operations == uut.common_operations
@@ -52,6 +52,9 @@ def test_from_config_overrides():
     assert "next" == uut.next_properties
     assert ["Link", "X-Next"] == uut.next_headers
     assert ["id", "name"] == uut.summary_fields
+
+    uut = LayoutConfig(prefixes=["/api", "/v1"])
+    assert ["/api", "/v1"] == uut.prefixes
 
 
 def test_from_yaml_defaults():
@@ -65,7 +68,7 @@ def test_from_yaml_defaults():
 
 def test_from_yaml():
     text = """\
-prefix: /api/v1
+prefixes: /api/v1
 max_help_length: 40
 supported_content:
   - application/json
@@ -90,7 +93,7 @@ summary_fields:
   - name
 """
     expected = LayoutConfig(
-        prefix="/api/v1",
+        prefixes="/api/v1",
         max_help_length=40,
         supported_content=[ContentType.APP_JSON, ContentType.APP_YAML],
         common_operations={"add": "create", "get": "show"},

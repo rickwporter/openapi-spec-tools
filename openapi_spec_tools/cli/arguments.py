@@ -111,8 +111,8 @@ PackageNameOption = Annotated[
     typer.Option("--package", metavar="PACKAGE", show_default=False, help="Base package name"),
 ]
 PathPrefixOption = Annotated[
-    str,
-    typer.Option("--prefix", metavar="PREFIX", show_default=False, help="Prefix to ignore when using path"),
+    list[str],
+    typer.Option("--prefix", metavar="PREFIX", show_default=False, help="Prefix(es) to ignore when using path"),
 ]
 StartPointOption = Annotated[str, typer.Option("--start", metavar="START", help="Start point for CLI in layout file")]
 UpdatedOpenApiFilenameOption = Annotated[

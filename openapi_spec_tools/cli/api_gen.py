@@ -50,7 +50,7 @@ def generate_api(
     package_name: PackageNameOption = None,
     config_file: ConfigFileOption = None,
     code_dir: CodeDirectoryOption = None,
-    prefix: PathPrefixOption = "",
+    prefixes: PathPrefixOption = None,
     layout_file: LayoutFilenameOption = None,
     start: StartPointOption = DEFAULT_START,
     body_type: Annotated[BodyType, typer.Option(help="Request body handling for API functions")] = BodyType.FLAT,
@@ -67,7 +67,7 @@ def generate_api(
     if layout_file:
         commands = layout_tree_with_error_handling(layout_file, start)
     else:
-        layout_gen = LayoutGenerator(oas, prefix=prefix or None)
+        layout_gen = LayoutGenerator(oas, prefixes=prefixes)
         commands = layout_gen.generate()
 
     config = gen_config_from_file(config_file)

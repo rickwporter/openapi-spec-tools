@@ -341,7 +341,7 @@ def test_layout_operations(filename, start, expected) -> None:
 def test_layout_suggest():
     directory = TemporaryDirectory()
     layout_file = Path(directory.name) / "layout.yaml"
-    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefix="/pets", indent=3)
+    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefixes="/pets", indent=3)
 
     text = layout_file.read_text(encoding="utf-8", errors="ignore")
     assert 'main:' in text
@@ -360,7 +360,7 @@ def test_layout_suggest():
     data['main']['operations'][1]['bugIds'] = "black-fly, gnat"
     layout_file.write_text(yaml.dump(data))
 
-    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefix="/pets", indent=3, update=True)
+    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefixes="/pets", indent=3, update=True)
 
     text = layout_file.read_text(encoding="utf-8", errors="ignore")
     assert 'description: Updated CLI description' in text
@@ -372,7 +372,7 @@ def test_layout_suggest():
     assert '- gnat' in text
 
     # do it again without the update flag and see we lose the previous updates
-    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefix="/pets", indent=3, update=False)
+    layout_suggest(asset_filename("pet.yaml"), layout_file.as_posix(), prefixes="/pets", indent=3, update=False)
 
     text = layout_file.read_text(encoding="utf-8", errors="ignore")
     assert 'description: Updated CLI description' not in text
@@ -396,7 +396,7 @@ def test_layout_suggest_config():
     layout_suggest(
         asset_filename("pet.yaml"),
         layout_file.as_posix(),
-        prefix="/pets",
+        prefixes="/pets",
         indent=3,
         config_file=config_file.as_posix(),
     )
@@ -410,7 +410,7 @@ def test_layout_suggest_prefix_from_config():
     directory = TemporaryDirectory()
     layout_file = Path(directory.name) / "layout.yaml"
     config_file = Path(directory.name) / "layout_config.yaml"
-    config_file.write_text("prefix: /pets\n", encoding="utf-8")
+    config_file.write_text("prefixes: /pets\n", encoding="utf-8")
 
     layout_suggest(
         asset_filename("pet.yaml"),
@@ -423,11 +423,11 @@ def test_layout_suggest_prefix_from_config():
     assert "operationId: listPets" in text
 
     # a command-line prefix overrides the configuration file
-    config_file.write_text("prefix: /ignored\n", encoding="utf-8")
+    config_file.write_text("prefixes: /ignored\n", encoding="utf-8")
     layout_suggest(
         asset_filename("pet.yaml"),
         layout_file.as_posix(),
-        prefix="/pets",
+        prefixes="/pets",
         config_file=config_file.as_posix(),
     )
 

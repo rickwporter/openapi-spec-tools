@@ -244,6 +244,10 @@ def test_parse_extras(data, allowed, expected) -> None:
         pytest.param("/foo/{bar}", "/foo", [], id="prefix-id"),
         pytest.param("/sna/foo/{bar}", "/foo", ["sna", "foo"], id="late-prefix"),
         pytest.param("/sna/foo/{bar}/all", "/sna", ["foo", "all"], id="all"),
+        pytest.param("/sna/foo/{bar}/all", [], ["sna", "foo", "all"], id="empty-list"),
+        pytest.param("/sna/foo/{bar}/all", ["/bar"], ["sna", "foo", "all"], id="no-match"),
+        pytest.param("/sna/foo/{bar}/all", ["baz", "/sna", "/bar"], ["foo", "all"], id="one-match"),
+        pytest.param("/sna/foo/{bar}/all", ["/sna", "/foo"], ["all"], id="multi-match"),
     ],
 )
 def test_path_to_parts(path, prefix, expected):

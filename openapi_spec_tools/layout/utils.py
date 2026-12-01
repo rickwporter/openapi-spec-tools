@@ -50,9 +50,12 @@ def parse_extras(data: dict[str, Any], allowed: set[str]) -> dict[str, Any]:
     return {k: v for k, v in data.items() if k not in allowed}
 
 
-def path_to_parts(path_name: str, prefix: str) -> list[str]:
+def path_to_parts(path_name: str, prefixes: str | list[str]) -> list[str]:
     """Break the path string into parts, and removes the parameterized values."""
-    shortened = path_name if not path_name.startswith(prefix) else path_name.replace(prefix, "", 1)
+    _prefixes = prefixes if isinstance(prefixes, list) else [prefixes]
+    shortened = path_name
+    for pref in _prefixes:
+        shortened = shortened if not shortened.startswith(pref) else shortened.replace(pref, "", 1)
     parts = [
         item.strip()
         for item in shortened.split('/')
