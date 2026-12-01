@@ -9,8 +9,10 @@ import typer
 from openapi_spec_tools.cli.oas import DisplayOption
 from openapi_spec_tools.cli.oas import diff
 from openapi_spec_tools.cli.oas import info
+from openapi_spec_tools.cli.oas import merge_specs
 from openapi_spec_tools.cli.oas import summary
 from openapi_spec_tools.cli.oas import update
+from openapi_spec_tools.utils import open_oas
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -241,3 +243,147 @@ def test_update_failure() -> None:
     assert err.value.exit_code == 1
     output = mock_stdout.getvalue()
     assert output == "ERROR: cannot specify both --allow-op and --remove-op\n"
+
+
+_PETS_SPEC = """\
+openapi: "3.0.1"
+info:
+  title: Pets
+  version: "1.0.0"
+  description: A
+servers:
+  - url: https://api.example
+    description: A
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      summary: List
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Pet:
+      type: object
+      description: A pet
+"""
+
+_VETS_SPEC = """\
+openapi: "3.0.3"
+info:
+  title: Pets
+  version: "2.0.0"
+  description: B
+servers:
+  - url: https://b.example
+  - url: https://api.example
+    description: B
+paths:
+  /vets:
+    get:
+      operationId: listVets
+      responses:
+        "200":
+          description: ok
+components:
+  schemas:
+    Vet:
+      type: object
+"""
+
+
+def _write_spec(directory: Path, filename: str, text: str) -> str:
+    path = directory / filename
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return path.as_posix()
+
+
+def test_merge_specs_writes_merged_file() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        directory = Path(temp_dir)
+        pets = _write_spec(directory, "pets.yaml", _PETS_SPEC)
+        vets = _write_spec(directory, "vets.yaml", _VETS_SPEC)
+        output = directory / "merged.yaml"
+
+        merge_specs(output.as_posix(), [pets, vets], indent=2)
+
+        assert open_oas(output.as_posix()) == {
+            "components": {
+                "schemas": {
+                    "Pet": {"description": "A pet", "type": "object"},
+                    "Vet": {"type": "object"},
+                },
+            },
+            "info": {"title": "Pets"},
+            "openapi": "3.0.3",
+            "paths": {
+                "/pets": {
+                    "get": {
+                        "operationId": "listPets",
+                        "responses": {"200": {"description": "ok"}},
+                        "summary": "List",
+                    },
+                },
+                "/vets": {
+                    "get": {
+                        "operationId": "listVets",
+                        "responses": {"200": {"description": "ok"}},
+                    },
+                },
+            },
+            "servers": [{"description": "A", "url": "https://api.example"}],
+        }
+        assert "  title: Pets\n" in output.read_text(encoding="utf-8")
+        assert (directory / "pets.yaml").read_text(encoding="utf-8") == _PETS_SPEC
+        assert (directory / "vets.yaml").read_text(encoding="utf-8") == _VETS_SPEC
+
+
+def test_merge_specs_rejects_rewriting_an_input() -> None:
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        merge_specs("pets.yaml", ["pets.yaml", "vets.yaml"])
+    assert err.value.exit_code == 1
+    assert " ".join(mock_stdout.getvalue().split()) == (
+        "ERROR: Cannot rewrite one of the inputs -- pets.yaml is listed as the output and an input file"
+    )
+
+
+def test_merge_specs_reports_merge_errors() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        directory = Path(temp_dir)
+        older = _write_spec(
+            directory,
+            "older.yaml",
+            'openapi: "2.0"\ninfo:\n  title: Old\n  version: "1"\npaths: {}\n',
+        )
+        newer = _write_spec(
+            directory,
+            "newer.yaml",
+            'openapi: "3.0.3"\ninfo:\n  title: New\n  version: "1"\npaths: {}\n',
+        )
+        output = directory / "merged.yaml"
+        with (
+            mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+            pytest.raises(typer.Exit) as err,
+        ):
+            merge_specs(output.as_posix(), [older, newer])
+    assert err.value.exit_code == 1
+    assert not output.exists()
+    assert " ".join(mock_stdout.getvalue().split()) == (
+        "ERROR: OpenAPI versions must be the same major version: "
+        f"{older} is 2.0, {newer} is 3.0.3"
+    )
+
+
+def test_merge_specs_missing_input() -> None:
+    missing = "missing-spec.yaml"
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        merge_specs("merged.yaml", [missing, PET2_YAML])
+    assert err.value.exit_code == 1
+    assert mock_stdout.getvalue() == f"ERROR: failed to find {missing}\n"
