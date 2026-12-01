@@ -1,19 +1,19 @@
 # Repository guide
- 
+
 ## What this project is
- 
+
 This project provides a set of Python utilities for working on OpenAPI specifications. It has a CLI for many functions (e.g. OpenAPI spec analysis, modification). It also provides the ability to generate a CLI or API from a layout file -- the layout file allows the user to customize the generated code, and the layout file may also be generated.
- 
+
 ## Commands
- 
+
 - Install: `uv sync`
 - Run locally: `uv run`
 - Run tests: `uv run pytest`
 - Run lint: `uv run ruff check`
 - Build: `uv build`
- 
+
 ## Project layout
- 
+
 - `openapi_spec_tools/` contains the code modules:
     - `/` (base directory) contains general purpose items which may be useful on their own
     - `cli/` contains the CLI commands users run
@@ -26,8 +26,8 @@ This project provides a set of Python utilities for working on OpenAPI specifica
 - `tests/assets/` contains the assets used during tests.
 - `tools/` contains code used for managing example project dependencies, generating OAS client code, and a sample pets server
 
- ## Coding conventions
- 
+## Coding conventions
+
 - Match existing patterns before introducing new ones.
 - Keep changes scoped to the requested task.
 - Prefer existing utilities and dependencies.
@@ -44,5 +44,5 @@ This project provides a set of Python utilities for working on OpenAPI specifica
 - When modifying CLI output, make sure it works on Windows with minimal adjustments.
 
 ## Verification
- 
+
 Before calling work finished, run `make all`. If the command fails, fix the issue and rerun it.
