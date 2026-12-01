@@ -182,7 +182,7 @@ def test_cli_generate_success_no_layout():
             code_dir=code_dir.as_posix(),
             test_dir=test_dir.as_posix(),
             include_tests=True,
-            prefix="/pets"
+            prefixes="/pets"
         )
         text = mock_stdout.getvalue()
         assert "Generated layout -- equivalent can be saved using 'layout suggest'" in text
@@ -475,7 +475,7 @@ def test_update_layout_none():
             asset_filename("layout_pets.yaml"),
             asset_filename("pet.yaml"),
             updated_file.as_posix(),
-            prefix="/pets",
+            prefixes="/pets",
             indent=1,
         )
         assert "No unreferenced operations found" in mock_stdout.getvalue()
@@ -494,7 +494,7 @@ def test_update_layout_updates():
             orig_filename,
             asset_filename("pet3.yaml"),
             updated_file.as_posix(),
-            prefix="/pets",
+            prefixes="/pets",
             indent=1,
         )
 

@@ -82,7 +82,7 @@ def generate_cli(
     ] = None,
     config_file: ConfigFileOption = None,
     include_tests: Annotated[bool, typer.Option("--tests/--no-tests", help="Include tests in generated code")] = True,
-    prefix: PathPrefixOption = "",
+    prefixes: PathPrefixOption = None,
     start: StartPointOption = DEFAULT_START,
     log_level: LogLevelOption = "info",
 ) -> None:
@@ -102,7 +102,7 @@ def generate_cli(
             typer.echo(render_missing(missing))
             raise typer.Exit(1)
     else:
-        layout_gen = LayoutGenerator(oas, prefix=prefix or None)
+        layout_gen = LayoutGenerator(oas, prefixes=prefixes)
         commands = layout_gen.generate()
         typer.echo("Generated layout -- equivalent can be saved using 'layout suggest'.")
 
@@ -206,7 +206,7 @@ def find_parent(
     node: LayoutNode,
     operations: dict[str, Any],
     path_parts: list[str],
-    prefix: str,
+    prefixes: list[str],
 ) -> LayoutNode | None:
     """Find the parent node (if any) where an operation matches the path parts.
 
@@ -215,12 +215,12 @@ def find_parent(
     """
     for node_op in node.operations():
         operation = operations.get(node_op.identifier) or {}
-        node_parts = path_to_parts(operation.get(OasField.X_PATH, ""), prefix)
+        node_parts = path_to_parts(operation.get(OasField.X_PATH, ""), prefixes)
         if path_parts == node_parts:
             return node
 
     for child in node.subcommands():
-        node_op = find_parent(child, operations, path_parts, prefix)
+        node_op = find_parent(child, operations, path_parts, prefixes)
         if node_op:
             return node_op
 
@@ -236,13 +236,14 @@ def update_layout(
         typer.Option(metavar="FILENAME", help="New filename (if different than original)")
     ] = None,
     start: StartPointOption = DEFAULT_START,
-    prefix: PathPrefixOption = "",
+    prefixes: PathPrefixOption = None,
     indent: IndentOption = 4,
     log_level: LogLevelOption = "info",
 ) -> None:
     logger = init_logging(log_level)
     commands = layout_tree_with_error_handling(layout_file, start=start)
     oas = open_oas_with_error_handling(openapi_file)
+    prefixes = prefixes or []
 
     unreferenced = find_unreferenced(commands, oas)
     if not unreferenced:
@@ -254,13 +255,13 @@ def update_layout(
 
     # walk the list of unreference operations, and try to fit them in
     for op_id, unref in unreferenced.items():
-        parts = path_to_parts(unref.get(OasField.X_PATH), prefix)
+        parts = path_to_parts(unref.get(OasField.X_PATH), prefixes)
         pagination = generator.get_pagination(unref)
         command = generator.suggest_command(unref, pagination)
         op_node = LayoutNode(command=command, identifier=op_id, pagination=pagination)
 
         # attempt to find parent based on path
-        parent = find_parent(commands, operations, parts, prefix)
+        parent = find_parent(commands, operations, parts, prefixes)
         if parent:
             logger.debug(f"Found parent for {op_id}")
         else:
