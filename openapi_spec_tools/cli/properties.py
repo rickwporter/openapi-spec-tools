@@ -8,6 +8,7 @@ from typing import Any
 from typing import Callable
 
 import typer
+from rich.table import Table
 from rich_objects import console_factory
 
 from openapi_spec_tools.cli.arguments import ExpansionOption
@@ -138,6 +139,29 @@ def _load_properties(filename: str, source: PropertySource, expansion: Expansion
     return merge_property_maps(*(collector(spec) for collector in collectors))
 
 
+def _reference_table(property_name: str, references: list[PropertyReference]) -> Table:
+    """Return a table of parents and types for ``property_name``."""
+    table = Table(
+        caption=f"Found {len(references)} references for {property_name}",
+        caption_justify="left",
+        highlight=True,
+        expand=False,
+        leading=0,
+        show_header=True,
+        show_edge=True,
+    )
+    for column in ("Parent", "Type", "Required", "Read-only"):
+        table.add_column(column, justify="left", no_wrap=True, overflow="ignore")
+    for reference in sorted(references, key=lambda item: item.parent):
+        table.add_row(
+            reference.parent,
+            reference.oas_type,
+            "yes" if reference.required else "",
+            "yes" if reference.read_only else "",
+        )
+    return table
+
+
 @app.command(name="list", short_help="List properties in OpenAPI spec")
 def properties_list(
     filename: OpenApiFilenameArgument,
@@ -218,8 +242,8 @@ def properties_list(
     return
 
 
-@app.command(name="types", short_help="Show the parent and OAS type for a property")
-def properties_types(
+@app.command(name="show", short_help="Show property reference information for a property")
+def properties_show(
     filename: OpenApiFilenameArgument,
     property_name: Annotated[str, typer.Argument(metavar="PROPERTY", help="Name of the property, must be exact match")],
     source: PropertySourceOption = PropertySource.ALL,
@@ -231,9 +255,5 @@ def properties_types(
     if not references:
         error_out(f"failed to find {property_name}")
 
-    console = console_factory()
-    console.print(f"Found {len(references)} references for '{property_name}':")
-    for reference in sorted(references, key=lambda item: item.parent):
-        console.print(f"{INDENT}{_parent_label(reference)}: {reference.oas_type}")
-    console.print(_REFERENCE_LEGEND)
+    console_factory().print(_reference_table(property_name, references))
     return

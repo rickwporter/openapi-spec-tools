@@ -2,11 +2,12 @@ from unittest import mock
 
 import pytest
 import typer
+from rich_objects import to_ascii
 
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
 from openapi_spec_tools.cli.properties import properties_list
-from openapi_spec_tools.cli.properties import properties_types
+from openapi_spec_tools.cli.properties import properties_show
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -439,49 +440,68 @@ def test_properties_list_filters(
         assert mock_stdout.getvalue() == expected
 
 
-PET_NAME_TYPES = f"""\
-Found 1 references for 'name':
-    component/schemas/Pet*: string
-{LEGEND}
+def _ascii_lines(text: str) -> str:
+    return "\n".join(line.rstrip() for line in to_ascii(text).splitlines())
+
+
+PET_NAME_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                ┃ Type   ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Pet │ string │ yes      │           │
+└───────────────────────┴────────┴──────────┴───────────┘
+Found 1 references for name
 """
 
-MISC_NAME_TYPES = f"""\
-Found 2 references for 'name':
-    component/schemas/Foo*: string|null
-    component/schemas/Pet: string
-{LEGEND}
+MISC_NAME_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                ┃ Type        ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Foo │ string|null │ yes      │           │
+│ component/schemas/Pet │ string      │          │           │
+└───────────────────────┴─────────────┴──────────┴───────────┘
+Found 2 references for name
 """
 
-PET_NAME_REQUEST_TYPES = f"""\
-Found 1 references for 'name':
-    request/createPets*: string
-{LEGEND}
+PET_NAME_REQUEST_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent             ┃ Type   ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ request/createPets │ string │ yes      │           │
+└────────────────────┴────────┴──────────┴───────────┘
+Found 1 references for name
 """
 
-MISC_DATA_COMPONENT_TYPES = f"""\
-Found 1 references for 'data':
-    component/schemas/Wrapper: array
-{LEGEND}
+MISC_DATA_COMPONENT_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                    ┃ Type  ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Wrapper │ array │          │           │
+└───────────────────────────┴───────┴──────────┴───────────┘
+Found 1 references for data
 """
 
-MISC_DATA_RESPONSE_TYPES = f"""\
-Found 1 references for 'data':
-    response/getComposed: array
-{LEGEND}
+MISC_DATA_RESPONSE_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent               ┃ Type  ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ response/getComposed │ array │          │           │
+└──────────────────────┴───────┴──────────┴───────────┘
+Found 1 references for data
 """
 
 
 @pytest.mark.parametrize(
     ["filename", "property_name", "source", "expansion", "expected"],
     [
-        pytest.param(PET_YAML, "name", PropertySource.ALL, ExpansionType.NONE, PET_NAME_TYPES, id="one"),
-        pytest.param(MISC2_YAML, "name", PropertySource.ALL, ExpansionType.NONE, MISC_NAME_TYPES, id="several"),
+        pytest.param(PET_YAML, "name", PropertySource.ALL, ExpansionType.NONE, PET_NAME_SHOW, id="one"),
+        pytest.param(MISC2_YAML, "name", PropertySource.ALL, ExpansionType.NONE, MISC_NAME_SHOW, id="several"),
         pytest.param(
             PET_YAML,
             "name",
             PropertySource.REQUESTS,
             ExpansionType.EXPAND,
-            PET_NAME_REQUEST_TYPES,
+            PET_NAME_REQUEST_SHOW,
             id="expanded-request",
         ),
         pytest.param(
@@ -489,7 +509,7 @@ Found 1 references for 'data':
             "data",
             PropertySource.COMPONENTS,
             ExpansionType.NONE,
-            MISC_DATA_COMPONENT_TYPES,
+            MISC_DATA_COMPONENT_SHOW,
             id="components",
         ),
         pytest.param(
@@ -497,12 +517,12 @@ Found 1 references for 'data':
             "data",
             PropertySource.RESPONSES,
             ExpansionType.NONE,
-            MISC_DATA_RESPONSE_TYPES,
+            MISC_DATA_RESPONSE_SHOW,
             id="responses",
         ),
     ],
 )
-def test_properties_types(
+def test_properties_show(
     filename: str,
     property_name: str,
     source: PropertySource,
@@ -510,9 +530,9 @@ def test_properties_types(
     expected: str,
 ) -> None:
     with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
-        properties_types(filename, property_name, source, expansion)
+        properties_show(filename, property_name, source, expansion)
 
-        assert mock_stdout.getvalue() == expected
+        assert _ascii_lines(mock_stdout.getvalue()) == _ascii_lines(expected)
 
 
 @pytest.mark.parametrize(
@@ -523,16 +543,16 @@ def test_properties_types(
         pytest.param(PET_YAML, "Name", PropertySource.ALL, id="case"),
     ],
 )
-def test_properties_types_missing(filename: str, property_name: str, source: PropertySource) -> None:
+def test_properties_show_missing(filename: str, property_name: str, source: PropertySource) -> None:
     with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
         with pytest.raises(typer.Exit) as err:
-            properties_types(filename, property_name, source)
+            properties_show(filename, property_name, source)
 
         assert err.value.exit_code == 1
         assert mock_stdout.getvalue() == f"ERROR: failed to find {property_name}\n"
 
 
-def test_properties_types_same_parent_different_types(tmp_path) -> None:
+def test_properties_show_same_parent_different_types(tmp_path) -> None:
     spec = tmp_path / "types.yaml"
     spec.write_text(
         "components:\n"
@@ -551,14 +571,17 @@ def test_properties_types_same_parent_different_types(tmp_path) -> None:
         "paths: {}\n",
         encoding="utf-8",
     )
-    expected = f"""\
-Found 2 references for 'value':
-    component/schemas/Thing: string
-    component/schemas/Thing+: integer
-{LEGEND}
+    expected = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                  ┃ Type    ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Thing │ string  │          │           │
+│ component/schemas/Thing │ integer │          │ yes       │
+└─────────────────────────┴─────────┴──────────┴───────────┘
+Found 2 references for value
 """
 
     with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
-        properties_types(str(spec), "value")
+        properties_show(str(spec), "value")
 
-        assert mock_stdout.getvalue() == expected
+        assert _ascii_lines(mock_stdout.getvalue()) == _ascii_lines(expected)
