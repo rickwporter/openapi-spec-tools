@@ -7,6 +7,7 @@ import pytest
 from openapi_spec_tools.core.utils import _or
 from openapi_spec_tools.core.utils import add_models
 from openapi_spec_tools.core.utils import count_values
+from openapi_spec_tools.core.utils import filter_paths
 from openapi_spec_tools.core.utils import find_diffs
 from openapi_spec_tools.core.utils import find_paths
 from openapi_spec_tools.core.utils import find_references
@@ -634,6 +635,136 @@ def test_find_paths(filename, search, subpaths, expected) -> None:
     oas = open_test_oas(filename)
     actual = find_paths(oas.get(PATHS), search, subpaths)
     assert set(expected) == set(actual.keys())
+
+
+PATH_FILTER_SAMPLE = {
+    "/pets": {},
+    "/pets/{petId}": {},
+    "/carpet": {},
+    "/owners/": {},
+    "/sna/foo/search": {},
+    "https://api.example.com/v1/pets/{petId}": {},
+    "https://api.example.com": {},
+    "/petstore.swagger.io/pets": {},
+}
+
+
+@pytest.mark.parametrize(
+    ["contains", "starts", "segment", "expected"],
+    [
+        pytest.param(None, None, None, set(PATH_FILTER_SAMPLE), id="all"),
+        pytest.param(
+            "pet",
+            None,
+            None,
+            {
+                "/pets",
+                "/pets/{petId}",
+                "/carpet",
+                "https://api.example.com/v1/pets/{petId}",
+                "/petstore.swagger.io/pets",
+            },
+            id="contains-partial",
+        ),
+        pytest.param(
+            "/pets",
+            None,
+            None,
+            {
+                "/pets",
+                "/pets/{petId}",
+                "https://api.example.com/v1/pets/{petId}",
+                "/petstore.swagger.io/pets",
+            },
+            id="contains-path",
+        ),
+        pytest.param(
+            "/PETs",
+            None,
+            None,
+            {
+                "/pets",
+                "/pets/{petId}",
+                "https://api.example.com/v1/pets/{petId}",
+                "/petstore.swagger.io/pets",
+            },
+            id="contains-case",
+        ),
+        pytest.param("nope", None, None, set(), id="contains-none"),
+        pytest.param(
+            None,
+            "/pets",
+            None,
+            {"/pets", "/pets/{petId}", "/petstore.swagger.io/pets"},
+            id="starts",
+        ),
+        pytest.param(None, "/PETs/{pet", None, {"/pets/{petId}"}, id="starts-case"),
+        pytest.param(
+            None,
+            "https://API.example.com",
+            None,
+            {"https://api.example.com/v1/pets/{petId}", "https://api.example.com"},
+            id="starts-url",
+        ),
+        pytest.param(None, "/owners/", None, {"/owners/"}, id="starts-trailing-slash"),
+        pytest.param(None, "/nope", None, set(), id="starts-none"),
+        pytest.param(
+            None,
+            None,
+            "pets",
+            {
+                "/pets",
+                "/pets/{petId}",
+                "https://api.example.com/v1/pets/{petId}",
+                "/petstore.swagger.io/pets",
+            },
+            id="segment",
+        ),
+        pytest.param(None, None, "pet", set(), id="segment-partial"),
+        pytest.param(
+            None,
+            None,
+            "PETS",
+            {
+                "/pets",
+                "/pets/{petId}",
+                "https://api.example.com/v1/pets/{petId}",
+                "/petstore.swagger.io/pets",
+            },
+            id="segment-case",
+        ),
+        pytest.param(
+            None,
+            None,
+            "{petId}",
+            {"/pets/{petId}", "https://api.example.com/v1/pets/{petId}"},
+            id="segment-param",
+        ),
+        pytest.param(None, None, "api.example.com", set(), id="segment-ignores-host"),
+        pytest.param(None, None, "v1", {"https://api.example.com/v1/pets/{petId}"}, id="segment-after-host"),
+        pytest.param(None, None, "petstore.swagger.io", {"/petstore.swagger.io/pets"}, id="segment-in-path"),
+        pytest.param(None, None, "search", {"/sna/foo/search"}, id="segment-last"),
+        pytest.param(None, None, "foo/search", set(), id="segment-not-across-slash"),
+        pytest.param("foo/search", None, None, {"/sna/foo/search"}, id="contains-across-slash"),
+        pytest.param(
+            "pet",
+            "/pets",
+            "pets",
+            {"/pets", "/pets/{petId}", "/petstore.swagger.io/pets"},
+            id="combined",
+        ),
+        pytest.param(
+            "pet",
+            "/pets",
+            "{petId}",
+            {"/pets/{petId}"},
+            id="combined-narrow",
+        ),
+    ],
+)
+def test_filter_paths(contains: str | None, starts: str | None, segment: str | None, expected: set[str]) -> None:
+    actual = filter_paths(PATH_FILTER_SAMPLE, contains, starts, segment)
+    assert set(actual) == expected
 
 
 def path_tag_count(schema: dict[str, Any]) -> int:

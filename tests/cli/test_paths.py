@@ -14,24 +14,147 @@ PET2_YAML = asset_filename("pet2.yaml")
 MISC3_YAML = asset_filename("misc3.yaml")
 
 @pytest.mark.parametrize(
-    ["filename", "search", "subpaths", "expected"],
+    ["filename", "contains", "starts", "segment", "expected"],
     [
-        pytest.param(PET_YAML, None, False, "Found 2 paths:\n    /pets\n    /pets/{petId}\n", id="no-search"),
-        pytest.param(PET_YAML, "/pets", False, "Found 1 paths matching '/pets':\n    /pets\n", id="search-simple"),
-        pytest.param(PET_YAML, "/PETs", False, "Found 1 paths matching '/PETs':\n    /pets\n", id="search-case"),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            None,
+            "Found 2 paths:\n    /pets\n    /pets/{petId}\n",
+            id="no-search",
+        ),
         pytest.param(
             PET_YAML,
             "/pets",
-            True,
-            "Found 2 paths matching '/pets' including sub-paths:\n    /pets\n    /pets/{petId}\n",
-            id="simple-subpath",
+            None,
+            None,
+            "Found 2 paths matching '/pets':\n    /pets\n    /pets/{petId}\n",
+            id="contains",
         ),
-        pytest.param(PET_YAML, "/pets/name", False, "No paths found matching '/pets/name'\n", id="search-none"),
+        pytest.param(
+            PET_YAML,
+            "/PETs",
+            None,
+            None,
+            "Found 2 paths matching '/PETs':\n    /pets\n    /pets/{petId}\n",
+            id="contains-case",
+        ),
+        pytest.param(
+            PET_YAML,
+            "pet",
+            None,
+            None,
+            "Found 2 paths matching 'pet':\n    /pets\n    /pets/{petId}\n",
+            id="contains-partial",
+        ),
+        pytest.param(
+            PET_YAML,
+            "/pets/name",
+            None,
+            None,
+            "No paths found matching '/pets/name'\n",
+            id="contains-none",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            "/pets",
+            None,
+            "Found 2 paths starting with '/pets':\n    /pets\n    /pets/{petId}\n",
+            id="starts",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            "/PETs/{pet",
+            None,
+            "Found 1 paths starting with '/PETs/{pet':\n    /pets/{petId}\n",
+            id="starts-partial",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            "/owners",
+            None,
+            "No paths found starting with '/owners'\n",
+            id="starts-none",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            "pets",
+            "Found 2 paths with segment 'pets':\n    /pets\n    /pets/{petId}\n",
+            id="segment",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            "{petId}",
+            "Found 1 paths with segment '{petId}':\n    /pets/{petId}\n",
+            id="segment-param",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            "PETS",
+            "Found 2 paths with segment 'PETS':\n    /pets\n    /pets/{petId}\n",
+            id="segment-case",
+        ),
+        pytest.param(
+            PET_YAML,
+            None,
+            None,
+            "pet",
+            "No paths found with segment 'pet'\n",
+            id="segment-partial",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            "search",
+            None,
+            None,
+            "Found 1 paths matching 'search':\n    /sna/foo/search\n",
+            id="contains-middle",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            None,
+            "/sna",
+            None,
+            "Found 2 paths starting with '/sna':\n    /sna/foo\n    /sna/foo/search\n",
+            id="starts-prefix",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            None,
+            None,
+            "foo",
+            "Found 2 paths with segment 'foo':\n    /sna/foo\n    /sna/foo/search\n",
+            id="segment-middle",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            "search",
+            "/sna",
+            "foo",
+            "Found 1 paths matching 'search', starting with '/sna', with segment 'foo':\n    /sna/foo/search\n",
+            id="combined",
+        ),
     ]
 )
-def test_paths_list(filename: str, search: str | None, subpaths: bool, expected: str) -> None:
+def test_paths_list(
+    filename: str,
+    contains: str | None,
+    starts: str | None,
+    segment: str | None,
+    expected: str,
+) -> None:
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
-        paths_list(filename, search, subpaths)
+        paths_list(filename, contains, starts, segment)
 
         output = mock_stdout.getvalue()
         assert output == expected
