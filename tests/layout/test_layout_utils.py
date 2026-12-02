@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from openapi_spec_tools.layout.types import LayoutNode
@@ -21,6 +23,7 @@ from openapi_spec_tools.layout.utils import subcommand_extra_properties
 from openapi_spec_tools.layout.utils import subcommand_missing_properties
 from openapi_spec_tools.layout.utils import subcommand_order
 from openapi_spec_tools.layout.utils import subcommand_references
+from openapi_spec_tools.layout.utils import write_layout
 from tests.helpers import asset_filename
 
 OPS = "operations"
@@ -41,6 +44,110 @@ def test_open_layout() -> None:
 
     with pytest.raises(FileNotFoundError):
         open_layout("no-such-file")
+
+
+def test_write_layout_round_trip(tmp_path: Path) -> None:
+    node = file_to_tree(asset_filename("layout_pets.yaml"))
+    written = None
+    for name in ("copy.yaml", "copy.yml", "copy.json", "copy.JSON", "copy"):
+        filename = str(tmp_path / name)
+        write_layout(filename, node)
+        loaded = open_layout(filename)
+        if written is None:
+            written = loaded
+        assert loaded == written
+        assert file_to_tree(filename).command == "main"
+
+
+@pytest.mark.parametrize(
+    ["filename", "indent", "expected"],
+    [
+        pytest.param(
+            "layout.yaml",
+            4,
+            """\
+main:
+    description: Manage pets
+    operations:
+    -   name: add
+        operationId: createPets
+    -   name: show
+        operationId: showPetById
+""",
+            id="yaml",
+        ),
+        pytest.param(
+            "layout.yml",
+            2,
+            """\
+main:
+  description: Manage pets
+  operations:
+  - name: add
+    operationId: createPets
+  - name: show
+    operationId: showPetById
+""",
+            id="yml",
+        ),
+        pytest.param(
+            "layout.json",
+            2,
+            """\
+{
+  "main": {
+    "description": "Manage pets",
+    "operations": [
+      {
+        "name": "add",
+        "operationId": "createPets"
+      },
+      {
+        "name": "show",
+        "operationId": "showPetById"
+      }
+    ]
+  }
+}""",
+            id="json",
+        ),
+        pytest.param(
+            "layout.JSON",
+            4,
+            """\
+{
+    "main": {
+        "description": "Manage pets",
+        "operations": [
+            {
+                "name": "add",
+                "operationId": "createPets"
+            },
+            {
+                "name": "show",
+                "operationId": "showPetById"
+            }
+        ]
+    }
+}""",
+            id="json-indent",
+        ),
+    ],
+)
+def test_write_layout_indent(tmp_path: Path, filename: str, indent: int, expected: str) -> None:
+    node = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Manage pets",
+        children=[
+            LayoutNode(command="show", identifier="showPetById"),
+            LayoutNode(command="add", identifier="createPets"),
+        ],
+    )
+    path = tmp_path / filename
+    write_layout(str(path), node, indent=indent)
+    assert path.read_text(encoding="utf-8") == expected
+    assert open_layout(str(path))["main"]["description"] == "Manage pets"
 
 
 @pytest.mark.parametrize(

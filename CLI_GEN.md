@@ -1,6 +1,6 @@
 # CLI Generation
 
-The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [LAYOUT.md](LAYOUT.md).
+The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a JSON or YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [LAYOUT.md](LAYOUT.md).
 
 ## Getting Started
 
@@ -119,7 +119,7 @@ Here are some quick explanations of the modules:
 * `files` - utilities to create/copy files
 * `generator` - contains the `Generator` class with bulk of logic for generating CLI
 * `layout_types` - enumeration and data class definitions for layout object
-* `layout` - functions for reading `layout.yaml` and parsing into tree of layout objects
+* `layout` - functions for reading a JSON or YAML layout file and parsing into tree of layout objects
 * `utils` - small utility functions which should be language agnotstic
 
 ### Extension

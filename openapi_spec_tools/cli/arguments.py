@@ -58,7 +58,7 @@ IndentOption = Annotated[
 ]
 LayoutFilenameArgument = Annotated[
     str,
-    typer.Argument(metavar=FILENAME, show_default=False, help="Layout file YAML definition"),
+    typer.Argument(metavar=FILENAME, show_default=False, help="Layout file (JSON or YAML)"),
 ]
 LayoutFilenameOption = Annotated[
     str | None,
