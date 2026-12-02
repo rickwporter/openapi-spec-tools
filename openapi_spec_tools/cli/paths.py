@@ -52,17 +52,18 @@ def paths_list(
     init_logging(log_level)
     spec = open_oas_with_error_handling(filename)
 
-    paths = filter_paths(spec.get(OasField.PATHS, {}), contains, starts, segment)
-    names = sorted(paths.keys())
-
     criteria = []
     if contains:
         criteria.append(f"matching '{contains}'")
     if starts:
+        starts = starts if starts.startswith("/") else "/" + starts
         criteria.append(f"starting with '{starts}'")
     if segment:
         criteria.append(f"with segment '{segment}'")
     match_info = "" if not criteria else " " + ", ".join(criteria)
+
+    paths = filter_paths(spec.get(OasField.PATHS, {}), contains, starts, segment)
+    names = sorted(paths.keys())
 
     console = console_factory()
     if not names:
