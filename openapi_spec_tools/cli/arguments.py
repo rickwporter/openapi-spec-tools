@@ -115,6 +115,13 @@ PathPrefixOption = Annotated[
     typer.Option("--prefix", metavar="PREFIX", show_default=False, help="Prefix(es) to ignore when using path"),
 ]
 StartPointOption = Annotated[str, typer.Option("--start", metavar="START", help="Start point for CLI in layout file")]
+StrictGeneratorConfigOption = Annotated[
+    bool,
+    typer.Option(
+        "--strict/--no-strict",
+        help="Error when the generator configuration contains unknown properties",
+    ),
+]
 UpdatedOpenApiFilenameOption = Annotated[
     str | None,
     typer.Option(

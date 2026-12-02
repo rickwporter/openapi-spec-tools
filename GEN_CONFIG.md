@@ -12,6 +12,7 @@ The `BaseGenerator` constructor initializes most data members with the first non
 * the default
 
 In both `api-gen` and `cli-gen`, there is a `--config` option where users can specify the configuration file name.
+Unknown properties in that file are an error. `--strict` is the default on `api-gen generate` and `cli-gen generate`. `--no-strict` ignores unknown properties.
 
 ## Configuration Options
 

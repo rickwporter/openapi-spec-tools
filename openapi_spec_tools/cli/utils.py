@@ -151,12 +151,13 @@ def _config_from_file(filename: str | None, config_type: type[ConfigT], **kwargs
     raise typer.Exit(1)
 
 
-def gen_config_from_file(filename: str | None) -> GeneratorConfig:
+def gen_config_from_file(filename: str | None, strict: bool = True) -> GeneratorConfig:
     """Get the configuration from the specified filename.
 
     If no filename is provided, this returns an empty configuration.
+    Unknown properties are an error when ``strict`` is true.
     """
-    return _config_from_file(filename, GeneratorConfig)
+    return _config_from_file(filename, GeneratorConfig, strict=strict)
 
 
 def layout_config_from_file(filename: str | None, strict: bool = True) -> LayoutConfig:

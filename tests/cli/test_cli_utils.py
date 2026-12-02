@@ -105,6 +105,23 @@ def test_config_from_file_success(filename: str | None, expected: GeneratorConfi
     assert expected == gen_config_from_file(filename)
 
 
+def test_config_from_file_extra_properties() -> None:
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "config.yaml"
+        path.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
+        filename = path.as_posix()
+
+        with (
+            mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+            pytest.raises(typer.Exit) as err,
+        ):
+            gen_config_from_file(filename)
+
+        assert 1 == err.value.exit_code
+        assert "not_a_field" in mock_stdout.getvalue()
+        assert GeneratorConfig(package_name="pets") == gen_config_from_file(filename, strict=False)
+
+
 @pytest.mark.parametrize(
     ["filename", "message"],
     [

@@ -260,6 +260,40 @@ def test_api_generate_defers_duplicate_arguments(body_type):
     assert "def show_vet(" in text
 
 
+def test_api_generate_extra_config_property():
+    directory = TemporaryDirectory()
+    base_dir = Path(directory.name)
+    config_file = base_dir / "config.yaml"
+    config_file.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
+    oas_file = asset_filename("pet2.yaml")
+    layout_file = asset_filename("layout_pets.yaml")
+    code_dir = base_dir / "pets"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        generate_api(
+            oas_file,
+            layout_file=layout_file,
+            code_dir=code_dir.as_posix(),
+            config_file=config_file.as_posix(),
+        )
+
+    assert 1 == err.value.exit_code
+    assert "not_a_field" in mock_stdout.getvalue()
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        generate_api(
+            oas_file,
+            layout_file=layout_file,
+            code_dir=code_dir.as_posix(),
+            config_file=config_file.as_posix(),
+            strict=False,
+        )
+        assert "Generated API files\n" == mock_stdout.getvalue()
+
+
 def test_api_generate_failure_no_package_name():
     oas_file = asset_filename("pet2.yaml")
 

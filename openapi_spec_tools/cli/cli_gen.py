@@ -18,6 +18,7 @@ from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import PackageNameOption
 from openapi_spec_tools.cli.arguments import PathPrefixOption
 from openapi_spec_tools.cli.arguments import StartPointOption
+from openapi_spec_tools.cli.arguments import StrictGeneratorConfigOption
 from openapi_spec_tools.cli.arguments import UpdatedOpenApiFilenameOption
 from openapi_spec_tools.cli.constants import DIRECTORY
 from openapi_spec_tools.cli.constants import SEP
@@ -81,6 +82,7 @@ def generate_cli(
         typer.Option(metavar=DIRECTORY, show_default=False, help="Directory for tests -- overrides default")
     ] = None,
     config_file: ConfigFileOption = None,
+    strict: StrictGeneratorConfigOption = True,
     include_tests: Annotated[bool, typer.Option("--tests/--no-tests", help="Include tests in generated code")] = True,
     prefixes: PathPrefixOption = None,
     start: StartPointOption = DEFAULT_START,
@@ -106,7 +108,7 @@ def generate_cli(
         commands = layout_gen.generate()
         typer.echo("Generated layout -- equivalent can be saved using 'layout suggest'.")
 
-    config = gen_config_from_file(config_file)
+    config = gen_config_from_file(config_file, strict=strict)
     if not package_name and not config.package_name:
         typer.echo("Must specify package_name in arguments or configuration.")
         raise typer.Exit(1)
