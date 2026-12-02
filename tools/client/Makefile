@@ -59,8 +59,8 @@ help: ## This message
 
 prereq: openapi-image ## Prerequisites for building the OpenAPI client
 
-clean: ## Cleanup build artifacts
-	rm -f $(openapi_gen_log)
+clean: client-rmgen ## Cleanup build artifacts
+	rm -f $(gen_log)
 
 all: client-regen ## Client regeneration
 client-regen: client-rmgen client-gen ## Regenerate the client code
