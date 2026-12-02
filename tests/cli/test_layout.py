@@ -454,7 +454,7 @@ def test_layout_suggest_config_extra_properties():
 
     assert err.value.exit_code == 1
     output = mock_stdout.getvalue()
-    assert output.startswith("ERROR: 1 validation error for LayoutConfig")
+    assert output.startswith("ERROR: invalid LayoutConfig with 1 error(s):")
     assert "prefix" in output
     assert "Extra inputs are not permitted" in output
 

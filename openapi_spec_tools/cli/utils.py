@@ -8,8 +8,10 @@ from typing import Any
 from typing import TypeVar
 
 import typer
+from pydantic import ValidationError
 from rich import print
 from rich.console import Console
+from yaml.parser import ParserError
 
 from openapi_spec_tools.base_gen import BaseGenerator
 from openapi_spec_tools.base_gen import GeneratorConfig
@@ -142,10 +144,15 @@ def _config_from_file(filename: str | None, config_type: type[ConfigT], **kwargs
         return config_type.from_yaml(filename, **kwargs)
     except FileNotFoundError:
         message = f"failed to find {filename}"
-    except ValueError as ex:
-        message = str(ex)
-    except Exception as ex:  # noqa: BLE001
-        message = f"unable to parse {filename}: {ex}"
+    except ValidationError as ex:
+        errors = [
+            f"{err.get('msg') or err.get('type')} ({', '.join(err.get('loc') or ["unknown"])})"
+            for err in ex.errors()
+        ]
+        nl = "\n    "
+        message = f"invalid {ex.title} with {len(errors)} error(s):{nl}{nl.join(errors)}"
+    except ParserError as ex:
+        message = f"unable to parse {filename}: {ex.context}"
 
     typer.echo(f"ERROR: {message}")
     raise typer.Exit(1)

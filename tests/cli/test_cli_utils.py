@@ -127,7 +127,7 @@ def test_config_from_file_extra_properties() -> None:
     [
         pytest.param("foo.yaml", "ERROR: failed to find ", id="missing"),
         pytest.param(asset_filename("bad.yaml"), "ERROR: unable to parse", id="parse"),
-        pytest.param(asset_filename("bad_config.yaml"), "ERROR: 1 validation error for GeneratorConfig", id="values"),
+        pytest.param(asset_filename("bad_config.yaml"), "ERROR: invalid GeneratorConfig with 1 error(s)", id="values"),
     ]
 )
 def test_config_from_file_error(filename, message) -> None:
@@ -193,7 +193,7 @@ def test_layout_config_from_file_invalid() -> None:
 
     assert err.value.exit_code == 1
     output = mock_stdout.getvalue()
-    assert output.startswith("ERROR: 1 validation error for LayoutConfig")
+    assert output.startswith("ERROR: invalid LayoutConfig with 1 error(s):")
 
 
 @pytest.fixture
@@ -213,7 +213,7 @@ def test_layout_config_from_file_extra(layout_config_extra_file: str) -> None:
 
     assert err.value.exit_code == 1
     output = mock_stdout.getvalue()
-    assert output.startswith("ERROR: 1 validation error for LayoutConfig")
+    assert output.startswith("ERROR: invalid LayoutConfig with 1 error(s):")
     assert "not_a_field" in output
     assert "Extra inputs are not permitted" in output
 
