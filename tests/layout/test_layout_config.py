@@ -2,6 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pytest
+from pydantic import ValidationError
 
 from openapi_spec_tools.core.types import ContentType
 from openapi_spec_tools.layout.config import LayoutConfig
@@ -122,3 +123,45 @@ def test_from_yaml_empty():
 def test_from_yaml_missing():
     with pytest.raises(FileNotFoundError):
         LayoutConfig.from_yaml("/no/such/layout.yaml")
+
+
+def test_from_yaml_extra_properties():
+    text = "max_help_length: 40\nprefix: /api\n"
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "layout.yaml"
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(ValidationError) as err:
+            LayoutConfig.from_yaml(path)
+
+    message = str(err.value)
+    assert "prefix" in message
+    assert "Extra inputs are not permitted" in message
+
+
+def test_from_yaml_extra_properties_disabled():
+    text = "max_help_length: 40\nprefix: /api\npage_size_params: limit\n"
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "layout.yaml"
+        path.write_text(text, encoding="utf-8")
+        config = LayoutConfig.from_yaml(path, strict=False)
+
+    assert LayoutConfig(max_help_length=40, page_size_params="limit") == config
+
+
+def test_from_yaml_strict_disabled_still_validates():
+    text = "max_help_length: not-a-number\nprefix: /api\n"
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "layout.yaml"
+        path.write_text(text, encoding="utf-8")
+        with pytest.raises(ValidationError) as err:
+            LayoutConfig.from_yaml(path, strict=False)
+
+    assert "max_help_length" in str(err.value)
+
+
+def test_from_yaml_strict_disabled_non_mapping():
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "layout.yaml"
+        path.write_text("- just-a-list\n", encoding="utf-8")
+        with pytest.raises(ValidationError):
+            LayoutConfig.from_yaml(path, strict=False)

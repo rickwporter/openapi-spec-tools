@@ -436,6 +436,47 @@ def test_layout_suggest_prefix_from_config():
     assert "operationId: listPets" in text
 
 
+def test_layout_suggest_config_extra_properties():
+    directory = TemporaryDirectory()
+    layout_file = Path(directory.name) / "layout.yaml"
+    config_file = Path(directory.name) / "layout_config.yaml"
+    config_file.write_text("prefixes: /pets\nprefix: /ignored\n", encoding="utf-8")
+
+    with (
+        mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        layout_suggest(
+            asset_filename("pet.yaml"),
+            layout_file.as_posix(),
+            config_file=config_file.as_posix(),
+        )
+
+    assert err.value.exit_code == 1
+    output = mock_stdout.getvalue()
+    assert output.startswith("ERROR: 1 validation error for LayoutConfig")
+    assert "prefix" in output
+    assert "Extra inputs are not permitted" in output
+
+
+def test_layout_suggest_config_extra_properties_disabled():
+    directory = TemporaryDirectory()
+    layout_file = Path(directory.name) / "layout.yaml"
+    config_file = Path(directory.name) / "layout_config.yaml"
+    config_file.write_text("prefixes: /pets\nprefix: /ignored\n", encoding="utf-8")
+
+    layout_suggest(
+        asset_filename("pet.yaml"),
+        layout_file.as_posix(),
+        config_file=config_file.as_posix(),
+        strict=False,
+    )
+
+    text = layout_file.read_text(encoding="utf-8", errors="ignore")
+    assert "subcommandId: pets" not in text
+    assert "operationId: listPets" in text
+
+
 def test_layout_suggest_missing_config():
     directory = TemporaryDirectory()
     layout_file = Path(directory.name) / "layout.yaml"
