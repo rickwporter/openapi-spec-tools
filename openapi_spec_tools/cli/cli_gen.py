@@ -33,17 +33,17 @@ from openapi_spec_tools.cli_gen import check_for_missing
 from openapi_spec_tools.cli_gen import create_tree_table
 from openapi_spec_tools.cli_gen import find_unreferenced
 from openapi_spec_tools.cli_gen import generate_tree_node
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import map_operations
+from openapi_spec_tools.core import remove_property
+from openapi_spec_tools.core import remove_schema_tags
+from openapi_spec_tools.core import schema_operations_filter
+from openapi_spec_tools.core import set_nullable_not_required
+from openapi_spec_tools.core import write_oas
 from openapi_spec_tools.layout import DEFAULT_START
 from openapi_spec_tools.layout import LayoutGenerator
 from openapi_spec_tools.layout import LayoutNode
 from openapi_spec_tools.layout import path_to_parts
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import remove_property
-from openapi_spec_tools.utils import remove_schema_tags
-from openapi_spec_tools.utils import schema_operations_filter
-from openapi_spec_tools.utils import set_nullable_not_required
-from openapi_spec_tools.utils import write_oas
 
 #################################################
 # Utilities

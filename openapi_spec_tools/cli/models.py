@@ -16,15 +16,15 @@ from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
 from openapi_spec_tools.cli.utils import remove_dict_prefix
 from openapi_spec_tools.cli.utils import remove_list_prefix
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import find_references
-from openapi_spec_tools.utils import map_models
-from openapi_spec_tools.utils import model_filter
-from openapi_spec_tools.utils import model_full_name
-from openapi_spec_tools.utils import model_references
-from openapi_spec_tools.utils import models_referenced_by
-from openapi_spec_tools.utils import operation_id
-from openapi_spec_tools.utils import unroll
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import find_references
+from openapi_spec_tools.core import map_models
+from openapi_spec_tools.core import model_filter
+from openapi_spec_tools.core import model_full_name
+from openapi_spec_tools.core import model_references
+from openapi_spec_tools.core import models_referenced_by
+from openapi_spec_tools.core import operation_id
+from openapi_spec_tools.core import unroll
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to models")
 

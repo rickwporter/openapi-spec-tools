@@ -1,8 +1,8 @@
 import pytest
 
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import open_oas
 from tests.api_gen.helpers import TestApiGenerator
 from tests.constants import DESC
 from tests.constants import ENUM

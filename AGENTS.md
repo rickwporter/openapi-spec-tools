@@ -15,7 +15,7 @@ This project provides a set of Python utilities for working on OpenAPI specifica
 ## Project layout
 
 - `openapi_spec_tools/` contains the code modules:
-    - `/` (base directory) contains general purpose items which may be useful on their own
+    - `core/` contains general purpose items which may be useful on their own
     - `cli/` contains the CLI commands users run
     - `base_gen/` contains the common code generation capabilities
     - `api_gen/` contains the API code generation capabilities

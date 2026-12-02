@@ -2,11 +2,11 @@
 from copy import deepcopy
 from typing import Any
 
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import reference_classname
-from openapi_spec_tools.utils import schema_summary
-from openapi_spec_tools.utils import short_ref
+from openapi_spec_tools.core.logging import get_logger
+from openapi_spec_tools.core.types import OasField
+from openapi_spec_tools.core.utils import reference_classname
+from openapi_spec_tools.core.utils import schema_summary
+from openapi_spec_tools.core.utils import short_ref
 
 logger = get_logger(__name__)
 

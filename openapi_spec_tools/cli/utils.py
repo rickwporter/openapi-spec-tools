@@ -14,16 +14,16 @@ from rich.console import Console
 from openapi_spec_tools.base_gen import BaseGenerator
 from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
-from openapi_spec_tools.constants import LOG_CLASS
-from openapi_spec_tools.expand import expand_schema
-from openapi_spec_tools.flatten import flatten_schema
+from openapi_spec_tools.core import LOG_CLASS
+from openapi_spec_tools.core import expand_schema
+from openapi_spec_tools.core import flatten_schema
+from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import open_oas
 from openapi_spec_tools.layout import LayoutConfig
 from openapi_spec_tools.layout import LayoutNode
 from openapi_spec_tools.layout import file_to_tree
 from openapi_spec_tools.layout import open_layout
 from openapi_spec_tools.layout import write_layout
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.utils import open_oas
 
 # Common argument definition
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s %(message)s"

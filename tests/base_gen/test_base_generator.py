@@ -11,8 +11,8 @@ from openapi_spec_tools.base_gen.base_generator import BaseGenerator
 from openapi_spec_tools.base_gen.config import ErrorHandling
 from openapi_spec_tools.base_gen.config import GeneratorConfig
 from openapi_spec_tools.base_gen.exceptions import CodeGeneration
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import open_oas
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import open_oas
 from tests.constants import ADDITIONAL_PROPS
 from tests.constants import ANY_OF
 from tests.constants import COLLECT

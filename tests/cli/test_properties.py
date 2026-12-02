@@ -6,7 +6,7 @@ from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
 from openapi_spec_tools.cli.properties import _merge_property_maps
 from openapi_spec_tools.cli.properties import properties_list
-from openapi_spec_tools.properties import PropertyReference
+from openapi_spec_tools.core.properties import PropertyReference
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 

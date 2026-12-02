@@ -8,8 +8,8 @@ from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
 from openapi_spec_tools.cli_gen.files import check_for_missing
 from openapi_spec_tools.cli_gen.files import find_unreferenced
 from openapi_spec_tools.cli_gen.files import generate_tree_node
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.utils import file_to_tree
-from openapi_spec_tools.utils import open_oas
 from tests.helpers import asset_filename
 
 

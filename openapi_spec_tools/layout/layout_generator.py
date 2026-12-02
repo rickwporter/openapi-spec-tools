@@ -4,19 +4,19 @@ from typing import Any
 
 from openapi_spec_tools.base_gen import simple_escape
 from openapi_spec_tools.base_gen import to_snake_case
-from openapi_spec_tools.constants import DEFAULT_SUPPORTED_CONTENT
-from openapi_spec_tools.expand import expand_schema
+from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
+from openapi_spec_tools.core import ContentType
+from openapi_spec_tools.core import HttpMethod
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import _or
+from openapi_spec_tools.core import expand_schema
+from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import operation_id
 from openapi_spec_tools.layout.config import LayoutConfig
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import DEFAULT_START
 from openapi_spec_tools.layout.utils import path_to_parts
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.types import ContentType
-from openapi_spec_tools.types import HttpMethod
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import _or
-from openapi_spec_tools.utils import operation_id
 
 CREATE = "create"
 DELETE = "delete"

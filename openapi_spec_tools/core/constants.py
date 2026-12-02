@@ -1,6 +1,6 @@
 """Collection of common constants used in multiple files."""
 
-from openapi_spec_tools.types import ContentType
+from openapi_spec_tools.core.types import ContentType
 
 LOG_CLASS = "oas"
 

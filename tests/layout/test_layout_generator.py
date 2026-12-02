@@ -4,7 +4,10 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.constants import DEFAULT_SUPPORTED_CONTENT
+from openapi_spec_tools.core.constants import DEFAULT_SUPPORTED_CONTENT
+from openapi_spec_tools.core.types import ContentType
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.config import LayoutConfig
 from openapi_spec_tools.layout.layout_generator import DEFAULT_MAX_HELP_LENGTH
 from openapi_spec_tools.layout.layout_generator import DEFAULT_OPERATION_MAP
@@ -13,9 +16,6 @@ from openapi_spec_tools.layout.layout_generator import _get_property_type
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import write_layout
-from openapi_spec_tools.types import ContentType
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import open_oas
 from tests.constants import DESC
 from tests.constants import IN
 from tests.constants import ITEMS

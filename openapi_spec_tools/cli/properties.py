@@ -18,13 +18,13 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
-from openapi_spec_tools.properties import PropertyMap
-from openapi_spec_tools.properties import PropertyReference
-from openapi_spec_tools.properties import map_model_properties
-from openapi_spec_tools.properties import map_parameter_properties
-from openapi_spec_tools.properties import map_request_properties
-from openapi_spec_tools.properties import map_response_properties
-from openapi_spec_tools.types import OasField
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import PropertyMap
+from openapi_spec_tools.core import PropertyReference
+from openapi_spec_tools.core import map_model_properties
+from openapi_spec_tools.core import map_parameter_properties
+from openapi_spec_tools.core import map_request_properties
+from openapi_spec_tools.core import map_response_properties
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to properties")
 

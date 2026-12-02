@@ -1,9 +1,9 @@
 import pytest
 
 from openapi_spec_tools.api_gen.property_generator import PropertyApiGenerator
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import open_oas
 from tests.constants import PATHS
 from tests.helpers import asset_filename
 

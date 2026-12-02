@@ -2,8 +2,8 @@ from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.layout_generator import LayoutGenerator
-from openapi_spec_tools.utils import open_oas
 from tests.api_gen.helpers import TestApiGenerator
 from tests.helpers import asset_filename
 

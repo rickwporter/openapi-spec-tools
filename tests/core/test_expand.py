@@ -2,8 +2,8 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.expand import expand_schema
-from openapi_spec_tools.expand import merge_schema
+from openapi_spec_tools.core.expand import expand_schema
+from openapi_spec_tools.core.expand import merge_schema
 from tests.constants import ALL_OF
 from tests.constants import DESC
 from tests.constants import ENUM
