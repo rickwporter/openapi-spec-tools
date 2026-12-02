@@ -17,11 +17,11 @@ layout suggest openapi.yaml layout.yaml --prefix /api/v1 --config layout-config.
 | Argument | Description |
 | --- | --- |
 | `OPENAPI` | OpenAPI specification to read. |
-| `FILENAME` | Layout file to write. |
+| `FILENAME` | Layout file to write. A `.json` suffix writes JSON. Any other name writes YAML. |
 | `--prefix` | Path prefix removed before the remaining segments become commands. Path parameters such as `{id}` are dropped. Overrides `prefix` from `--config`. |
 | `--config` | YAML file of generator settings. Properties are listed below. |
 | `--update` | Merge the new suggestion into the existing output file. Commands already in that file keep their edits. Commands the suggestion no longer includes are removed, and new commands are added. |
-| `--indent` | Spaces used to indent each YAML level. Defaults to 4. |
+| `--indent` | Spaces used to indent each level. Defaults to 4. |
 
 Each remaining path segment is converted to kebab-case and becomes a command or sub-command. A command that has a single operation and no sub-commands is flattened, so the parent command points at that operation.
 
@@ -85,6 +85,8 @@ summary_fields:
 ```
 
 ## Layout Format
+
+A layout file is JSON or YAML. The suffix selects the format on read and write: `.json` is JSON, and any other name (including `.yaml`, `.yml`, and no extension) is YAML.
 
 The layout file is really a map of commands/sub-commands to the user operations. The comannd/subcommand identifiers are the top-level keys in the layout, and map to the generated file names.
 

@@ -48,7 +48,8 @@ def test_open_oas(filename, message) -> None:
     ["filename", "message"],
     [
         pytest.param("gone", "ERROR: failed to find", id="missing"),
-        pytest.param("bad.yaml", "ERROR: unable to parse", id="bad"),
+        pytest.param("bad.yaml", "ERROR: unable to parse", id="bad-yaml"),
+        pytest.param("bad.json", "ERROR: unable to parse", id="bad-json"),
     ]
 )
 def test_open_layout_with_error(filename, message) -> None:

@@ -1,4 +1,5 @@
 """Collection of functions for working the layout files."""
+import json
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -19,13 +20,23 @@ ONE_OF = [OperationField.OP_ID, OperationField.SUB_ID, OperationField.REFERENCE]
 MISSING_ONE_OF = ", ".join(v.value for v in ONE_OF[:-1]) + f", or {ONE_OF[-1].value}"
 
 
+def _is_json(filename: str) -> bool:
+    """Return whether the filename should be read and written as JSON."""
+    return Path(filename).suffix.lower() == ".json"
+
+
 def open_layout(filename: str) -> Any:
-    """Open the specified filename, and return the dictionary."""
+    """Open the specified filename, and return the dictionary.
+
+    A ``.json`` suffix is read as JSON. Any other name is read as YAML.
+    """
     file = Path(filename)
     if not file.exists():
         raise FileNotFoundError(filename)
 
     with open(filename, "r", encoding="utf-8", newline="\n") as fp:
+        if _is_json(filename):
+            return json.load(fp)
         return yaml.safe_load(fp)
 
 
@@ -460,7 +471,10 @@ def layout_node_to_dict(node: LayoutNode) -> dict[str, Any]:
 
 
 def write_layout(filename: str, node: LayoutNode, indent: int = 4):
-    """Write the text from the node to the specified file."""
+    """Write the text from the node to the specified file.
+
+    A ``.json`` suffix writes JSON. Any other name writes YAML.
+    """
     with open(filename, "w", encoding="utf-8", newline="\n") as fp:
         node_dict = layout_node_to_dict(node)
 
@@ -468,5 +482,9 @@ def write_layout(filename: str, node: LayoutNode, indent: int = 4):
         main_name = list(node_dict.keys())[0]
         result = {main_name: node_dict.pop(main_name)}
         result.update(sorted(node_dict.items()))
+        if _is_json(filename):
+            json.dump(result, fp, indent=indent, sort_keys=False)
+            return
+
         yaml.dump(result, fp, line_break="\n", indent=indent, sort_keys=False)
 
