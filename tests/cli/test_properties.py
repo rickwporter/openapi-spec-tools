@@ -1,12 +1,13 @@
 from unittest import mock
 
 import pytest
+import typer
+from rich_objects import to_ascii
 
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
-from openapi_spec_tools.cli.properties import _merge_property_maps
 from openapi_spec_tools.cli.properties import properties_list
-from openapi_spec_tools.core.properties import PropertyReference
+from openapi_spec_tools.cli.properties import properties_show
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -439,10 +440,148 @@ def test_properties_list_filters(
         assert mock_stdout.getvalue() == expected
 
 
-def test_merge_property_maps_skips_duplicate_reference() -> None:
-    shared = PropertyReference(parent="component/schemas/Pet", required=True, read_only=False, oas_type="string")
-    other = PropertyReference(parent="component/schemas/Error", required=False, read_only=True, oas_type="string")
+def _ascii_lines(text: str) -> str:
+    return "\n".join(line.rstrip() for line in to_ascii(text).splitlines())
 
-    merged = _merge_property_maps({"name": [shared]}, {"name": [shared, other]})
 
-    assert merged == {"name": [shared, other]}
+PET_NAME_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                ┃ Type   ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Pet │ string │ yes      │           │
+└───────────────────────┴────────┴──────────┴───────────┘
+Found 1 references for name
+"""
+
+MISC_NAME_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                ┃ Type        ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Foo │ string|null │ yes      │           │
+│ component/schemas/Pet │ string      │          │           │
+└───────────────────────┴─────────────┴──────────┴───────────┘
+Found 2 references for name
+"""
+
+PET_NAME_REQUEST_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent             ┃ Type   ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ request/createPets │ string │ yes      │           │
+└────────────────────┴────────┴──────────┴───────────┘
+Found 1 references for name
+"""
+
+MISC_DATA_COMPONENT_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                    ┃ Type  ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Wrapper │ array │          │           │
+└───────────────────────────┴───────┴──────────┴───────────┘
+Found 1 references for data
+"""
+
+MISC_DATA_RESPONSE_SHOW = """\
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent               ┃ Type  ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ response/getComposed │ array │          │           │
+└──────────────────────┴───────┴──────────┴───────────┘
+Found 1 references for data
+"""
+
+
+@pytest.mark.parametrize(
+    ["filename", "property_name", "source", "expansion", "expected"],
+    [
+        pytest.param(PET_YAML, "name", PropertySource.ALL, ExpansionType.NONE, PET_NAME_SHOW, id="one"),
+        pytest.param(MISC2_YAML, "name", PropertySource.ALL, ExpansionType.NONE, MISC_NAME_SHOW, id="several"),
+        pytest.param(
+            PET_YAML,
+            "name",
+            PropertySource.REQUESTS,
+            ExpansionType.EXPAND,
+            PET_NAME_REQUEST_SHOW,
+            id="expanded-request",
+        ),
+        pytest.param(
+            MISC2_YAML,
+            "data",
+            PropertySource.COMPONENTS,
+            ExpansionType.NONE,
+            MISC_DATA_COMPONENT_SHOW,
+            id="components",
+        ),
+        pytest.param(
+            MISC2_YAML,
+            "data",
+            PropertySource.RESPONSES,
+            ExpansionType.NONE,
+            MISC_DATA_RESPONSE_SHOW,
+            id="responses",
+        ),
+    ],
+)
+def test_properties_show(
+    filename: str,
+    property_name: str,
+    source: PropertySource,
+    expansion: ExpansionType,
+    expected: str,
+) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_show(filename, property_name, source, expansion)
+
+        assert _ascii_lines(mock_stdout.getvalue()) == _ascii_lines(expected)
+
+
+@pytest.mark.parametrize(
+    ["filename", "property_name", "source"],
+    [
+        pytest.param(PET_YAML, "missing", PropertySource.ALL, id="missing"),
+        pytest.param(PET_YAML, "name", PropertySource.PARAMETERS, id="other-source"),
+        pytest.param(PET_YAML, "Name", PropertySource.ALL, id="case"),
+    ],
+)
+def test_properties_show_missing(filename: str, property_name: str, source: PropertySource) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        with pytest.raises(typer.Exit) as err:
+            properties_show(filename, property_name, source)
+
+        assert err.value.exit_code == 1
+        assert mock_stdout.getvalue() == f"ERROR: failed to find {property_name}\n"
+
+
+def test_properties_show_same_parent_different_types(tmp_path) -> None:
+    spec = tmp_path / "types.yaml"
+    spec.write_text(
+        "components:\n"
+        "  schemas:\n"
+        "    Thing:\n"
+        "      type: object\n"
+        "      properties:\n"
+        "        value:\n"
+        "          type: string\n"
+        "      allOf:\n"
+        "        - type: object\n"
+        "          properties:\n"
+        "            value:\n"
+        "              type: integer\n"
+        "              readOnly: true\n"
+        "paths: {}\n",
+        encoding="utf-8",
+    )
+    expected = """\
+┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+┃ Parent                  ┃ Type    ┃ Required ┃ Read-only ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+│ component/schemas/Thing │ string  │          │           │
+│ component/schemas/Thing │ integer │          │ yes       │
+└─────────────────────────┴─────────┴──────────┴───────────┘
+Found 2 references for value
+"""
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_show(str(spec), "value")
+
+        assert _ascii_lines(mock_stdout.getvalue()) == _ascii_lines(expected)

@@ -11,6 +11,7 @@ from .flatten import flatten_schema
 from .flatten import is_simple_type
 from .logging import get_logger
 from .merge import merge_oas
+from .merge import merge_property_maps
 from .properties import PropertyMap
 from .properties import PropertyReference
 from .properties import map_model_properties
