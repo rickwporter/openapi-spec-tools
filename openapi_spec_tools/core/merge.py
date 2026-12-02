@@ -2,9 +2,9 @@
 from copy import deepcopy
 from typing import Any
 
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.types import HttpMethod
-from openapi_spec_tools.types import OasField
+from openapi_spec_tools.core.logging import get_logger
+from openapi_spec_tools.core.types import HttpMethod
+from openapi_spec_tools.core.types import OasField
 
 logger = get_logger(__name__)
 

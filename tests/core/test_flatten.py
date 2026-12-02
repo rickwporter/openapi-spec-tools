@@ -2,13 +2,13 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.flatten import _collection_type
-from openapi_spec_tools.flatten import _is_complex
-from openapi_spec_tools.flatten import apply_any_of
-from openapi_spec_tools.flatten import apply_one_of
-from openapi_spec_tools.flatten import flatten_collection
-from openapi_spec_tools.flatten import flatten_schema
-from openapi_spec_tools.flatten import is_simple_type
+from openapi_spec_tools.core.flatten import _collection_type
+from openapi_spec_tools.core.flatten import _is_complex
+from openapi_spec_tools.core.flatten import apply_any_of
+from openapi_spec_tools.core.flatten import apply_one_of
+from openapi_spec_tools.core.flatten import flatten_collection
+from openapi_spec_tools.core.flatten import flatten_schema
+from openapi_spec_tools.core.flatten import is_simple_type
 
 
 @pytest.mark.parametrize(

@@ -12,7 +12,7 @@ from openapi_spec_tools.cli.oas import info
 from openapi_spec_tools.cli.oas import merge_specs
 from openapi_spec_tools.cli.oas import summary
 from openapi_spec_tools.cli.oas import update
-from openapi_spec_tools.utils import open_oas
+from openapi_spec_tools.core.utils import open_oas
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 

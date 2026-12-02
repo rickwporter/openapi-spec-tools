@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel
 
-from openapi_spec_tools.types import ContentType
+from openapi_spec_tools.core import ContentType
 
 
 class ErrorHandling(str, Enum):

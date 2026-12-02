@@ -28,17 +28,17 @@ from openapi_spec_tools.base_gen.utils import replace_special
 from openapi_spec_tools.base_gen.utils import simple_escape
 from openapi_spec_tools.base_gen.utils import to_camel_case
 from openapi_spec_tools.base_gen.utils import to_snake_case
-from openapi_spec_tools.constants import DEFAULT_SUPPORTED_CONTENT
-from openapi_spec_tools.constants import NULL_TYPES
-from openapi_spec_tools.expand import expand_schema
-from openapi_spec_tools.flatten import flatten_schema
-from openapi_spec_tools.flatten import is_simple_type
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.types import ContentType
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import _or
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import reference_classname
+from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
+from openapi_spec_tools.core import NULL_TYPES
+from openapi_spec_tools.core import ContentType
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import _or
+from openapi_spec_tools.core import expand_schema
+from openapi_spec_tools.core import flatten_schema
+from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import is_simple_type
+from openapi_spec_tools.core import map_operations
+from openapi_spec_tools.core import reference_classname
 
 logger = get_logger(__name__)
 
@@ -84,7 +84,7 @@ class BaseGenerator:
 
         Default values are as follows (see openapi_spec_tools.base_gen.constants for values):
         * package_name - no default, required
-        * supported_content - DEFAULT_SUPPORTED_CONTENT in openapi_spec_tools.constants
+        * supported_content - DEFAULT_SUPPORTED_CONTENT in openapi_spec_tools.core.constants
         * max_help_length - DEFAULT_MAX_HELP_LENGTH
         * reserved - DEFAULT_RESERVED
         * conflict_suffix - DEFAULT_CONFLICT_SUFFIX

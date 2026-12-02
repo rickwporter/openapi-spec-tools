@@ -5,7 +5,7 @@ import pytest
 
 from openapi_spec_tools.base_gen.config import ErrorHandling
 from openapi_spec_tools.base_gen.config import GeneratorConfig
-from openapi_spec_tools.types import ContentType
+from openapi_spec_tools.core.types import ContentType
 
 PKG = "some_package"
 

@@ -5,11 +5,11 @@ from typing import Any
 import pytest
 
 from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import file_to_tree
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import open_oas
 from tests.constants import OP_ID
 from tests.constants import PATHS
 from tests.constants import SERVERS

@@ -21,7 +21,7 @@ from openapi_spec_tools.cli.arguments import OutputFormatOption
 from openapi_spec_tools.cli.arguments import OutputStyle
 from openapi_spec_tools.cli.arguments import OutputStyleOption
 from openapi_spec_tools.cli.utils import error_out
-from openapi_spec_tools.utils import find_diffs
+from openapi_spec_tools.core import find_diffs
 
 MIN_HASH_LENGTH = 4
 NON_HEX_RE = re.compile(r'[^a-fA-F0-9]')

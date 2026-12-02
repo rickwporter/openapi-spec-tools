@@ -4,13 +4,13 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.merge import merge_components
-from openapi_spec_tools.merge import merge_info
-from openapi_spec_tools.merge import merge_oas
-from openapi_spec_tools.merge import merge_paths
-from openapi_spec_tools.merge import merge_servers
-from openapi_spec_tools.merge import merge_version
-from openapi_spec_tools.merge import update_servers
+from openapi_spec_tools.core.merge import merge_components
+from openapi_spec_tools.core.merge import merge_info
+from openapi_spec_tools.core.merge import merge_oas
+from openapi_spec_tools.core.merge import merge_paths
+from openapi_spec_tools.core.merge import merge_servers
+from openapi_spec_tools.core.merge import merge_version
+from openapi_spec_tools.core.merge import update_servers
 from tests.constants import COMPONENTS
 from tests.constants import DEF
 from tests.constants import DESC
@@ -168,7 +168,7 @@ def test_merge_info_keeps_shared_values() -> None:
 
 
 def test_merge_info_warns_when_nothing_is_shared(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="oas.merge"):
+    with caplog.at_level(logging.WARNING, logger="oas.core.merge"):
         info, errors = merge_info({
             "a.yaml": _spec(info={TITLE: "A", "version": "1"}),
             "b.yaml": _spec(info={TITLE: "B", "version": "2"}),
@@ -179,7 +179,7 @@ def test_merge_info_warns_when_nothing_is_shared(caplog: pytest.LogCaptureFixtur
 
 
 def test_merge_info_partial_overlap_does_not_warn(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="oas.merge"):
+    with caplog.at_level(logging.WARNING, logger="oas.core.merge"):
         info, errors = merge_info({
             "a.yaml": _spec(info={TITLE: "Pets", "version": "1"}),
             "b.yaml": _spec(info={TITLE: "Pets", "version": "2"}),
@@ -200,7 +200,7 @@ def test_merge_info_requires_an_object() -> None:
 
 def test_merge_info_skips_missing_and_empty_info(caplog: pytest.LogCaptureFixture) -> None:
     kept = {TITLE: "Pets", "version": "1"}
-    with caplog.at_level(logging.WARNING, logger="oas.merge"):
+    with caplog.at_level(logging.WARNING, logger="oas.core.merge"):
         info, errors = merge_info({
             "a.yaml": {INFO: None},
             "b.yaml": {},
@@ -213,7 +213,7 @@ def test_merge_info_skips_missing_and_empty_info(caplog: pytest.LogCaptureFixtur
 
 
 def test_merge_info_warns_when_every_info_is_empty(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="oas.merge"):
+    with caplog.at_level(logging.WARNING, logger="oas.core.merge"):
         info, errors = merge_info({
             "a.yaml": {INFO: None},
             "b.yaml": _spec(info={}),
@@ -491,7 +491,7 @@ def test_merge_oas_stops_when_versions_disagree() -> None:
 
 
 def test_merge_oas_copies_servers_when_none_are_shared(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="oas.merge"):
+    with caplog.at_level(logging.WARNING, logger="oas.core.merge"):
         result, errors = merge_oas({
             "a.yaml": _spec(
                 servers=[{URL: "https://a.example"}],

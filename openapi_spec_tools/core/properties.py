@@ -9,10 +9,10 @@ from typing import Iterator
 
 from pydantic import BaseModel
 
-from openapi_spec_tools.constants import NULL_TYPES
-from openapi_spec_tools.types import HttpMethod
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import operation_id
+from openapi_spec_tools.core.constants import NULL_TYPES
+from openapi_spec_tools.core.types import HttpMethod
+from openapi_spec_tools.core.types import OasField
+from openapi_spec_tools.core.utils import operation_id
 
 _PARAMETER = "parameter"
 _REQUEST = "request"

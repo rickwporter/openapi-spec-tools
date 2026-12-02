@@ -4,31 +4,31 @@ from typing import Any
 
 import pytest
 
-from openapi_spec_tools.utils import _or
-from openapi_spec_tools.utils import add_models
-from openapi_spec_tools.utils import count_values
-from openapi_spec_tools.utils import find_diffs
-from openapi_spec_tools.utils import find_paths
-from openapi_spec_tools.utils import find_references
-from openapi_spec_tools.utils import map_content_types
-from openapi_spec_tools.utils import map_models
-from openapi_spec_tools.utils import map_operations
-from openapi_spec_tools.utils import model_filter
-from openapi_spec_tools.utils import model_full_name
-from openapi_spec_tools.utils import model_references
-from openapi_spec_tools.utils import models_referenced_by
-from openapi_spec_tools.utils import open_oas
-from openapi_spec_tools.utils import operation_id
-from openapi_spec_tools.utils import reference_classname
-from openapi_spec_tools.utils import remove_property
-from openapi_spec_tools.utils import remove_schema_tags
-from openapi_spec_tools.utils import replace_references
-from openapi_spec_tools.utils import schema_operations_filter
-from openapi_spec_tools.utils import schema_summary
-from openapi_spec_tools.utils import set_nullable_not_required
-from openapi_spec_tools.utils import short_ref
-from openapi_spec_tools.utils import unroll
-from openapi_spec_tools.utils import write_oas
+from openapi_spec_tools.core.utils import _or
+from openapi_spec_tools.core.utils import add_models
+from openapi_spec_tools.core.utils import count_values
+from openapi_spec_tools.core.utils import find_diffs
+from openapi_spec_tools.core.utils import find_paths
+from openapi_spec_tools.core.utils import find_references
+from openapi_spec_tools.core.utils import map_content_types
+from openapi_spec_tools.core.utils import map_models
+from openapi_spec_tools.core.utils import map_operations
+from openapi_spec_tools.core.utils import model_filter
+from openapi_spec_tools.core.utils import model_full_name
+from openapi_spec_tools.core.utils import model_references
+from openapi_spec_tools.core.utils import models_referenced_by
+from openapi_spec_tools.core.utils import open_oas
+from openapi_spec_tools.core.utils import operation_id
+from openapi_spec_tools.core.utils import reference_classname
+from openapi_spec_tools.core.utils import remove_property
+from openapi_spec_tools.core.utils import remove_schema_tags
+from openapi_spec_tools.core.utils import replace_references
+from openapi_spec_tools.core.utils import schema_operations_filter
+from openapi_spec_tools.core.utils import schema_summary
+from openapi_spec_tools.core.utils import set_nullable_not_required
+from openapi_spec_tools.core.utils import short_ref
+from openapi_spec_tools.core.utils import unroll
+from openapi_spec_tools.core.utils import write_oas
 from tests.constants import ALL_OF
 from tests.constants import COMPONENTS
 from tests.constants import DESC
@@ -865,7 +865,7 @@ def test_add_models_merges_sections(caplog: pytest.LogCaptureFixture) -> None:
     schema = {"openapi": "3.0.3", COMPONENTS: {SCHEMAS: {"Local": {TYPE: "object"}}}}
     pet = {TYPE: "object", PROPS: {"id": {TYPE: "integer"}}}
     page_size = {"name": "pageSize", "in": "query", "schema": {TYPE: "integer"}}
-    with caplog.at_level("WARNING", logger="oas.utils"):
+    with caplog.at_level("WARNING", logger="oas.core.utils"):
         add_models(schema, {SCHEMAS: {"Pet": pet}, PARAMS: {"PageSize": page_size}})
 
     components = schema[COMPONENTS]
@@ -879,7 +879,7 @@ def test_add_models_merges_sections(caplog: pytest.LogCaptureFixture) -> None:
 def test_add_models_replaces_existing_name(caplog: pytest.LogCaptureFixture) -> None:
     schema = {COMPONENTS: {SCHEMAS: {"Pet": {TYPE: "object"}, "Error": {TYPE: "object"}}}}
     replacement = {TYPE: "string"}
-    with caplog.at_level("WARNING", logger="oas.utils"):
+    with caplog.at_level("WARNING", logger="oas.core.utils"):
         add_models(schema, {SCHEMAS: {"Pet": replacement}})
 
     schemas = schema[COMPONENTS][SCHEMAS]
@@ -897,7 +897,7 @@ def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> N
             PARAMS: {"Limit": {"name": "limit"}},
         },
     }
-    with caplog.at_level("WARNING", logger="oas.utils"):
+    with caplog.at_level("WARNING", logger="oas.core.utils"):
         add_models(
             schema,
             {
@@ -913,7 +913,7 @@ def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> N
     logged: dict[str, set[str]] = {}
     for record in caplog.records:
         assert record.levelname == "WARNING"
-        assert record.name == "oas.utils"
+        assert record.name == "oas.core.utils"
         prefix, listed = record.message.split(" models for ", 1)
         logged[prefix.removeprefix("Overwriting ")] = set(listed.split(", "))
     assert logged == {

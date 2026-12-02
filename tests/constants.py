@@ -4,7 +4,7 @@ Values match ``OasField``. A few names stay short to match existing tests:
 ``SUM``, ``DESC``, ``DEF``, ``COLLECT``, and ``SINGLE``.
 """
 
-from openapi_spec_tools.types import OasField
+from openapi_spec_tools.core.types import OasField
 
 ADDITIONAL_PROPS = OasField.ADDITIONAL_PROPS.value
 ALL_OF = OasField.ALL_OF.value

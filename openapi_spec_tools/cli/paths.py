@@ -12,13 +12,13 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
-from openapi_spec_tools.types import OasField
-from openapi_spec_tools.utils import find_paths
-from openapi_spec_tools.utils import find_references
-from openapi_spec_tools.utils import map_models
-from openapi_spec_tools.utils import model_filter
-from openapi_spec_tools.utils import operation_id
-from openapi_spec_tools.utils import unmap_models
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import find_paths
+from openapi_spec_tools.core import find_references
+from openapi_spec_tools.core import map_models
+from openapi_spec_tools.core import model_filter
+from openapi_spec_tools.core import operation_id
+from openapi_spec_tools.core import unmap_models
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to paths")
 

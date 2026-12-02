@@ -3,8 +3,8 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
+from openapi_spec_tools.core.types import ContentType
 from openapi_spec_tools.layout.config import LayoutConfig
-from openapi_spec_tools.types import ContentType
 
 
 def test_from_config_defaults():

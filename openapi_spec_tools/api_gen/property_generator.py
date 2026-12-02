@@ -5,13 +5,13 @@ from openapi_spec_tools.api_gen.api_generator import ApiGenerator
 from openapi_spec_tools.base_gen import NL
 from openapi_spec_tools.base_gen import SEP1
 from openapi_spec_tools.base_gen import quoted
-from openapi_spec_tools.expand import expand_schema
-from openapi_spec_tools.flatten import apply_any_of
-from openapi_spec_tools.flatten import apply_one_of
-from openapi_spec_tools.flatten import flatten_collection
+from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import apply_any_of
+from openapi_spec_tools.core import apply_one_of
+from openapi_spec_tools.core import expand_schema
+from openapi_spec_tools.core import flatten_collection
+from openapi_spec_tools.core import get_logger
 from openapi_spec_tools.layout import LayoutNode
-from openapi_spec_tools.logging import get_logger
-from openapi_spec_tools.types import OasField
 
 logger = get_logger(__name__)
 

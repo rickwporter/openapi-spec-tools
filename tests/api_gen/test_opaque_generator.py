@@ -1,9 +1,9 @@
 import pytest
 
 from openapi_spec_tools.api_gen.opaque_generator import OpaqueApiGenerator
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.utils import file_to_tree
-from openapi_spec_tools.utils import open_oas
 from tests.constants import DESC
 from tests.constants import REQUIRED
 from tests.constants import TYPE
