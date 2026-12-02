@@ -133,13 +133,13 @@ def layout_tree_with_error_handling(filename: str, start: str) -> LayoutNode:
     raise typer.Exit(1)
 
 
-def _config_from_file(filename: str | None, config_type: type[ConfigT]) -> ConfigT:
+def _config_from_file(filename: str | None, config_type: type[ConfigT], **kwargs: Any) -> ConfigT:
     """Load configuration from a YAML file, or return an empty configuration."""
     if not filename:
         return config_type()
 
     try:
-        return config_type.from_yaml(filename)
+        return config_type.from_yaml(filename, **kwargs)
     except FileNotFoundError:
         message = f"failed to find {filename}"
     except ValueError as ex:
@@ -159,12 +159,13 @@ def gen_config_from_file(filename: str | None) -> GeneratorConfig:
     return _config_from_file(filename, GeneratorConfig)
 
 
-def layout_config_from_file(filename: str | None) -> LayoutConfig:
+def layout_config_from_file(filename: str | None, strict: bool = True) -> LayoutConfig:
     """Get the layout configuration from the specified filename.
 
     If no filename is provided, this returns an empty configuration.
+    Unknown properties are an error unless ``strict`` is false.
     """
-    return _config_from_file(filename, LayoutConfig)
+    return _config_from_file(filename, LayoutConfig, strict=strict)
 
 
 def write_layout_tree(filename: str, node: LayoutNode, indent: int = 4) -> None:

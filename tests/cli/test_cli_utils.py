@@ -179,6 +179,34 @@ def test_layout_config_from_file_invalid() -> None:
     assert output.startswith("ERROR: 1 validation error for LayoutConfig")
 
 
+@pytest.fixture
+def layout_config_extra_file():
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "layout.yaml"
+        path.write_text("max_help_length: 40\nnot_a_field: 1\n", encoding="utf-8")
+        yield path.as_posix()
+
+
+def test_layout_config_from_file_extra(layout_config_extra_file: str) -> None:
+    with (
+        mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        layout_config_from_file(layout_config_extra_file)
+
+    assert err.value.exit_code == 1
+    output = mock_stdout.getvalue()
+    assert output.startswith("ERROR: 1 validation error for LayoutConfig")
+    assert "not_a_field" in output
+    assert "Extra inputs are not permitted" in output
+
+
+def test_layout_config_from_file_extra_disabled(layout_config_extra_file: str) -> None:
+    config = layout_config_from_file(layout_config_extra_file, strict=False)
+
+    assert LayoutConfig(max_help_length=40) == config
+
+
 def test_check_errors_none() -> None:
     generator = BaseGenerator(oas={}, package_name="pkg")
     check_errors(generator)

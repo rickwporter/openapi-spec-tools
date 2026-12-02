@@ -214,6 +214,10 @@ def layout_suggest(
     openapi_file: OpenApiFilenameArgument,
     output_file: Annotated[str, typer.Argument(metavar="FILENAME", show_default=False, help="File name for output")],
     config_file: ConfigFileOption = None,
+    strict: Annotated[
+        bool,
+        typer.Option(help="Error when the config file contains unknown properties"),
+    ] = True,
     update: Annotated[
         bool,
         typer.Option(help="Read from original file and update, rather than completely new suggestion."),
@@ -232,7 +236,7 @@ def layout_suggest(
     """
     init_logging(log_level)
     oas = open_oas_with_error_handling(openapi_file)
-    config = layout_config_from_file(config_file)
+    config = layout_config_from_file(config_file, strict=strict)
     generator = LayoutGenerator(oas, config=config, prefixes=prefixes)
     node = generator.generate()
 
