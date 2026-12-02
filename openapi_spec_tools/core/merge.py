@@ -3,6 +3,7 @@ from copy import deepcopy
 from typing import Any
 
 from openapi_spec_tools.core.logging import get_logger
+from openapi_spec_tools.core.properties import PropertyMap
 from openapi_spec_tools.core.types import HttpMethod
 from openapi_spec_tools.core.types import OasField
 
@@ -298,6 +299,18 @@ def merge_paths(sources: dict[str, dict[str, Any]]) -> tuple[dict[str, Any], lis
         grouped[filename] = paths
     merged, merge_errors = _merge_maps(grouped, "path")
     return merged, errors + merge_errors
+
+
+def merge_property_maps(*prop_maps: PropertyMap) -> PropertyMap:
+    """Combine property maps, keeping every reference for a shared property name."""
+    found: PropertyMap = {}
+    for prop_map in prop_maps:
+        for name, references in prop_map.items():
+            existing = found.setdefault(name, [])
+            for reference in references:
+                if reference not in existing:
+                    existing.append(reference)
+    return PropertyMap(sorted(found.items()))
 
 
 def _merge_maps(

@@ -8,9 +8,11 @@ from openapi_spec_tools.core.merge import merge_components
 from openapi_spec_tools.core.merge import merge_info
 from openapi_spec_tools.core.merge import merge_oas
 from openapi_spec_tools.core.merge import merge_paths
+from openapi_spec_tools.core.merge import merge_property_maps
 from openapi_spec_tools.core.merge import merge_servers
 from openapi_spec_tools.core.merge import merge_version
 from openapi_spec_tools.core.merge import update_servers
+from openapi_spec_tools.core.properties import PropertyReference
 from tests.constants import COMPONENTS
 from tests.constants import DEF
 from tests.constants import DESC
@@ -507,3 +509,12 @@ def test_merge_oas_copies_servers_when_none_are_shared(caplog: pytest.LogCapture
     assert result[PATHS]["/pets"]["get"][SERVERS] == [{URL: "https://a.example"}]
     assert result[PATHS]["/vets"]["get"][SERVERS] == [{URL: "https://b.example"}]
     assert "No servers are common across a.yaml, b.yaml" in caplog.text
+
+
+def test_merge_property_maps_skips_duplicate_reference() -> None:
+    shared = PropertyReference(parent="component/schemas/Pet", required=True, read_only=False, oas_type="string")
+    other = PropertyReference(parent="component/schemas/Error", required=False, read_only=True, oas_type="string")
+
+    merged = merge_property_maps({"name": [shared]}, {"name": [shared, other]})
+
+    assert merged == {"name": [shared, other]}

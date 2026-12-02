@@ -1,12 +1,12 @@
 from unittest import mock
 
 import pytest
+import typer
 
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
-from openapi_spec_tools.cli.properties import _merge_property_maps
 from openapi_spec_tools.cli.properties import properties_list
-from openapi_spec_tools.core.properties import PropertyReference
+from openapi_spec_tools.cli.properties import properties_types
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -439,10 +439,126 @@ def test_properties_list_filters(
         assert mock_stdout.getvalue() == expected
 
 
-def test_merge_property_maps_skips_duplicate_reference() -> None:
-    shared = PropertyReference(parent="component/schemas/Pet", required=True, read_only=False, oas_type="string")
-    other = PropertyReference(parent="component/schemas/Error", required=False, read_only=True, oas_type="string")
+PET_NAME_TYPES = f"""\
+Found 1 references for 'name':
+    component/schemas/Pet*: string
+{LEGEND}
+"""
 
-    merged = _merge_property_maps({"name": [shared]}, {"name": [shared, other]})
+MISC_NAME_TYPES = f"""\
+Found 2 references for 'name':
+    component/schemas/Foo*: string|null
+    component/schemas/Pet: string
+{LEGEND}
+"""
 
-    assert merged == {"name": [shared, other]}
+PET_NAME_REQUEST_TYPES = f"""\
+Found 1 references for 'name':
+    request/createPets*: string
+{LEGEND}
+"""
+
+MISC_DATA_COMPONENT_TYPES = f"""\
+Found 1 references for 'data':
+    component/schemas/Wrapper: array
+{LEGEND}
+"""
+
+MISC_DATA_RESPONSE_TYPES = f"""\
+Found 1 references for 'data':
+    response/getComposed: array
+{LEGEND}
+"""
+
+
+@pytest.mark.parametrize(
+    ["filename", "property_name", "source", "expansion", "expected"],
+    [
+        pytest.param(PET_YAML, "name", PropertySource.ALL, ExpansionType.NONE, PET_NAME_TYPES, id="one"),
+        pytest.param(MISC2_YAML, "name", PropertySource.ALL, ExpansionType.NONE, MISC_NAME_TYPES, id="several"),
+        pytest.param(
+            PET_YAML,
+            "name",
+            PropertySource.REQUESTS,
+            ExpansionType.EXPAND,
+            PET_NAME_REQUEST_TYPES,
+            id="expanded-request",
+        ),
+        pytest.param(
+            MISC2_YAML,
+            "data",
+            PropertySource.COMPONENTS,
+            ExpansionType.NONE,
+            MISC_DATA_COMPONENT_TYPES,
+            id="components",
+        ),
+        pytest.param(
+            MISC2_YAML,
+            "data",
+            PropertySource.RESPONSES,
+            ExpansionType.NONE,
+            MISC_DATA_RESPONSE_TYPES,
+            id="responses",
+        ),
+    ],
+)
+def test_properties_types(
+    filename: str,
+    property_name: str,
+    source: PropertySource,
+    expansion: ExpansionType,
+    expected: str,
+) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_types(filename, property_name, source, expansion)
+
+        assert mock_stdout.getvalue() == expected
+
+
+@pytest.mark.parametrize(
+    ["filename", "property_name", "source"],
+    [
+        pytest.param(PET_YAML, "missing", PropertySource.ALL, id="missing"),
+        pytest.param(PET_YAML, "name", PropertySource.PARAMETERS, id="other-source"),
+        pytest.param(PET_YAML, "Name", PropertySource.ALL, id="case"),
+    ],
+)
+def test_properties_types_missing(filename: str, property_name: str, source: PropertySource) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        with pytest.raises(typer.Exit) as err:
+            properties_types(filename, property_name, source)
+
+        assert err.value.exit_code == 1
+        assert mock_stdout.getvalue() == f"ERROR: failed to find {property_name}\n"
+
+
+def test_properties_types_same_parent_different_types(tmp_path) -> None:
+    spec = tmp_path / "types.yaml"
+    spec.write_text(
+        "components:\n"
+        "  schemas:\n"
+        "    Thing:\n"
+        "      type: object\n"
+        "      properties:\n"
+        "        value:\n"
+        "          type: string\n"
+        "      allOf:\n"
+        "        - type: object\n"
+        "          properties:\n"
+        "            value:\n"
+        "              type: integer\n"
+        "              readOnly: true\n"
+        "paths: {}\n",
+        encoding="utf-8",
+    )
+    expected = f"""\
+Found 2 references for 'value':
+    component/schemas/Thing: string
+    component/schemas/Thing+: integer
+{LEGEND}
+"""
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        properties_types(str(spec), "value")
+
+        assert mock_stdout.getvalue() == expected

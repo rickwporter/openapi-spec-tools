@@ -15,6 +15,7 @@ from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.constants import INDENT
+from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
@@ -25,6 +26,7 @@ from openapi_spec_tools.core import map_model_properties
 from openapi_spec_tools.core import map_parameter_properties
 from openapi_spec_tools.core import map_request_properties
 from openapi_spec_tools.core import map_response_properties
+from openapi_spec_tools.core import merge_property_maps
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to properties")
 
@@ -47,7 +49,16 @@ _PROPERTY_MAPS: dict[PropertySource, PropertyCollector] = {
     PropertySource.RESPONSES: map_response_properties,
     PropertySource.PARAMETERS: map_parameter_properties,
 }
+_REFERENCE_LEGEND = "'*' denotes a required value, and '+' denotes a read-only value"
 
+PropertySourceOption = Annotated[
+        PropertySource,
+        typer.Option(
+            "--source",
+            case_sensitive=False,
+            help="Property sources to list. Models come from components, and others come from operations.",
+        ),
+    ]
 
 def _expand_schema(schema: Any, expansion: ExpansionType, components: dict[str, Any], reference: str | None) -> Any:
     """Expand or flatten one schema object."""
@@ -120,16 +131,11 @@ def _parent_label(reference: PropertyReference) -> str:
     return parent
 
 
-def _merge_property_maps(*prop_maps: PropertyMap) -> PropertyMap:
-    """Combine property maps, keeping every reference for a shared property name."""
-    found: PropertyMap = {}
-    for prop_map in prop_maps:
-        for name, references in prop_map.items():
-            existing = found.setdefault(name, [])
-            for reference in references:
-                if reference not in existing:
-                    existing.append(reference)
-    return PropertyMap(sorted(found.items()))
+def _load_properties(filename: str, source: PropertySource, expansion: ExpansionType) -> PropertyMap:
+    """Return properties from ``filename`` for ``source`` after applying ``expansion``."""
+    spec = _expand_spec(open_oas_with_error_handling(filename), expansion)
+    collectors = _PROPERTY_MAPS.values() if source == PropertySource.ALL else (_PROPERTY_MAPS[source],)
+    return merge_property_maps(*(collector(spec) for collector in collectors))
 
 
 @app.command(name="list", short_help="List properties in OpenAPI spec")
@@ -139,14 +145,7 @@ def properties_list(
         str | None,
         typer.Option("--contains", help="Search for this value in the property names"),
     ] = None,
-    source: Annotated[
-        PropertySource,
-        typer.Option(
-            "--source",
-            case_sensitive=False,
-            help="Property sources to list. Models come from components, and others come from operations.",
-        ),
-    ] = PropertySource.ALL,
+    source: PropertySourceOption = PropertySource.ALL,
     type_: Annotated[
         str | None,
         typer.Option(
@@ -166,10 +165,7 @@ def properties_list(
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
-    spec = _expand_spec(open_oas_with_error_handling(filename), expansion)
-
-    collectors = _PROPERTY_MAPS.values() if source == PropertySource.ALL else (_PROPERTY_MAPS[source],)
-    properties = _merge_property_maps(*(collector(spec) for collector in collectors))
+    properties = _load_properties(filename, source, expansion)
     criteria = []
 
     if search:
@@ -218,5 +214,26 @@ def properties_list(
         for reference in sorted(references, key=lambda x: x.parent):
             console.print(f"{INDENT}{INDENT}{_parent_label(reference)}")
 
-    console.print("'*' denotes a required value, and '+' denotes a read-only value")
+    console.print(_REFERENCE_LEGEND)
+    return
+
+
+@app.command(name="types", short_help="Show the parent and OAS type for a property")
+def properties_types(
+    filename: OpenApiFilenameArgument,
+    property_name: Annotated[str, typer.Argument(metavar="PROPERTY", help="Name of the property, must be exact match")],
+    source: PropertySourceOption = PropertySource.ALL,
+    expansion: ExpansionOption = "none",
+    log_level: LogLevelOption = "info",
+) -> None:
+    init_logging(log_level)
+    references = _load_properties(filename, source, expansion).get(property_name)
+    if not references:
+        error_out(f"failed to find {property_name}")
+
+    console = console_factory()
+    console.print(f"Found {len(references)} references for '{property_name}':")
+    for reference in sorted(references, key=lambda item: item.parent):
+        console.print(f"{INDENT}{_parent_label(reference)}: {reference.oas_type}")
+    console.print(_REFERENCE_LEGEND)
     return
