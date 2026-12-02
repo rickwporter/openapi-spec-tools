@@ -145,10 +145,11 @@ def _config_from_file(filename: str | None, config_type: type[ConfigT], **kwargs
     except FileNotFoundError:
         message = f"failed to find {filename}"
     except ValidationError as ex:
-        errors = [
-            f"{err.get('msg') or err.get('type')} ({', '.join(err.get('loc') or ["unknown"])})"
-            for err in ex.errors()
-        ]
+        errors = []
+        for err in ex.errors():
+            msg = err.get('msg') or err.get('type') or "invalid"
+            props = err.get('loc') or ["unknown"]
+            errors.append(f"{msg} ({', '.join(props)})")
         nl = "\n    "
         message = f"invalid {ex.title} with {len(errors)} error(s):{nl}{nl.join(errors)}"
     except ParserError as ex:
