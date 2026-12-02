@@ -45,16 +45,20 @@ class GeneratorConfig(BaseModel):
     error_handling: ErrorHandling | None = None
 
     @classmethod
-    def from_yaml(cls, filename: str | Path) -> GeneratorConfig:
-        """Read configuration properties from a YAML file."""
+    def from_yaml(cls, filename: str | Path, strict: bool = True) -> GeneratorConfig:
+        """Read configuration properties from a YAML file.
+
+        Unknown properties are an error when ``strict`` is true.
+        """
         path = Path(filename)
         if not path.exists():
             raise FileNotFoundError(filename)
 
         with open(path, encoding="utf-8", newline="\n") as fp:
-            data = yaml.safe_load(fp)
+            data = yaml.safe_load(fp) or {}
 
-        return cls.model_validate(data or {})
+        extra = "forbid" if strict else "ignore"
+        return cls.model_validate(data, extra=extra)
 
     @staticmethod
     def resolve_path_keys(original: dict[str, str] | None) -> dict[Path, str]:

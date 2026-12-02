@@ -149,6 +149,23 @@ error_handling: immediate
         assert expected == GeneratorConfig.from_yaml(path.as_posix())
 
 
+def test_from_yaml_extra_properties():
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "generator.yaml"
+        path.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="not_a_field"):
+            GeneratorConfig.from_yaml(path)
+
+
+def test_from_yaml_extra_properties_ignored():
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "generator.yaml"
+        path.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
+        config = GeneratorConfig.from_yaml(path, strict=False)
+
+    assert GeneratorConfig(package_name="pets") == config
+
+
 def test_from_yaml_invalid_error_handling():
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "generator.yaml"

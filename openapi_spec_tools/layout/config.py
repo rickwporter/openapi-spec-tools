@@ -5,7 +5,6 @@ from pathlib import Path
 
 import yaml
 from pydantic import BaseModel
-from pydantic import ConfigDict
 
 from openapi_spec_tools.core import ContentType
 
@@ -17,8 +16,6 @@ class LayoutConfig(BaseModel):
     to allow for determining which items are set vs just using default values.
     Unknown properties are rejected. ``from_yaml`` can ignore them when ``strict`` is false.
     """
-
-    model_config = ConfigDict(extra="forbid")
 
     prefixes: str | list[str] | None = None
     max_help_length: int | None = None
@@ -39,8 +36,7 @@ class LayoutConfig(BaseModel):
     def from_yaml(cls, filename: str | Path, strict: bool = True) -> LayoutConfig:
         """Read configuration properties from a YAML file.
 
-        Unknown properties are an error when ``strict`` is true. Set ``strict``
-        to false to ignore them.
+        Unknown properties are an error when ``strict`` is true.
         """
         path = Path(filename)
         if not path.exists():
@@ -49,8 +45,5 @@ class LayoutConfig(BaseModel):
         with open(path, encoding="utf-8", newline="\n") as fp:
             data = yaml.safe_load(fp) or {}
 
-        if not strict and isinstance(data, dict):
-            known = set(cls.model_fields)
-            data = {key: value for key, value in data.items() if key in known}
-
-        return cls.model_validate(data)
+        extra = "forbid" if strict else "ignore"
+        return cls.model_validate(data, extra=extra)
