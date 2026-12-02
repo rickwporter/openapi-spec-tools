@@ -4,6 +4,7 @@ from copy import deepcopy
 from itertools import zip_longest
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
 
@@ -511,6 +512,46 @@ def find_paths(paths: dict[str, Any], search: str | None = None, sub_paths: bool
                 continue
             if sub_paths and not name.startswith(needle):
                 continue
+        result[path] = path_data
+
+    return result
+
+
+def _path_segments(path: str) -> list[str]:
+    """Return the path segments after the host and between slashes.
+
+    A full URL contributes only its path, so the host is not a segment. Empty pieces from a
+    leading, trailing, or repeated slash are left out.
+    """
+    return [part for part in urlparse(path).path.split("/") if part]
+
+
+def filter_paths(
+    paths: dict[str, Any],
+    contains: str | None = None,
+    starts: str | None = None,
+    segment: str | None = None,
+) -> dict[str, Any]:
+    """Return paths that match every provided filter.
+
+    ``contains`` keeps paths that include the text. ``starts`` keeps paths that begin with
+    the text. ``segment`` keeps paths that have a slash-delimited segment equal to the text.
+    Segments come from the path after the host. Matching ignores case. With no filters, every
+    path is returned.
+    """
+    contains_text = None if contains is None else contains.lower()
+    starts_text = None if starts is None else starts.lower()
+    segment_text = None if segment is None else segment.lower()
+
+    result = {}
+    for path, path_data in paths.items():
+        name = path.lower()
+        if contains_text and contains_text not in name:
+            continue
+        if starts_text and not name.startswith(starts_text):
+            continue
+        if segment_text and segment_text not in {part.lower() for part in _path_segments(path)}:
+            continue
         result[path] = path_data
 
     return result

@@ -23,6 +23,7 @@ from .types import OasField
 from .utils import _or
 from .utils import add_models
 from .utils import count_values
+from .utils import filter_paths
 from .utils import find_diffs
 from .utils import find_paths
 from .utils import find_references

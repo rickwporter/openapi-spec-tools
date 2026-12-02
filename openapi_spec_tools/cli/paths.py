@@ -13,6 +13,7 @@ from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import filter_paths
 from openapi_spec_tools.core import find_paths
 from openapi_spec_tools.core import find_references
 from openapi_spec_tools.core import map_models
@@ -22,7 +23,18 @@ from openapi_spec_tools.core import unmap_models
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to paths")
 
-PathSearchOption = Annotated[str | None, typer.Option("--contains", help="Search for this value in the path")]
+PathContainsOption = Annotated[
+    str | None,
+    typer.Option("--contains", help="Match paths that contain this value"),
+]
+PathStartsOption = Annotated[
+    str | None,
+    typer.Option("--starts", help="Match paths that start with this value"),
+]
+PathSegmentOption = Annotated[
+    str | None,
+    typer.Option("--segment", help="Match paths with a segment, equal to this value"),
+]
 PathSubpathOption = Annotated[
     bool,
     typer.Option("--sub-paths", help="Include sub-paths of the search value"),
@@ -32,29 +44,34 @@ PathModelsOption = Annotated[bool, typer.Option("--models", help="Include the re
 @app.command(name="list", short_help="List paths in OpenAPI spec")
 def paths_list(
     filename: OpenApiFilenameArgument,
-    search: PathSearchOption = None,
-    include_subpaths: PathSubpathOption = False,
+    contains: PathContainsOption = None,
+    starts: PathStartsOption = None,
+    segment: PathSegmentOption = None,
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
     spec = open_oas_with_error_handling(filename)
 
-    paths = find_paths(spec.get(OasField.PATHS, {}), search, include_subpaths)
-    names = sorted(paths.keys())
+    criteria = []
+    if contains:
+        criteria.append(f"matching '{contains}'")
+    if starts:
+        starts = starts if starts.startswith("/") else "/" + starts
+        criteria.append(f"starting with '{starts}'")
+    if segment:
+        criteria.append(f"with segment '{segment}'")
+    match_info = "" if not criteria else " " + ", ".join(criteria)
 
-    match_info = ""
-    if search:
-        match_info = f" matching '{search}'"
-        if include_subpaths:
-            match_info += " including sub-paths"
+    paths = filter_paths(spec.get(OasField.PATHS, {}), contains, starts, segment)
+    names = sorted(paths.keys())
 
     console = console_factory()
     if not names:
         console.print(f"No paths found{match_info}")
     else:
         console.print(f"Found {len(names)} paths{match_info}:")
-        for n in names:
-            console.print(f"{INDENT}{n}")
+        for name in names:
+            console.print(f"{INDENT}{name}")
 
     return
 
