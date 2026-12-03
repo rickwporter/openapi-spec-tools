@@ -35,6 +35,11 @@ def test_standard_imports():
     assert annotated not in text
     assert requests not in text
     assert "_constants" not in text
+    assert "_json" not in text
+
+    text = uut.standard_imports(operations=True, include_json=True)
+    assert "from cli_package import _json as _j" in text
+    assert text.index("import _exceptions") < text.index("import _json") < text.index("import _logging")
 
 
 def test_subcommand_imports():
@@ -431,6 +436,28 @@ def test_op_check_missing():
     assert 'missing.append("--name")' in text
     assert 'missing.append("--id")' not in text  # not read-only
     assert 'missing.append("--tag")' not in text  # only required
+    assert "_raw_body" not in text
+
+
+def test_op_check_missing_raw_body():
+    oas = open_oas(asset_filename("misc3.yaml"))
+    operations = map_operations(oas.get(PATHS))
+    op = operations.get("testPathParams")
+    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    query_params = uut.op_params(op, "query")
+    body_params = uut.op_body_settable_properties(op)
+
+    text = uut.op_check_missing(query_params, body_params)
+
+    # query parameters stay required even when a raw body is provided
+    assert "if another_qparam is None:" in text
+    assert "if another_qparam is None and _raw_body is None:" not in text
+
+    # required body parameters are skipped when --raw-body is provided
+    assert "if name is None and _raw_body is None:" in text
+    assert 'missing.append("--name")' in text
+    assert 'missing.append("--id")' not in text  # not read-only
+    assert 'missing.append("--tag")' not in text  # only required
 
 
 def test_summary_display():
@@ -503,6 +530,53 @@ def test_function_definition_item():
     assert 'missing.append("--api-key")' in text
     assert 'missing.append("--name")' in text
     assert ' _e.handle_exceptions(_e.MissingRequiredError(missing))' in text
+    assert "_raw_body" not in text
+    assert "decode_json" not in text
+
+
+def test_function_definition_raw_body():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    tree = file_to_tree(asset_filename("layout_pets2.yaml"))
+    item = tree.find("pet", "create")
+    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    text = uut.function_definition(item)
+
+    assert "if name is None and _raw_body is None:" in text
+    assert "if id is None and _raw_body is None:" in text
+    assert 'missing.append("--api-key")' in text
+    assert "if _api_key is None and _raw_body is None:" not in text
+
+    override = "if _raw_body is not None:\n        body = _j.decode_json(_raw_body)"
+    assert override in text
+    assert text.index('body["name"] = name') < text.index(override) < text.index("try:")
+
+
+def test_module_uses_raw_body():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    tree = file_to_tree(asset_filename("layout_pets.yaml"))
+    create = tree.find("add")
+    listed = tree.find("list")
+
+    plain = CliGenerator(package_name="cli_package", oas=oas)
+    assert not plain.module_uses_raw_body([])
+    assert not plain.module_uses_raw_body([create])
+
+    raw = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    assert raw.module_uses_raw_body([create])
+    assert not raw.module_uses_raw_body([listed])
+    assert not raw.module_uses_raw_body([])
+
+
+def test_function_definition_raw_body_without_body():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    tree = file_to_tree(asset_filename("layout_pets.yaml"))
+    item = tree.find("list")
+    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    text = uut.function_definition(item)
+
+    assert "_raw_body" not in text
+    assert "decode_json" not in text
+    assert "body=body" not in text
 
 
 def test_function_definition_forced_single():

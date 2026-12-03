@@ -91,7 +91,7 @@ class CliGenerator(BaseGenerator):
             __package__: self.package_name,
         }
 
-    def standard_imports(self, operations: bool) -> str:
+    def standard_imports(self, operations: bool, include_json: bool = False) -> str:
         """Get the standard imports for all CLI modules."""
         # standard packages
         text = """
@@ -114,8 +114,10 @@ from pathlib import Path
             text += f"from {self.package_name} import _constants as _c\n"
         text += f"from {self.package_name} import _display as _d  # noqa: F401\n"
         if operations:
+            text += f"from {self.package_name} import _exceptions as _e\n"
+            if include_json:
+                text += f"from {self.package_name} import _json as _j\n"
             text += f"""\
-from {self.package_name} import _exceptions as _e
 from {self.package_name} import _logging as _l
 from {self.package_name} import _requests as _r
 """
@@ -179,6 +181,32 @@ if __name__ == "__main__":
         if command.pagination and command.pagination.sizeable():
             args.append('_max_count: _a.MaxCountOption = None')
         return args
+
+    def include_raw_body(self, body_params: dict[str, Any]) -> bool:
+        """Return whether this command accepts an unchecked JSON body."""
+        if not self.raw_body:
+            return False
+        return bool(body_params)
+
+    def raw_body_argument(self, body_params: dict[str, Any]) -> list[str]:
+        """Hidden ``--raw-body`` argument for commands that send a body."""
+        if not self.include_raw_body(body_params):
+            return []
+        return ["_raw_body: _a.RawBodyOption = None"]
+
+    def module_uses_raw_body(self, operations: list[LayoutNode]) -> bool:
+        """Return whether any command in this module accepts an unchecked JSON body."""
+        for command in operations:
+            op = self.operations.get(command.identifier)
+            if self.include_raw_body(self.op_body_settable_properties(op)):
+                return True
+        return False
+
+    def raw_body_override(self, body_params: dict[str, Any]) -> str:
+        """Replace the formed body when ``--raw-body`` is provided."""
+        if not self.include_raw_body(body_params):
+            return ""
+        return f"{SEP1}if _raw_body is not None:{SEP2}body = _j.decode_json(_raw_body)"
 
     def property_to_argument(self, prop: dict[str, Any], allow_required: bool) -> str:
         """Convert a property into a typer argument."""
@@ -303,11 +331,12 @@ if __name__ == "__main__":
                 lines.append(f'if {var_name} is None:')
                 lines.append(f'    missing.append("{option}")')
 
+        raw_clause = " and _raw_body is None" if self.include_raw_body(body_params) else ""
         for prop_name, prop_data in body_params.items():
             if prop_data.get(OasField.REQUIRED):
                 var_name = self.variable_name(prop_name)
                 option = self.option_name(prop_name)
-                lines.append(f'if {var_name} is None:')
+                lines.append(f'if {var_name} is None{raw_clause}:')
                 lines.append(f'    missing.append("{option}")')
 
         return SEP1.join(lines)
@@ -436,6 +465,7 @@ if __name__ == "__main__":
         func_args.extend(self.op_query_arguments(query_params, node.hardcoded))
         func_args.extend(self.op_query_arguments(header_params, node.hardcoded))
         func_args.extend(self.op_body_arguments(body_params, node.hardcoded))
+        func_args.extend(self.raw_body_argument(body_params))
         func_args.extend(self.command_infra_arguments(node))
         args_str = SEP1 + f",{SEP1}".join(func_args) + "," + NL
 
@@ -444,6 +474,7 @@ if __name__ == "__main__":
         self.check_duplicates(node.identifier, func_args)
 
         hardcoded_values = self.initialize_hardcoded(node.hardcoded)
+        raw_override = self.raw_body_override(body_params)
         user_header_init = ""
         user_header_arg = ""
         if header_params:
@@ -468,7 +499,7 @@ def {func_name}({args_str}) -> None:
     if missing:
         _e.handle_exceptions(_e.MissingRequiredError(missing))
 
-    params = {self.op_param_formation(query_params)}{self.op_body_formation(body_params)}
+    params = {self.op_param_formation(query_params)}{self.op_body_formation(body_params)}{raw_override}
 
     try:
         data = _r.{req_func}({', '.join(req_args)}){self.hidden(node)}{self.allowed(node)}{self.summary_display(node)}
@@ -545,7 +576,7 @@ def show_commands(
         operations = node.operations()
         text = self.shebang()
         text += self.copyright
-        text += self.standard_imports(bool(operations))
+        text += self.standard_imports(bool(operations), include_json=self.module_uses_raw_body(operations))
         text += self.subcommand_imports(node)
         text += self.app_definition(node)
         text += self.tree_function(node)
