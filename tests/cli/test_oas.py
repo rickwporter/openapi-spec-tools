@@ -10,6 +10,7 @@ from openapi_spec_tools.cli.oas import DisplayOption
 from openapi_spec_tools.cli.oas import diff
 from openapi_spec_tools.cli.oas import info
 from openapi_spec_tools.cli.oas import merge_specs
+from openapi_spec_tools.cli.oas import servers
 from openapi_spec_tools.cli.oas import summary
 from openapi_spec_tools.cli.oas import update
 from openapi_spec_tools.core.utils import open_oas
@@ -35,6 +36,85 @@ info:
 
 """
         assert output == expected
+
+
+def test_servers() -> None:
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        servers(PET2_YAML)
+
+        output = mock_stdout.getvalue()
+        expected = """\
+default servers:
+-   url: http://petstore.swagger.io/v1
+
+"""
+        assert output == expected
+
+
+_SERVERS_SPEC = """\
+openapi: "3.0.0"
+info:
+  title: Servers
+  version: "1.0.0"
+servers:
+  - url: https://default.example
+    description: Default
+paths:
+  /plain:
+    summary: skipped
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+    get:
+      operationId: listPlain
+      responses:
+        "200":
+          description: ok
+    head: not-an-operation
+  /override:
+    servers:
+      - url: https://path.example
+    post:
+      operationId: createThing
+      servers:
+        - url: https://op.example
+          description: Operation
+      responses:
+        "201":
+          description: created
+    put:
+      servers:
+        - url: https://generated.example
+      responses:
+        "200":
+          description: ok
+"""
+
+_SERVERS_EXPECTED = """\
+default servers:
+-   description: Default
+    url: https://default.example
+operation/createThing:
+-   description: Operation
+    url: https://op.example
+operation/putOverride:
+-   url: https://generated.example
+path//override:
+-   url: https://path.example
+
+"""
+
+
+def test_servers_includes_path_and_operation() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        filename = _write_spec(Path(temp_dir), "servers.yaml", _SERVERS_SPEC)
+        with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+            servers(filename)
+
+            output = mock_stdout.getvalue()
+            assert output == _SERVERS_EXPECTED
 
 
 def test_summary() -> None:
