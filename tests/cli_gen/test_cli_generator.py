@@ -451,10 +451,12 @@ def test_op_check_missing_raw_body():
 
     # query parameters stay required even when a raw body is provided
     assert "if another_qparam is None:" in text
-    assert "if another_qparam is None and _raw_body is None:" not in text
+    assert text.index("if another_qparam is None:") < text.index("if _raw_body is None:")
 
-    # required body parameters are skipped when --raw-body is provided
-    assert "if name is None and _raw_body is None:" in text
+    # required body parameters are checked only when --raw-body is omitted
+    assert "if _raw_body is None:" in text
+    assert "if name is None and _raw_body is None:" not in text
+    assert text.index("if _raw_body is None:") < text.index("if name is None:")
     assert 'missing.append("--name")' in text
     assert 'missing.append("--id")' not in text  # not read-only
     assert 'missing.append("--tag")' not in text  # only required
@@ -541,14 +543,21 @@ def test_function_definition_raw_body():
     uut = CliGenerator(package_name="cli_package", oas=oas)
     text = uut.function_definition(item)
 
-    assert "if name is None and _raw_body is None:" in text
-    assert "if id is None and _raw_body is None:" in text
+    assert "if _raw_body is None:" in text
+    assert "        if name is None:" in text
+    assert "        if id is None:" in text
+    assert "if name is None and _raw_body is None:" not in text
     assert 'missing.append("--api-key")' in text
     assert "if _api_key is None and _raw_body is None:" not in text
 
-    override = "if _raw_body is not None:\n        body = _j.decode_json(_raw_body)"
-    assert override in text
-    assert text.index('body["name"] = name') < text.index(override) < text.index("try:")
+    formed = (
+        "if _raw_body is not None:\n"
+        "        body = _j.decode_json(_raw_body)\n"
+        "    else:\n"
+        "        body = {}"
+    )
+    assert formed in text
+    assert text.index(formed) < text.index('body["name"] = name') < text.index("try:")
 
 
 def test_module_uses_raw_body():

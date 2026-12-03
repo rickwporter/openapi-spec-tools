@@ -202,11 +202,19 @@ if __name__ == "__main__":
                 return True
         return False
 
-    def raw_body_override(self, body_params: dict[str, Any]) -> str:
-        """Replace the formed body when ``--raw-body`` is provided."""
-        if not self.include_raw_body(body_params):
-            return ""
-        return f"{SEP1}if _raw_body is not None:{SEP2}body = _j.decode_json(_raw_body)"
+    def op_body_formation(self, body_params: dict[str, Any]) -> str:
+        """Create the request body, or decode ``--raw-body`` when that flag is set."""
+        formed = super().op_body_formation(body_params)
+        if not formed or not self.include_raw_body(body_params):
+            return formed
+
+        indented = "\n".join(f"    {line}" if line else line for line in formed.split("\n"))
+        return (
+            f"{SEP1}if _raw_body is not None:"
+            f"{SEP2}body = _j.decode_json(_raw_body)"
+            f"{SEP1}else:"
+            f"{indented}"
+        )
 
     def property_to_argument(self, prop: dict[str, Any], allow_required: bool) -> str:
         """Convert a property into a typer argument."""
@@ -331,13 +339,19 @@ if __name__ == "__main__":
                 lines.append(f'if {var_name} is None:')
                 lines.append(f'    missing.append("{option}")')
 
-        raw_clause = " and _raw_body is None" if self.include_raw_body(body_params) else ""
+        body_lines = []
         for prop_name, prop_data in body_params.items():
             if prop_data.get(OasField.REQUIRED):
                 var_name = self.variable_name(prop_name)
                 option = self.option_name(prop_name)
-                lines.append(f'if {var_name} is None{raw_clause}:')
-                lines.append(f'    missing.append("{option}")')
+                body_lines.append(f'if {var_name} is None:')
+                body_lines.append(f'    missing.append("{option}")')
+
+        if body_lines and self.include_raw_body(body_params):
+            lines.append("if _raw_body is None:")
+            lines.extend(f"    {line}" for line in body_lines)
+        else:
+            lines.extend(body_lines)
 
         return SEP1.join(lines)
 
@@ -474,7 +488,6 @@ if __name__ == "__main__":
         self.check_duplicates(node.identifier, func_args)
 
         hardcoded_values = self.initialize_hardcoded(node.hardcoded)
-        raw_override = self.raw_body_override(body_params)
         user_header_init = ""
         user_header_arg = ""
         if header_params:
@@ -499,7 +512,7 @@ def {func_name}({args_str}) -> None:
     if missing:
         _e.handle_exceptions(_e.MissingRequiredError(missing))
 
-    params = {self.op_param_formation(query_params)}{self.op_body_formation(body_params)}{raw_override}
+    params = {self.op_param_formation(query_params)}{self.op_body_formation(body_params)}
 
     try:
         data = _r.{req_func}({', '.join(req_args)}){self.hidden(node)}{self.allowed(node)}{self.summary_display(node)}
