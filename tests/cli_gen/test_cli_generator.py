@@ -777,6 +777,33 @@ def test_tree_function():
     assert '_t.tree(path.as_posix(), "foo_bar", display_opt, depth, search)' in text
 
 
+def test_copy_json_files_only_when_raw_body():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    plain = CliGenerator(package_name="cli", oas=oas)
+    raw = CliGenerator(package_name="cli", oas=oas, raw_body=True)
+
+    assert "_json.py" not in plain.default_infra_files().values()
+    assert "test_json.py" not in plain.default_test_files().values()
+    assert "_json.py" in raw.default_infra_files().values()
+    assert "test_json.py" in raw.default_test_files().values()
+
+    with TemporaryDirectory() as temp_dir:
+        directory = Path(temp_dir)
+        plain.copy_infrastructure_files(temp_dir)
+        plain.copy_test_files(temp_dir)
+        names = {path.name for path in directory.iterdir()}
+        assert "_json.py" not in names
+        assert "test_json.py" not in names
+
+        raw.copy_infrastructure_files(temp_dir)
+        raw.copy_test_files(temp_dir)
+        names = {path.name for path in directory.iterdir()}
+        assert "_json.py" in names
+        assert "test_json.py" in names
+        assert "decode_json" in (directory / "_json.py").read_text()
+        assert "decode_json" in (directory / "test_json.py").read_text()
+
+
 def test_env_vars():
     pytest.param("pet2.yaml", "layout_pets.yaml", "tree_pets.yaml", id="simple"),
     oas = open_oas(asset_filename("pet2.yaml"))

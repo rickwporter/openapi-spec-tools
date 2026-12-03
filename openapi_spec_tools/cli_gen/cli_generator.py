@@ -35,7 +35,7 @@ class CliGenerator(BaseGenerator):
         """Default infrastructure files to be copied."""
         base_gen =  Path(__file__).parent.parent / "base_gen"
         cli_gen = Path(__file__).parent
-        return {
+        files = {
             **super().default_infra_files(),
             base_gen / "_logging.py": "_logging.py",
             base_gen / "_requests.py": "_requests.py",
@@ -44,6 +44,9 @@ class CliGenerator(BaseGenerator):
             cli_gen / "_exceptions.py": "_exceptions.py",
             cli_gen / "_tree.py": "_tree.py",
         }
+        if self.raw_body:
+            files[cli_gen / "_json.py"] = "_json.py"
+        return files
 
     def default_infra_replacements(self) -> dict[str, str]:
         """Default infrastructure line replacements."""
@@ -63,7 +66,7 @@ class CliGenerator(BaseGenerator):
         test_gen = Path(__file__).parent.parent.parent / "tests"
         base_test = test_gen / "base_gen"
         cli_test = test_gen / "cli_gen"
-        return {
+        files = {
             base_test / "test_logging.py": "test_logging.py",
             base_test / "test_requests.py": "test_requests.py",
             cli_test / "__init__.py": "__init__.py",
@@ -72,6 +75,9 @@ class CliGenerator(BaseGenerator):
             cli_test / "test_main.py": "test_main.py",
             cli_test / "test_tree.py": "test_tree.py",
         }
+        if self.raw_body:
+            files[cli_test / "test_json.py"] = "test_json.py"
+        return files
 
     def default_test_replacements(self) -> dict[str, str]:
         """Default test file line replacements."""
