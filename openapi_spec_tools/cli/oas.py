@@ -22,11 +22,13 @@ from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import short_filename
+from openapi_spec_tools.core import HttpMethod
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import count_values
 from openapi_spec_tools.core import find_diffs
 from openapi_spec_tools.core import map_models
 from openapi_spec_tools.core import merge_oas
+from openapi_spec_tools.core import operation_id
 from openapi_spec_tools.core import remove_property
 from openapi_spec_tools.core import remove_schema_tags
 from openapi_spec_tools.core import schema_operations_filter
@@ -57,6 +59,34 @@ def info(
     info = spec.get("info", {})
     console = console_factory()
     console.print(yaml.dump({"info": info}, indent=len(INDENT)))
+    return
+
+
+@app.command("servers", short_help="Display the 'servers' from the OpenAPI specification")
+def servers(
+    filename: OpenApiFilenameArgument,
+    log_level: LogLevelOption = "info",
+) -> None:
+    init_logging(log_level)
+    spec = open_oas_with_error_handling(filename)
+
+    default_servers = spec.get(OasField.SERVERS, {})
+    servers = {"default servers": default_servers}
+
+    for path_value, path_data in spec.get(OasField.PATHS, {}).items():
+        path_servers = path_data.get(OasField.SERVERS)
+        if path_servers:
+            servers["path/" + path_value] = path_servers
+        for method, op_data in path_data.items():
+            if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
+                continue
+            op_servers = op_data.get(OasField.SERVERS)
+            if op_servers:
+                op_id = operation_id(op_data, method, path_value)
+                servers["operation/" + op_id] = op_servers
+
+    console = console_factory()
+    console.print(yaml.dump(servers, indent=len(INDENT)))
     return
 
 
