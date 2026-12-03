@@ -417,7 +417,7 @@ def test_op_check_missing():
     oas = open_oas(asset_filename("misc3.yaml"))
     operations = map_operations(oas.get(PATHS))
     op = operations.get("testPathParams")
-    uut = CliGenerator(package_name="cli_package", oas=oas)
+    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=False)
     query_params = uut.op_params(op, "query")
     body_params = uut.op_body_settable_properties(op)
 
@@ -498,7 +498,7 @@ def test_function_definition_item():
     oas = open_oas(asset_filename("pet2.yaml"))
     tree = file_to_tree(asset_filename("layout_pets2.yaml"))
     item = tree.find("pet", "create")
-    uut = CliGenerator(package_name="cli_package", oas=oas)
+    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=False)
     text = uut.function_definition(item)
     assert '@app.command("create", short_help="Create a pet")' in text
     assert 'def create_pets(' in text
@@ -538,7 +538,7 @@ def test_function_definition_raw_body():
     oas = open_oas(asset_filename("pet2.yaml"))
     tree = file_to_tree(asset_filename("layout_pets2.yaml"))
     item = tree.find("pet", "create")
-    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    uut = CliGenerator(package_name="cli_package", oas=oas)
     text = uut.function_definition(item)
 
     assert "if name is None and _raw_body is None:" in text
@@ -557,11 +557,11 @@ def test_module_uses_raw_body():
     create = tree.find("add")
     listed = tree.find("list")
 
-    plain = CliGenerator(package_name="cli_package", oas=oas)
+    plain = CliGenerator(package_name="cli_package", oas=oas, raw_body=False)
     assert not plain.module_uses_raw_body([])
     assert not plain.module_uses_raw_body([create])
 
-    raw = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    raw = CliGenerator(package_name="cli_package", oas=oas)
     assert raw.module_uses_raw_body([create])
     assert not raw.module_uses_raw_body([listed])
     assert not raw.module_uses_raw_body([])
@@ -571,7 +571,7 @@ def test_function_definition_raw_body_without_body():
     oas = open_oas(asset_filename("pet2.yaml"))
     tree = file_to_tree(asset_filename("layout_pets.yaml"))
     item = tree.find("list")
-    uut = CliGenerator(package_name="cli_package", oas=oas, raw_body=True)
+    uut = CliGenerator(package_name="cli_package", oas=oas)
     text = uut.function_definition(item)
 
     assert "_raw_body" not in text
@@ -853,8 +853,8 @@ def test_tree_function():
 
 def test_copy_json_files_only_when_raw_body():
     oas = open_oas(asset_filename("pet2.yaml"))
-    plain = CliGenerator(package_name="cli", oas=oas)
-    raw = CliGenerator(package_name="cli", oas=oas, raw_body=True)
+    plain = CliGenerator(package_name="cli", oas=oas, raw_body=False)
+    raw = CliGenerator(package_name="cli", oas=oas)
 
     assert "_json.py" not in plain.default_infra_files().values()
     assert "test_json.py" not in plain.default_test_files().values()

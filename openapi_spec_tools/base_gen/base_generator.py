@@ -100,6 +100,7 @@ class BaseGenerator:
         * default_log_level - DEFAULT_VALUE_LOG_LEVEL
         * default_timeout - DEFAULT_VALUE_TIMEOUT
         * error_handling - ErrorHandling.DEFER
+        * raw_body - True
         """
         config = config or GeneratorConfig()  # reduce logic by creating a default (if no config provided)
         self.operations = map_operations(oas.get(OasField.PATHS, {}))
@@ -123,7 +124,7 @@ class BaseGenerator:
         self.default_log = _or(default_log_level, config.default_log_level, DEFAULT_VALUE_LOG_LEVEL)
         self.default_timeout = _or(default_timeout, config.default_timeout, DEFAULT_VALUE_TIMEOUT)
         self.error_handling = _or(error_handling, config.error_handling, ErrorHandling.DEFER)
-        self.raw_body = _or(raw_body, config.raw_body, False)
+        self.raw_body = _or(raw_body, config.raw_body, True)
         self.errors: list[str] = []
 
         if not self.default_host:
