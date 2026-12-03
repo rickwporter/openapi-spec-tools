@@ -95,6 +95,16 @@ OutputStyleOption = Annotated[
         help="Style for output",
     ),
 ]
+RawBodyOption = Annotated[
+    str | None,
+    typer.Option(
+        "--raw-body",
+        metavar="JSON",
+        hidden=True,
+        show_default=False,
+        help="Unchecked text of JSON body",
+    ),
+]
 TreeDisplayOption = Annotated[
     TreeDisplay,
     typer.Option(

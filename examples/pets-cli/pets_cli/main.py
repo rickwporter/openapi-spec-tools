@@ -17,6 +17,7 @@ from pets_cli import _arguments as _a
 from pets_cli import _constants as _c
 from pets_cli import _display as _d  # noqa: F401
 from pets_cli import _exceptions as _e
+from pets_cli import _json as _j
 from pets_cli import _logging as _l
 from pets_cli import _requests as _r
 from pets_cli import _tree as _t
@@ -44,6 +45,7 @@ def create_pets(
     name: Annotated[str | None, typer.Option(show_default=False)] = None,
     tag: Annotated[str | None, typer.Option(show_default=False)] = None,
     owner: Annotated[str | None, typer.Option(show_default=False)] = None,
+    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
@@ -61,22 +63,26 @@ def create_pets(
     missing = []
     if _api_key is None:
         missing.append("--api-key")
-    if id is None:
-        missing.append("--id")
-    if name is None:
-        missing.append("--name")
-    if owner is None:
-        missing.append("--owner")
+    if _raw_body is None:
+        if id is None:
+            missing.append("--id")
+        if name is None:
+            missing.append("--name")
+        if owner is None:
+            missing.append("--owner")
     if missing:
         _e.handle_exceptions(_e.MissingRequiredError(missing))
 
     params = {}
-    body = {}
-    body["id"] = id
-    body["name"] = name
-    if tag is not None:
-        body["tag"] = tag
-    body["owner"] = owner
+    if _raw_body is not None:
+        body = _j.decode_json(_raw_body)
+    else:
+        body = {}
+        body["id"] = id
+        body["name"] = name
+        if tag is not None:
+            body["tag"] = tag
+        body["owner"] = owner
 
     try:
         data = _r.request("POST", url, headers=headers, params=params, body=body, timeout=_api_timeout)

@@ -17,6 +17,7 @@ from trains import _arguments as _a
 from trains import _constants as _c
 from trains import _display as _d  # noqa: F401
 from trains import _exceptions as _e
+from trains import _json as _j
 from trains import _logging as _l
 from trains import _requests as _r
 from trains import _tree as _t
@@ -44,6 +45,7 @@ def create_booking(
     passenger_name: Annotated[str | None, typer.Option(show_default=False, help="Name of the passenger")] = None,
     has_bicycle: Annotated[bool | None, typer.Option("--has-bicycle/--no-has-bicycle", show_default=False, help="Indicates whether the passenger has a bicycle.")] = None,
     has_dog: Annotated[bool | None, typer.Option("--has-dog/--no-has-dog", show_default=False, help="Indicates whether the passenger has a dog.")] = None,
+    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
@@ -65,15 +67,18 @@ def create_booking(
         _e.handle_exceptions(_e.MissingRequiredError(missing))
 
     params = {}
-    body = {}
-    if trip_id is not None:
-        body["trip_id"] = trip_id
-    if passenger_name is not None:
-        body["passenger_name"] = passenger_name
-    if has_bicycle is not None:
-        body["has_bicycle"] = has_bicycle
-    if has_dog is not None:
-        body["has_dog"] = has_dog
+    if _raw_body is not None:
+        body = _j.decode_json(_raw_body)
+    else:
+        body = {}
+        if trip_id is not None:
+            body["trip_id"] = trip_id
+        if passenger_name is not None:
+            body["passenger_name"] = passenger_name
+        if has_bicycle is not None:
+            body["has_bicycle"] = has_bicycle
+        if has_dog is not None:
+            body["has_dog"] = has_dog
 
     try:
         data = _r.request("POST", url, headers=headers, params=params, body=body, timeout=_api_timeout)
@@ -187,6 +192,7 @@ def create_booking_payment(
     source_address_city: Annotated[str | None, typer.Option(show_default=False)] = None,
     source_address_country: Annotated[str | None, typer.Option(show_default=False)] = None,
     source_address_post_code: Annotated[str | None, typer.Option(show_default=False)] = None,
+    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
@@ -209,37 +215,40 @@ def create_booking_payment(
         _e.handle_exceptions(_e.MissingRequiredError(missing))
 
     params = {}
-    body = {}
-    source = {}
-    if amount is not None:
-        body["amount"] = amount
-    if currency is not None:
-        body["currency"] = currency
-    if source_object is not None:
-        source["object"] = source_object
-    if source_name is not None:
-        source["name"] = source_name
-    if source_number is not None:
-        source["number"] = source_number
-    if source_cvc is not None:
-        source["cvc"] = source_cvc
-    if source_exp_month is not None:
-        source["exp_month"] = source_exp_month
-    if source_exp_year is not None:
-        source["exp_year"] = source_exp_year
-    if source_address_line1 is not None:
-        source["address_line1"] = source_address_line1
-    if source_address_line2 is not None:
-        source["address_line2"] = source_address_line2
-    if source_address_city is not None:
-        source["address_city"] = source_address_city
-    if source_address_country is not None:
-        source["address_country"] = source_address_country
-    if source_address_post_code is not None:
-        source["address_post_code"] = source_address_post_code
-    # stitch together the sub-objects
-    if source:
-        body["source"] = source
+    if _raw_body is not None:
+        body = _j.decode_json(_raw_body)
+    else:
+        body = {}
+        source = {}
+        if amount is not None:
+            body["amount"] = amount
+        if currency is not None:
+            body["currency"] = currency
+        if source_object is not None:
+            source["object"] = source_object
+        if source_name is not None:
+            source["name"] = source_name
+        if source_number is not None:
+            source["number"] = source_number
+        if source_cvc is not None:
+            source["cvc"] = source_cvc
+        if source_exp_month is not None:
+            source["exp_month"] = source_exp_month
+        if source_exp_year is not None:
+            source["exp_year"] = source_exp_year
+        if source_address_line1 is not None:
+            source["address_line1"] = source_address_line1
+        if source_address_line2 is not None:
+            source["address_line2"] = source_address_line2
+        if source_address_city is not None:
+            source["address_city"] = source_address_city
+        if source_address_country is not None:
+            source["address_country"] = source_address_country
+        if source_address_post_code is not None:
+            source["address_post_code"] = source_address_post_code
+        # stitch together the sub-objects
+        if source:
+            body["source"] = source
 
     try:
         data = _r.request("POST", url, headers=headers, params=params, body=body, timeout=_api_timeout)
