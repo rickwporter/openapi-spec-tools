@@ -49,6 +49,7 @@ max-statements = 75
 [tool.ruff.lint.per-file-ignores]
 "*.py" = [
     "RUF100", # non-enabled: allow unused noqa values
+    "SIM102", # combine if-statements depends on number of required parameters (not worth changes)
 ]
 "connected_account.py" = [
     "B006", # mutable args: used for default lists

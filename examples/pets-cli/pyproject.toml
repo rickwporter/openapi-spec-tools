@@ -63,6 +63,7 @@ max-statements = 75
 [tool.ruff.lint.per-file-ignores]
 "*.py" = [
     "RUF100", # non-enabled: allow unused noqa values
+    "SIM102", # combine if-statements depends on number of required parameters (not worth changes)
 ]
 
 [tool.coverage.run]
