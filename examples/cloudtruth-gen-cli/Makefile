@@ -56,7 +56,7 @@ update: ## Generates a new layout using the old as a guide
 	$(uv_run) cli-gen update $(LAYOUT_FILE) $(OPENAPI_SPEC) --new-file $(UPDATED_FILE) --prefix $(PATH_PREFIX) --indent 2
 
 cli-clean: ## Delete generated CLI code
-	rm -rf $(PACKAGE_NAME)
+	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete
 
 cli-regen: cli-clean cli-gen ## Delete and generate CLI code
 

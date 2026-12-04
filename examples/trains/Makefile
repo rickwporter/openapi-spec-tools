@@ -46,7 +46,7 @@ cli-gen: layout-lint ## Generate CLI code
 	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --no-tests --project-dir $(PROJECT_DIRECTORY)
 
 cli-clean: ## Delete generated CLI code
-	rm -rf $(PACKAGE_NAME)
+	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete
 
 cli-regen: cli-clean cli-gen ## Regenerate CLI code
 
