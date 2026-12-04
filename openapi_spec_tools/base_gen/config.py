@@ -43,6 +43,7 @@ class GeneratorConfig(BaseModel):
     default_log_level: str | None = None
     default_timeout: int | None = None
     error_handling: ErrorHandling | None = None
+    raw_body: bool | None = None
 
     @classmethod
     def from_yaml(cls, filename: str | Path, strict: bool = True) -> GeneratorConfig:

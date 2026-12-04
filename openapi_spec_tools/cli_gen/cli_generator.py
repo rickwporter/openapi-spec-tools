@@ -35,7 +35,7 @@ class CliGenerator(BaseGenerator):
         """Default infrastructure files to be copied."""
         base_gen =  Path(__file__).parent.parent / "base_gen"
         cli_gen = Path(__file__).parent
-        return {
+        files = {
             **super().default_infra_files(),
             base_gen / "_logging.py": "_logging.py",
             base_gen / "_requests.py": "_requests.py",
@@ -44,6 +44,9 @@ class CliGenerator(BaseGenerator):
             cli_gen / "_exceptions.py": "_exceptions.py",
             cli_gen / "_tree.py": "_tree.py",
         }
+        if self.raw_body:
+            files[cli_gen / "_json.py"] = "_json.py"
+        return files
 
     def default_infra_replacements(self) -> dict[str, str]:
         """Default infrastructure line replacements."""
@@ -63,7 +66,7 @@ class CliGenerator(BaseGenerator):
         test_gen = Path(__file__).parent.parent.parent / "tests"
         base_test = test_gen / "base_gen"
         cli_test = test_gen / "cli_gen"
-        return {
+        files = {
             base_test / "test_logging.py": "test_logging.py",
             base_test / "test_requests.py": "test_requests.py",
             cli_test / "__init__.py": "__init__.py",
@@ -72,6 +75,9 @@ class CliGenerator(BaseGenerator):
             cli_test / "test_main.py": "test_main.py",
             cli_test / "test_tree.py": "test_tree.py",
         }
+        if self.raw_body:
+            files[cli_test / "test_json.py"] = "test_json.py"
+        return files
 
     def default_test_replacements(self) -> dict[str, str]:
         """Default test file line replacements."""
@@ -85,7 +91,7 @@ class CliGenerator(BaseGenerator):
             __package__: self.package_name,
         }
 
-    def standard_imports(self, operations: bool) -> str:
+    def standard_imports(self, operations: bool, include_json: bool = False) -> str:
         """Get the standard imports for all CLI modules."""
         # standard packages
         text = """
@@ -108,8 +114,10 @@ from pathlib import Path
             text += f"from {self.package_name} import _constants as _c\n"
         text += f"from {self.package_name} import _display as _d  # noqa: F401\n"
         if operations:
+            text += f"from {self.package_name} import _exceptions as _e\n"
+            if include_json:
+                text += f"from {self.package_name} import _json as _j\n"
             text += f"""\
-from {self.package_name} import _exceptions as _e
 from {self.package_name} import _logging as _l
 from {self.package_name} import _requests as _r
 """
@@ -157,7 +165,7 @@ if __name__ == "__main__":
     app()
 """
 
-    def command_infra_arguments(self, command: LayoutNode) -> list[str]:
+    def command_infra_arguments(self, command: LayoutNode, raw_body: bool) -> list[str]:
         """Get the standard CLI function arguments to the command."""
         operation = self.operations.get(command.identifier) if command.identifier else None
         args = [
@@ -172,7 +180,37 @@ if __name__ == "__main__":
             args.append('_details: _a.DetailsOption = False')
         if command.pagination and command.pagination.sizeable():
             args.append('_max_count: _a.MaxCountOption = None')
+        if raw_body:
+            args.append('_raw_body: _a.RawBodyOption = None')
         return args
+
+    def include_raw_body(self, body_params: dict[str, Any]) -> bool:
+        """Return whether this command accepts an unchecked JSON body."""
+        if not self.raw_body:
+            return False
+        return bool(body_params)
+
+    def module_uses_raw_body(self, operations: list[LayoutNode]) -> bool:
+        """Return whether any command in this module accepts an unchecked JSON body."""
+        for command in operations:
+            op = self.operations.get(command.identifier)
+            if self.include_raw_body(self.op_body_settable_properties(op)):
+                return True
+        return False
+
+    def op_body_formation(self, body_params: dict[str, Any]) -> str:
+        """Create the request body, or decode ``--raw-body`` when that flag is set."""
+        formed = super().op_body_formation(body_params)
+        if not formed or not self.include_raw_body(body_params):
+            return formed
+
+        indented = "\n".join(f"    {line}" if line else line for line in formed.split("\n"))
+        return (
+            f"{SEP1}if _raw_body is not None:"
+            f"{SEP2}body = _j.decode_json(_raw_body)"
+            f"{SEP1}else:"
+            f"{indented}"
+        )
 
     def property_to_argument(self, prop: dict[str, Any], allow_required: bool) -> str:
         """Convert a property into a typer argument."""
@@ -297,12 +335,19 @@ if __name__ == "__main__":
                 lines.append(f'if {var_name} is None:')
                 lines.append(f'    missing.append("{option}")')
 
+        body_lines = []
         for prop_name, prop_data in body_params.items():
             if prop_data.get(OasField.REQUIRED):
                 var_name = self.variable_name(prop_name)
                 option = self.option_name(prop_name)
-                lines.append(f'if {var_name} is None:')
-                lines.append(f'    missing.append("{option}")')
+                body_lines.append(f'if {var_name} is None:')
+                body_lines.append(f'    missing.append("{option}")')
+
+        if body_lines and self.include_raw_body(body_params):
+            lines.append("if _raw_body is None:")
+            lines.extend(f"    {line}" for line in body_lines)
+        else:
+            lines.extend(body_lines)
 
         return SEP1.join(lines)
 
@@ -430,7 +475,7 @@ if __name__ == "__main__":
         func_args.extend(self.op_query_arguments(query_params, node.hardcoded))
         func_args.extend(self.op_query_arguments(header_params, node.hardcoded))
         func_args.extend(self.op_body_arguments(body_params, node.hardcoded))
-        func_args.extend(self.command_infra_arguments(node))
+        func_args.extend(self.command_infra_arguments(node, self.include_raw_body(body_params)))
         args_str = SEP1 + f",{SEP1}".join(func_args) + "," + NL
 
         command_args.append(f'short_help="{self.op_short_help(op)}"')
@@ -539,7 +584,7 @@ def show_commands(
         operations = node.operations()
         text = self.shebang()
         text += self.copyright
-        text += self.standard_imports(bool(operations))
+        text += self.standard_imports(bool(operations), include_json=self.module_uses_raw_body(operations))
         text += self.subcommand_imports(node)
         text += self.app_definition(node)
         text += self.tree_function(node)

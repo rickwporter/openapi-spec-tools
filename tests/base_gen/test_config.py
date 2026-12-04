@@ -59,6 +59,7 @@ def test_from_config_overrides():
         default_log_level="debug",
         default_timeout=9,
         error_handling=ErrorHandling.DEFER,
+        raw_body=True,
     )
 
     assert "pets" == uut.package_name
@@ -79,6 +80,7 @@ def test_from_config_overrides():
     assert "debug" == uut.default_log_level
     assert 9 == uut.default_timeout
     assert ErrorHandling.DEFER == uut.error_handling
+    assert uut.raw_body
 
 
 def test_from_yaml_defaults():
@@ -121,6 +123,7 @@ default_host: https://override.test
 default_log_level: debug
 default_timeout: 9
 error_handling: immediate
+raw_body: False
 """
     expected = GeneratorConfig(
         package_name="pets",
@@ -141,6 +144,7 @@ error_handling: immediate
         default_log_level="debug",
         default_timeout=9,
         error_handling=ErrorHandling.IMMEDIATE,
+        raw_body=False,
     )
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "generator.yaml"
