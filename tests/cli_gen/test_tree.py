@@ -8,6 +8,7 @@ from rich_objects import to_ascii
 
 from openapi_spec_tools.cli_gen._tree import TreeDisplay
 from openapi_spec_tools.cli_gen._tree import TreeNode
+from openapi_spec_tools.cli_gen._tree import splice_tree
 from openapi_spec_tools.cli_gen._tree import tree
 
 
@@ -245,3 +246,82 @@ def test_show_tree(start, display, depth, search, expected):
 
         result = mock_stdout.getvalue().replace("\r", "")
         assert to_ascii(expected) == to_ascii(result)
+
+
+FIRST_TREE = """\
+main:
+  description: First group
+  name: main
+  operations:
+  - function: first_list
+    help: List first
+    method: GET
+    name: list
+    operationId: first_list
+    path: /first
+"""
+SECOND_TREE = """\
+main:
+  description: Second group
+  name: main
+  operations:
+  - function: second_show
+    help: Show second
+    method: GET
+    name: show
+    operationId: second_show
+    path: /second
+"""
+
+
+def test_splice_tree():
+    directory = TemporaryDirectory()
+    first_file = Path(directory.name, "first.yaml")
+    second_file = Path(directory.name, "second.yaml")
+    first_file.write_bytes(FIRST_TREE.encode(encoding="utf-8"))
+    second_file.write_bytes(SECOND_TREE.encode(encoding="utf-8"))
+
+    assert TreeNode(name="main*", help="empty help") == splice_tree("empty help", {})
+
+    result = splice_tree(
+        "combined",
+        {
+            "alpha": first_file.as_posix(),
+            "beta": second_file.as_posix(),
+        },
+    )
+    expected = TreeNode(
+        name="main*",
+        help="combined",
+        children=[
+            TreeNode(
+                name="alpha*",
+                help="First group",
+                children=[
+                    TreeNode(
+                        name="list",
+                        help="List first",
+                        operation="first_list",
+                        function="first_list",
+                        method="GET",
+                        path="/first",
+                    ),
+                ],
+            ),
+            TreeNode(
+                name="beta*",
+                help="Second group",
+                children=[
+                    TreeNode(
+                        name="show",
+                        help="Show second",
+                        operation="second_show",
+                        function="second_show",
+                        method="GET",
+                        path="/second",
+                    ),
+                ],
+            ),
+        ],
+    )
+    assert expected == result

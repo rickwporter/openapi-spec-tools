@@ -98,6 +98,24 @@ def parse_tree(identifier: str, command: str, data: dict[str, dict]) -> TreeNode
     )
 
 
+def splice_tree(help: str, items: dict[str, str]) -> TreeNode:
+    """Build one tree whose groups are loaded from the given command files.
+
+    Each entry in items maps a command name to the tree filename for that group.
+    """
+    children = []
+    for command, filename in items.items():
+        with open(filename, "r", encoding="utf-8", newline="\n") as fp:
+            data = yaml.safe_load(fp)
+        children.append(parse_tree("main", command, data))
+
+    return TreeNode(
+        name="main*",
+        help=help,
+        children=children,
+    )
+
+
 def create_node_table(node: TreeNode) -> Table:
     """Create the "inner" table for an individual node."""
     table = Table(
