@@ -45,13 +45,13 @@ def create_pets(
     name: Annotated[str | None, typer.Option(show_default=False)] = None,
     tag: Annotated[str | None, typer.Option(show_default=False)] = None,
     owner: Annotated[str | None, typer.Option(show_default=False)] = None,
-    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
     _log_level: _a.LogLevelOption = _a.LogLevel.WARN,
     _out_fmt: _a.OutputFormatOption = _a.OutputFormat.TABLE,
     _out_style: _a.OutputStyleOption = _a.OutputStyle.ALL,
+    _raw_body: _a.RawBodyOption = None,
 ) -> None:
     '''
     Create a pet

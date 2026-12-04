@@ -45,13 +45,13 @@ def create_booking(
     passenger_name: Annotated[str | None, typer.Option(show_default=False, help="Name of the passenger")] = None,
     has_bicycle: Annotated[bool | None, typer.Option("--has-bicycle/--no-has-bicycle", show_default=False, help="Indicates whether the passenger has a bicycle.")] = None,
     has_dog: Annotated[bool | None, typer.Option("--has-dog/--no-has-dog", show_default=False, help="Indicates whether the passenger has a dog.")] = None,
-    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
     _log_level: _a.LogLevelOption = _a.LogLevel.WARN,
     _out_fmt: _a.OutputFormatOption = _a.OutputFormat.TABLE,
     _out_style: _a.OutputStyleOption = _a.OutputStyle.ALL,
+    _raw_body: _a.RawBodyOption = None,
 ) -> None:
     '''
     A booking is a temporary hold on a trip. It is not confirmed until the payment is processed.
@@ -192,13 +192,13 @@ def create_booking_payment(
     source_address_city: Annotated[str | None, typer.Option(show_default=False)] = None,
     source_address_country: Annotated[str | None, typer.Option(show_default=False)] = None,
     source_address_post_code: Annotated[str | None, typer.Option(show_default=False)] = None,
-    _raw_body: _a.RawBodyOption = None,
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
     _api_key: _a.ApiKeyOption = None,
     _api_timeout: _a.ApiTimeoutOption = 5,
     _log_level: _a.LogLevelOption = _a.LogLevel.WARN,
     _out_fmt: _a.OutputFormatOption = _a.OutputFormat.TABLE,
     _out_style: _a.OutputStyleOption = _a.OutputStyle.ALL,
+    _raw_body: _a.RawBodyOption = None,
 ) -> None:
     '''
     A payment is an attempt to pay for the booking, which will confirm the booking for the user and enable them to get their

@@ -100,7 +100,6 @@ RawBodyOption = Annotated[
     typer.Option(
         "--raw-body",
         metavar="JSON",
-        hidden=True,
         show_default=False,
         help="Unchecked text of JSON body",
     ),
