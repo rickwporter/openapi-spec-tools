@@ -165,7 +165,7 @@ if __name__ == "__main__":
     app()
 """
 
-    def command_infra_arguments(self, command: LayoutNode) -> list[str]:
+    def command_infra_arguments(self, command: LayoutNode, raw_body: bool) -> list[str]:
         """Get the standard CLI function arguments to the command."""
         operation = self.operations.get(command.identifier) if command.identifier else None
         args = [
@@ -180,6 +180,8 @@ if __name__ == "__main__":
             args.append('_details: _a.DetailsOption = False')
         if command.pagination and command.pagination.sizeable():
             args.append('_max_count: _a.MaxCountOption = None')
+        if raw_body:
+            args.append('_raw_body: _a.RawBodyOption = None')
         return args
 
     def include_raw_body(self, body_params: dict[str, Any]) -> bool:
@@ -187,12 +189,6 @@ if __name__ == "__main__":
         if not self.raw_body:
             return False
         return bool(body_params)
-
-    def raw_body_argument(self, body_params: dict[str, Any]) -> list[str]:
-        """Hidden ``--raw-body`` argument for commands that send a body."""
-        if not self.include_raw_body(body_params):
-            return []
-        return ["_raw_body: _a.RawBodyOption = None"]
 
     def module_uses_raw_body(self, operations: list[LayoutNode]) -> bool:
         """Return whether any command in this module accepts an unchecked JSON body."""
@@ -479,8 +475,7 @@ if __name__ == "__main__":
         func_args.extend(self.op_query_arguments(query_params, node.hardcoded))
         func_args.extend(self.op_query_arguments(header_params, node.hardcoded))
         func_args.extend(self.op_body_arguments(body_params, node.hardcoded))
-        func_args.extend(self.raw_body_argument(body_params))
-        func_args.extend(self.command_infra_arguments(node))
+        func_args.extend(self.command_infra_arguments(node, self.include_raw_body(body_params)))
         args_str = SEP1 + f",{SEP1}".join(func_args) + "," + NL
 
         command_args.append(f'short_help="{self.op_short_help(op)}"')

@@ -363,7 +363,7 @@ def test_op_infra_arguments(command, has_details):
     oas = open_oas(asset_filename("misc3.yaml"))
     uut = CliGenerator(package_name="cli_package", oas=oas)
 
-    lines = uut.command_infra_arguments(command)
+    lines = uut.command_infra_arguments(command, False)
     text = "\n".join(lines)
 
     # check standard arguments
@@ -378,6 +378,7 @@ def test_op_infra_arguments(command, has_details):
         assert details_option in text
     else:
         assert details_option not in text
+    assert "_raw_body: _a.RawBodyOption" not in text
 
     # the host default comes from the generated constants module
     assert '= _c.DEFAULT_HOST' in text
@@ -406,11 +407,13 @@ def test_op_infra_arguments_operation_server():
     }
     uut = CliGenerator(package_name="cli_package", oas=oas)
 
-    same = uut.command_infra_arguments(LayoutNode(command="create", identifier="postBusinessesByEmail"))
+    same = uut.command_infra_arguments(LayoutNode(command="create", identifier="postBusinessesByEmail"), True)
     assert "_api_host: _a.ApiHostOption = _c.DEFAULT_HOST" in same
+    assert "_raw_body: _a.RawBodyOption = None" in same
 
-    different = uut.command_infra_arguments(LayoutNode(command="list", identifier="listWidgets"))
+    different = uut.command_infra_arguments(LayoutNode(command="list", identifier="listWidgets"), True)
     assert f'_api_host: _a.ApiHostOption = "{other}"' in different
+    assert "_raw_body: _a.RawBodyOption = None" in different
 
 
 def test_op_check_missing():
