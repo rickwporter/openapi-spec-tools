@@ -162,7 +162,7 @@ def _reference_table(property_name: str, references: list[PropertyReference]) ->
     return table
 
 
-@app.command(name="list", short_help="List properties in OpenAPI spec")
+@app.command(name="list", short_help="List properties in OpenAPI spec with their references")
 def properties_list(
     filename: OpenApiFilenameArgument,
     search: Annotated[
