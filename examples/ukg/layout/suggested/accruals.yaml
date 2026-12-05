@@ -1,0 +1,6 @@
+main:
+    description: The UKG Pro Workforce Management (WFM) API provides programmatic
+        access to time ...
+    operations:
+    -   name: accruals
+        operationId: getEmployeeAccruals

@@ -1,0 +1,5 @@
+main:
+    description: Accrual balances and transactions
+    operations:
+    -   name: show
+        operationId: getEmployeeAccruals

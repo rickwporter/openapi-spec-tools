@@ -1,0 +1,11 @@
+main:
+    description: Departments, locations, and cost centers
+    operations:
+    -   name: departments
+        operationId: listDepartments
+        pagination:
+            pageSize: per_page
+    -   name: locations
+        operationId: listLocations
+        pagination:
+            pageSize: per_page

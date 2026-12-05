@@ -1,0 +1,15 @@
+main:
+    description: The UKG Pro Workforce Management (WFM) API provides programmatic
+        access to time ...
+    operations:
+    -   name: punches
+        subcommandId: punches
+    -   name: timecards
+        operationId: getEmployeeTimecards
+punches:
+    description: Manage punches
+    operations:
+    -   name: create
+        operationId: createPunch
+    -   name: show
+        operationId: getEmployeePunches

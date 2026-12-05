@@ -1,0 +1,6 @@
+main:
+    description: The UKG Pro HCM API provides programmatic access to human capital
+        management dat...
+    operations:
+    -   name: change-requests
+        operationId: createPersonnelChangeRequest
