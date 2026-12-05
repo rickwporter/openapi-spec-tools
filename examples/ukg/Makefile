@@ -47,6 +47,8 @@ cli-clean: $(addsuffix -clean,$(SPECS)) ## Remove generated spec packages
 
 suggest: $(addsuffix -suggest,$(SPECS))  ## Create suggested CLI layouts
 
+layout-lint: $(addsuffix -layout-lint,$(SPECS))  ## Check updated layout files
+
 ###########
 ##@ Linting
 lint: ## Check code formatting
