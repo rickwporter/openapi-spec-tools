@@ -2,14 +2,9 @@ main:
     description: The UKG Pro HCM API provides programmatic access to human capital
         management dat...
     operations:
-    -   name: employees
-        subcommandId: employees
-    -   name: pay-statements
-        operationId: listPayStatements
-employees:
-    description: Manage employees
-    operations:
     -   name: direct-deposits
         operationId: getEmployeeDirectDeposits
     -   name: pay-rates
         operationId: getEmployeePayRates
+    -   name: pay-statements
+        operationId: listPayStatements
