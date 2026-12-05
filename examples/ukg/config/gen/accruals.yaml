@@ -1,0 +1,16 @@
+package_name: ukg_cli.accruals
+default_host: https://api.ultipro.com/workforce/v1
+env_host:
+  - UKG_ACCRUALS_HOST
+  - UKG_HOST
+  - API_HOST
+env_key:
+  - UKG_ACCRUALS_API_KEY
+  - UKG_API_KEY
+  - API_KEY
+env_timeout:
+  - UKG_API_TIMEOUT
+  - API_TIMEOUT
+env_log_level:
+  - UKG_LOG_LEVEL
+  - LOG_LEVEL

@@ -24,3 +24,16 @@ uv run ukg commands
 `make <name>-suggest` writes `layout/suggested/<name>.yaml` from that spec using `config/layout.yaml`. `make <name>-gen` regenerates a single spec from `layout/updated/<name>.yaml`. `make <name>-missing` lists operations that the updated layout does not reference.
 
 The employees spec suggests `list` for both the HCM and workforce collections. The workforce command in `layout/updated/employees.yaml` is named `wfm` so that layout checks cleanly.
+
+### Layout Config
+
+The layout configuration was done as one file [config/layout.yaml](config/layout.yaml) because the specifications were not large enough to warrant a separate layout configuration for each. The list of prefixes is long to accomodate the various specifications. This file is used for generating all the `layout/suggested/*.yaml` files with `layout suggest`.
+
+### Generator Config
+
+Each `<name>` has a separate configuration file in `config/gen/<name>.yaml`. 
+
+Here are a couple important design notes:
+* `package_name` translates to the sub-module within `ukg_cli`. 
+* `env_host` and `env_key` provide lists that allow for setting separate host/key values in unique environment variables per spec.
+* `env_timeout` and `env_log_level` provide more "universal" means of specifying values which apply across all specs
