@@ -1,8 +1,7 @@
 main:
-    description: Operations tagged Employees across 2 of this provider\'s published
-        API definition...
+    description: Employee records and demographic data
     operations:
-    -   name: employee-ids
+    -   name: ids
         operationId: listEmployeeIds
         pagination:
             pageStart: page
@@ -14,10 +13,10 @@ main:
         pagination:
             pageStart: page
             pageSize: per_page
-    -   name: list
+    -   name: show
+        operationId: getEmployee
+    -   name: wfm
         operationId: listWfmEmployees
         pagination:
             itemStart: offset
             pageSize: limit
-    -   name: show
-        operationId: getEmployee

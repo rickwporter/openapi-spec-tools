@@ -1,6 +1,5 @@
 main:
-    description: The UKG Pro HCM API provides programmatic access to human capital
-        management dat...
+    description: Departments, locations, and cost centers
     operations:
     -   name: departments
         operationId: listDepartments

@@ -1,6 +1,5 @@
 main:
-    description: The UKG Pro HCM API provides programmatic access to human capital
-        management dat...
+    description: Benefits enrollment and plan information
     operations:
-    -   name: benefits-elections
+    -   name: show
         operationId: getEmployeeBenefitsElections
