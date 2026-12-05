@@ -1,0 +1,13 @@
+main:
+    description: The UKG Pro Workforce Management (WFM) API provides programmatic
+        access to time ...
+    operations:
+    -   name: employees
+        subcommandId: employees
+    -   name: schedules
+        operationId: listSchedules
+employees:
+    description: Manage employees
+    operations:
+    -   name: shifts
+        operationId: getEmployeeShifts
