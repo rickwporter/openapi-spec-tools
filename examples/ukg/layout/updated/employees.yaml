@@ -6,6 +6,7 @@ main:
         pagination:
             pageStart: page
             pageSize: per_page
+            itemProperty: employeeIds
     -   name: jobs
         operationId: getEmployeeJobs
     -   name: list
@@ -13,6 +14,7 @@ main:
         pagination:
             pageStart: page
             pageSize: per_page
+            itemProperty: employees
     -   name: show
         operationId: getEmployee
     -   name: wfm
