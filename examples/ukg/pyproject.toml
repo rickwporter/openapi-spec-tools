@@ -21,6 +21,18 @@ dependencies = [
     "rich-objects>=0.4.0",
 ]
 
+[project.scripts]
+# this adds the main CLI function to allow calling directly from a shell
+ukg = "ukg_cli.main:app"
+accruals = "ukg_cli.accruals.main:app"
+benefits = "ukg_cli.benefits.main:app"
+employees = "ukg_cli.employees.main:app"
+organization = "ukg_cli.organization.main:app"
+payroll = "ukg_cli.payroll.main:app"
+actions = "ukg_cli.personel_actions.main:app"
+scheduling = "ukg_cli.scheduling.main:app"
+timekeeping = "ukg_cli.timekeeping.main:app"
+
 [dependency-groups]
 dev = [
     "ruff>=0.16.10",
