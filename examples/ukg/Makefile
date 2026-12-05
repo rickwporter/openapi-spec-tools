@@ -33,7 +33,7 @@ all: install gen lint ## Install, regenerate, and lint
 	$(uv_run) ukg --help
 	$(uv_run) ukg commands
 
-clean: ## Remove build artifacts
+clean: cli-clean ## Remove build artifacts and generated code
 	rm -rf __pycache__
 	rm -rf .ruff_cache
 	rm -rf dist
