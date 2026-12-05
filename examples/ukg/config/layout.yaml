@@ -1,0 +1,10 @@
+prefixes:
+  - /personnel/v2
+  - /payroll/v1
+  - /org/v2
+  - /v1
+page_size_params:
+  - per_page
+  - limit
+page_start_params: page
+item_start_params: offset
