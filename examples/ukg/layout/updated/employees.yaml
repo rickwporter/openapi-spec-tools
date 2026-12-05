@@ -1,0 +1,28 @@
+main:
+    description: Operations tagged Employees across 2 of this provider\'s published
+        API definition...
+    operations:
+    -   name: employee-ids
+        operationId: listEmployeeIds
+        pagination:
+            pageStart: page
+            pageSize: per_page
+    -   name: employees
+        subcommandId: employees
+employees:
+    description: Manage employees
+    operations:
+    -   name: jobs
+        operationId: getEmployeeJobs
+    -   name: list
+        operationId: listEmployees
+        pagination:
+            pageStart: page
+            pageSize: per_page
+    -   name: list
+        operationId: listWfmEmployees
+        pagination:
+            itemStart: offset
+            pageSize: limit
+    -   name: show
+        operationId: getEmployee
