@@ -1,7 +1,9 @@
 prefixes:
+  - /personnel/v2/employees
   - /personnel/v2
   - /payroll/v1
   - /org/v2
+  - /v1/employees
   - /v1
 page_size_params:
   - per_page

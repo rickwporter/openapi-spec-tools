@@ -7,11 +7,6 @@ main:
         pagination:
             pageStart: page
             pageSize: per_page
-    -   name: employees
-        subcommandId: employees
-employees:
-    description: Manage employees
-    operations:
     -   name: jobs
         operationId: getEmployeeJobs
     -   name: list
