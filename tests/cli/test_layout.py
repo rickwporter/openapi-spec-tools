@@ -10,7 +10,7 @@ from rich_objects import to_ascii
 
 from openapi_spec_tools.cli.layout import TreeFormat
 from openapi_spec_tools.cli.layout import layout_check_format
-from openapi_spec_tools.cli.layout import layout_merge
+from openapi_spec_tools.cli.layout import layout_copy_properties
 from openapi_spec_tools.cli.layout import layout_operations
 from openapi_spec_tools.cli.layout import layout_suggest
 from openapi_spec_tools.cli.layout import layout_tree
@@ -494,14 +494,14 @@ def test_layout_suggest_missing_config():
     assert mock_stdout.getvalue().startswith("ERROR: failed to find missing-layout-config.yaml")
 
 
-def test_layout_merge():
+def test_copy_layout_properties():
     directory = TemporaryDirectory()
     final_file = Path(directory.name) / "final.yaml"
     src_file = asset_filename("layout_pets2.yaml")
     dst_file = asset_filename("layout_pets.yaml")
 
     # copy hidden and allowed fields, but no columns
-    layout_merge(
+    layout_copy_properties(
         source_file=src_file,
         dest_file=dst_file,
         properties=["hidden_fields", "allowed_fields"],

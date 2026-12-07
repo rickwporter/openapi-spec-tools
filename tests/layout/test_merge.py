@@ -1,8 +1,8 @@
 import pytest
 
+from openapi_spec_tools.layout.merge import copy_node_properties
 from openapi_spec_tools.layout.merge import find_peers
 from openapi_spec_tools.layout.merge import merge
-from openapi_spec_tools.layout.merge import merge_node_properties
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 
@@ -196,5 +196,5 @@ def test_merge(original: LayoutNode, updates: LayoutNode, expected: LayoutNode) 
         ),
     ]
 )
-def test_merge_properties(props: list[str], src: LayoutNode, dst: LayoutNode, expected: LayoutNode) -> None:
-    assert expected == merge_node_properties(props, src, dst)
+def test_copy_node_properties(props: list[str], src: LayoutNode, dst: LayoutNode, expected: LayoutNode) -> None:
+    assert expected == copy_node_properties(props, src, dst)

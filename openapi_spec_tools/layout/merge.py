@@ -36,7 +36,7 @@ def find_peers(node: LayoutNode, op_id: str) -> list[str]:
     return []
 
 
-def merge_node_properties(properties: list[str], source: LayoutNode, destination: LayoutNode) -> LayoutNode:
+def copy_node_properties(properties: list[str], source: LayoutNode, destination: LayoutNode) -> LayoutNode:
     """Merge the specified properties from the original node (and sub-nodes) into the updated."""
     # map operations to nodes
     result = deepcopy(destination)
