@@ -8,7 +8,7 @@ main:
   - name: environment
     subcommandId: environments
   - name: features
-    subcommandId: features
+    operationId: features_retrieve
   - name: generate-password
     operationId: utils_generate_password_create
   - name: grants
@@ -16,7 +16,7 @@ main:
   - name: groups
     subcommandId: groups
   - name: import
-    subcommandId: import
+    operationId: import_create
   - name: integrations
     subcommandId: integrations
   - name: invitations
@@ -102,11 +102,6 @@ environments_tags:
     operationId: environments_tags_retrieve
   - name: update
     operationId: environments_tags_partial_update
-features:
-  description: Manage features
-  operations:
-  - name: show
-    operationId: features_retrieve
 grants:
   description: Manage CloudTruth grants
   operations:
@@ -136,36 +131,26 @@ groups:
   description: Manage groups
   operations:
   - name: add
-    subcommandId: groups_add
+    operationId: groups_add_create
   - name: create
     operationId: groups_create
   - name: delete
     operationId: groups_destroy
   - name: list
     operationId: groups_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: remove
-    subcommandId: groups_remove
+    operationId: groups_remove_create
   - name: set
     operationId: groups_update
   - name: show
     operationId: groups_retrieve
   - name: update
     operationId: groups_partial_update
-groups_add:
-  description: Manage groups add
-  operations:
-  - name: create
-    operationId: groups_add_create
-groups_remove:
-  description: Manage groups remove
-  operations:
-  - name: create
-    operationId: groups_remove_create
-import:
-  description: Manage import
-  operations:
-  - name: create
-    operationId: import_create
 integrations:
   description: Manage integrations
   operations:
@@ -174,7 +159,12 @@ integrations:
   - name: azure
     subcommandId: integrations_azure
   - name: explore
-    subcommandId: integrations_explore
+    operationId: integrations_explore_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: github
     subcommandId: integrations_github
 integrations_aws:
@@ -186,12 +176,17 @@ integrations_aws:
     operationId: integrations_aws_destroy
   - name: list
     operationId: integrations_aws_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: pulls
     subcommandId: integrations_aws_pulls
   - name: pushes
     subcommandId: integrations_aws_pushes
   - name: scan
-    subcommandId: integrations_aws_scan
+    operationId: integrations_aws_scan_create
   - name: set
     operationId: integrations_aws_update
   - name: show
@@ -207,26 +202,31 @@ integrations_aws_pulls:
     operationId: integrations_aws_pulls_destroy
   - name: list
     operationId: integrations_aws_pulls_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: integrations_aws_pulls_update
   - name: show
     operationId: integrations_aws_pulls_retrieve
   - name: sync
-    subcommandId: integrations_aws_pulls_sync
+    operationId: integrations_aws_pulls_sync_create
   - name: tasks
     subcommandId: integrations_aws_pulls_tasks
   - name: update
     operationId: integrations_aws_pulls_partial_update
-integrations_aws_pulls_sync:
-  description: Manage integrations aws pulls sync
-  operations:
-  - name: create
-    operationId: integrations_aws_pulls_sync_create
 integrations_aws_pulls_tasks:
   description: Manage integrations aws pulls tasks
   operations:
   - name: list
     operationId: integrations_aws_pulls_tasks_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_aws_pulls_tasks_retrieve
   - name: steps
@@ -236,6 +236,11 @@ integrations_aws_pulls_tasks_steps:
   operations:
   - name: list
     operationId: integrations_aws_pulls_tasks_steps_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_aws_pulls_tasks_steps_retrieve
 integrations_aws_pushes:
@@ -247,26 +252,31 @@ integrations_aws_pushes:
     operationId: integrations_aws_pushes_destroy
   - name: list
     operationId: integrations_aws_pushes_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: integrations_aws_pushes_update
   - name: show
     operationId: integrations_aws_pushes_retrieve
   - name: sync
-    subcommandId: integrations_aws_pushes_sync
+    operationId: integrations_aws_pushes_sync_create
   - name: tasks
     subcommandId: integrations_aws_pushes_tasks
   - name: update
     operationId: integrations_aws_pushes_partial_update
-integrations_aws_pushes_sync:
-  description: Manage integrations aws pushes sync
-  operations:
-  - name: create
-    operationId: integrations_aws_pushes_sync_create
 integrations_aws_pushes_tasks:
   description: Manage integrations aws pushes tasks
   operations:
   - name: list
     operationId: integrations_aws_pushes_tasks_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_aws_pushes_tasks_retrieve
   - name: steps
@@ -276,20 +286,20 @@ integrations_aws_pushes_tasks_steps:
   operations:
   - name: list
     operationId: integrations_aws_pushes_tasks_steps_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_aws_pushes_tasks_steps_retrieve
-integrations_aws_scan:
-  description: Manage integrations aws scan
-  operations:
-  - name: create
-    operationId: integrations_aws_scan_create
 integrations_azure:
   description: Manage integrations azure
   operations:
-  - name: key_vault
+  - name: key-vault
     subcommandId: integrations_azure_key_vault
 integrations_azure_key_vault:
-  description: Manage integrations azure key_vault
+  description: Manage integrations azure key-vault
   operations:
   - name: create
     operationId: integrations_azure_key_vault_create
@@ -297,12 +307,17 @@ integrations_azure_key_vault:
     operationId: integrations_azure_key_vault_destroy
   - name: list
     operationId: integrations_azure_key_vault_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: pulls
     subcommandId: integrations_azure_key_vault_pulls
   - name: pushes
     subcommandId: integrations_azure_key_vault_pushes
   - name: scan
-    subcommandId: integrations_azure_key_vault_scan
+    operationId: integrations_azure_key_vault_scan_create
   - name: set
     operationId: integrations_azure_key_vault_update
   - name: show
@@ -310,7 +325,7 @@ integrations_azure_key_vault:
   - name: update
     operationId: integrations_azure_key_vault_partial_update
 integrations_azure_key_vault_pulls:
-  description: Manage integrations azure key_vault pulls
+  description: Manage integrations azure key-vault pulls
   operations:
   - name: create
     operationId: integrations_azure_key_vault_pulls_create
@@ -318,39 +333,49 @@ integrations_azure_key_vault_pulls:
     operationId: integrations_azure_key_vault_pulls_destroy
   - name: list
     operationId: integrations_azure_key_vault_pulls_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: integrations_azure_key_vault_pulls_update
   - name: show
     operationId: integrations_azure_key_vault_pulls_retrieve
   - name: sync
-    subcommandId: integrations_azure_key_vault_pulls_sync
+    operationId: integrations_azure_key_vault_pulls_sync_create
   - name: tasks
     subcommandId: integrations_azure_key_vault_pulls_tasks
   - name: update
     operationId: integrations_azure_key_vault_pulls_partial_update
-integrations_azure_key_vault_pulls_sync:
-  description: Manage integrations azure key_vault pulls sync
-  operations:
-  - name: create
-    operationId: integrations_azure_key_vault_pulls_sync_create
 integrations_azure_key_vault_pulls_tasks:
-  description: Manage integrations azure key_vault pulls tasks
+  description: Manage integrations azure key-vault pulls tasks
   operations:
   - name: list
     operationId: integrations_azure_key_vault_pulls_tasks_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_azure_key_vault_pulls_tasks_retrieve
   - name: steps
     subcommandId: integrations_azure_key_vault_pulls_tasks_steps
 integrations_azure_key_vault_pulls_tasks_steps:
-  description: Manage integrations azure key_vault pulls tasks steps
+  description: Manage integrations azure key-vault pulls tasks steps
   operations:
   - name: list
     operationId: integrations_azure_key_vault_pulls_tasks_steps_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_azure_key_vault_pulls_tasks_steps_retrieve
 integrations_azure_key_vault_pushes:
-  description: Manage integrations azure key_vault pushes
+  description: Manage integrations azure key-vault pushes
   operations:
   - name: create
     operationId: integrations_azure_key_vault_pushes_create
@@ -358,47 +383,47 @@ integrations_azure_key_vault_pushes:
     operationId: integrations_azure_key_vault_pushes_destroy
   - name: list
     operationId: integrations_azure_key_vault_pushes_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: integrations_azure_key_vault_pushes_update
   - name: show
     operationId: integrations_azure_key_vault_pushes_retrieve
   - name: sync
-    subcommandId: integrations_azure_key_vault_pushes_sync
+    operationId: integrations_azure_key_vault_pushes_sync_create
   - name: tasks
     subcommandId: integrations_azure_key_vault_pushes_tasks
   - name: update
     operationId: integrations_azure_key_vault_pushes_partial_update
-integrations_azure_key_vault_pushes_sync:
-  description: Manage integrations azure key_vault pushes sync
-  operations:
-  - name: create
-    operationId: integrations_azure_key_vault_pushes_sync_create
 integrations_azure_key_vault_pushes_tasks:
-  description: Manage integrations azure key_vault pushes tasks
+  description: Manage integrations azure key-vault pushes tasks
   operations:
   - name: list
     operationId: integrations_azure_key_vault_pushes_tasks_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_azure_key_vault_pushes_tasks_retrieve
   - name: steps
     subcommandId: integrations_azure_key_vault_pushes_tasks_steps
 integrations_azure_key_vault_pushes_tasks_steps:
-  description: Manage integrations azure key_vault pushes tasks steps
+  description: Manage integrations azure key-vault pushes tasks steps
   operations:
   - name: list
     operationId: integrations_azure_key_vault_pushes_tasks_steps_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_azure_key_vault_pushes_tasks_steps_retrieve
-integrations_azure_key_vault_scan:
-  description: Manage integrations azure key_vault scan
-  operations:
-  - name: create
-    operationId: integrations_azure_key_vault_scan_create
-integrations_explore:
-  description: Manage integrations explore
-  operations:
-  - name: list
-    operationId: integrations_explore_list
 integrations_github:
   description: Manage integrations github
   operations:
@@ -408,6 +433,11 @@ integrations_github:
     operationId: integrations_github_destroy
   - name: list
     operationId: integrations_github_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: pulls
     subcommandId: integrations_github_pulls
   - name: show
@@ -417,26 +447,31 @@ integrations_github_pulls:
   operations:
   - name: list
     operationId: integrations_github_pulls_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: integrations_github_pulls_update
   - name: show
     operationId: integrations_github_pulls_retrieve
   - name: sync
-    subcommandId: integrations_github_pulls_sync
+    operationId: integrations_github_pulls_sync_create
   - name: tasks
     subcommandId: integrations_github_pulls_tasks
   - name: update
     operationId: integrations_github_pulls_partial_update
-integrations_github_pulls_sync:
-  description: Manage integrations github pulls sync
-  operations:
-  - name: create
-    operationId: integrations_github_pulls_sync_create
 integrations_github_pulls_tasks:
   description: Manage integrations github pulls tasks
   operations:
   - name: list
     operationId: integrations_github_pulls_tasks_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_github_pulls_tasks_retrieve
   - name: steps
@@ -446,37 +481,37 @@ integrations_github_pulls_tasks_steps:
   operations:
   - name: list
     operationId: integrations_github_pulls_tasks_steps_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: show
     operationId: integrations_github_pulls_tasks_steps_retrieve
 invitations:
   description: Manage invitations
   operations:
   - name: accept
-    subcommandId: invitations_accept
+    operationId: invitations_accept_create
   - name: create
     operationId: invitations_create
   - name: delete
     operationId: invitations_destroy
   - name: list
     operationId: invitations_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: resend
-    subcommandId: invitations_resend
+    operationId: invitations_resend_create
   - name: set
     operationId: invitations_update
   - name: show
     operationId: invitations_retrieve
   - name: update
     operationId: invitations_partial_update
-invitations_accept:
-  description: Manage invitations accept
-  operations:
-  - name: create
-    operationId: invitations_accept_create
-invitations_resend:
-  description: Manage invitations resend
-  operations:
-  - name: create
-    operationId: invitations_resend_create
 memberships:
   description: Manage CloudTruth memberships
   operations:
@@ -506,6 +541,11 @@ organizations:
     operationId: organizations_destroy
   - name: list
     operationId: organizations_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: organizations_update
   - name: show
@@ -516,15 +556,20 @@ projects:
   description: Manage projects
   operations:
   - name: copy
-    subcommandId: projects_copy
+    operationId: projects_copy_create
   - name: create
     operationId: projects_create
   - name: delete
     operationId: projects_destroy
   - name: list
     operationId: projects_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: parameter-export
-    subcommandId: projects_parameter_export
+    operationId: projects_parameter_export_list
   - name: parameters
     subcommandId: projects_parameters
   - name: set
@@ -532,36 +577,41 @@ projects:
   - name: show
     operationId: projects_retrieve
   - name: template-preview
-    subcommandId: projects_template_preview
+    operationId: projects_template_preview_create
   - name: templates
     subcommandId: projects_templates
   - name: update
     operationId: projects_partial_update
-projects_copy:
-  description: Manage projects copy
-  operations:
-  - name: create
-    operationId: projects_copy_create
-projects_parameter_export:
-  description: Manage projects parameter-export
-  operations:
-  - name: list
-    operationId: projects_parameter_export_list
 projects_parameters:
   description: Manage projects parameters
   operations:
   - name: copy
-    subcommandId: projects_parameters_copy
+    operationId: projects_parameters_copy_create
   - name: create
     operationId: projects_parameters_create
   - name: delete
     operationId: projects_parameters_destroy
   - name: duality
-    subcommandId: projects_parameters_duality
+    operationId: projects_parameters_duality_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: list
     operationId: projects_parameters_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: pushes
-    subcommandId: projects_parameters_pushes
+    operationId: projects_parameters_pushes_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: rules
     subcommandId: projects_parameters_rules
   - name: set
@@ -569,28 +619,17 @@ projects_parameters:
   - name: show
     operationId: projects_parameters_retrieve
   - name: timeline
-    subcommandId: projects_parameters_timeline
+    operationId: projects_parameters_timeline_retrieve
+    pagination:
+      itemProperty: results
   - name: timelines
-    subcommandId: projects_parameters_timelines
+    operationId: projects_parameters_timelines_retrieve
+    pagination:
+      itemProperty: results
   - name: update
     operationId: projects_parameters_partial_update
   - name: values
     subcommandId: projects_parameters_values
-projects_parameters_copy:
-  description: Manage projects parameters copy
-  operations:
-  - name: create
-    operationId: projects_parameters_copy_create
-projects_parameters_duality:
-  description: Manage projects parameters duality
-  operations:
-  - name: list
-    operationId: projects_parameters_duality_list
-projects_parameters_pushes:
-  description: Manage projects parameters pushes
-  operations:
-  - name: list
-    operationId: projects_parameters_pushes_list
 projects_parameters_rules:
   description: Manage projects parameters rules
   operations:
@@ -600,22 +639,17 @@ projects_parameters_rules:
     operationId: projects_parameters_rules_destroy
   - name: list
     operationId: projects_parameters_rules_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: projects_parameters_rules_update
   - name: show
     operationId: projects_parameters_rules_retrieve
   - name: update
     operationId: projects_parameters_rules_partial_update
-projects_parameters_timeline:
-  description: Manage projects parameters timeline
-  operations:
-  - name: show
-    operationId: projects_parameters_timeline_retrieve
-projects_parameters_timelines:
-  description: Manage projects parameters timelines
-  operations:
-  - name: show
-    operationId: projects_parameters_timelines_retrieve
 projects_parameters_values:
   description: Manage projects parameters values
   operations:
@@ -625,17 +659,17 @@ projects_parameters_values:
     operationId: projects_parameters_values_destroy
   - name: list
     operationId: projects_parameters_values_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: projects_parameters_values_update
   - name: show
     operationId: projects_parameters_values_retrieve
   - name: update
     operationId: projects_parameters_values_partial_update
-projects_template_preview:
-  description: Manage projects template-preview
-  operations:
-  - name: create
-    operationId: projects_template_preview_create
 projects_templates:
   description: Manage projects templates
   operations:
@@ -645,26 +679,25 @@ projects_templates:
     operationId: projects_templates_destroy
   - name: list
     operationId: projects_templates_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: projects_templates_update
   - name: show
     operationId: projects_templates_retrieve
   - name: timeline
-    subcommandId: projects_templates_timeline
+    operationId: projects_templates_timeline_retrieve
+    pagination:
+      itemProperty: results
   - name: timelines
-    subcommandId: projects_templates_timelines
+    operationId: projects_templates_timelines_retrieve
+    pagination:
+      itemProperty: results
   - name: update
     operationId: projects_templates_partial_update
-projects_templates_timeline:
-  description: Manage projects templates timeline
-  operations:
-  - name: show
-    operationId: projects_templates_timeline_retrieve
-projects_templates_timelines:
-  description: Manage projects templates timelines
-  operations:
-  - name: show
-    operationId: projects_templates_timelines_retrieve
 serviceaccounts:
   description: Manage serviceaccounts
   operations:
@@ -674,6 +707,11 @@ serviceaccounts:
     operationId: serviceaccounts_destroy
   - name: list
     operationId: serviceaccounts_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: serviceaccounts_update
   - name: show
@@ -689,6 +727,11 @@ types:
     operationId: types_destroy
   - name: list
     operationId: types_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: rules
     subcommandId: types_rules
   - name: set
@@ -706,6 +749,11 @@ types_rules:
     operationId: types_rules_destroy
   - name: list
     operationId: types_rules_list
+    pagination:
+      itemProperty: results
+      pageStart: page
+      pageSize: page_size
+      nextProperty: next
   - name: set
     operationId: types_rules_update
   - name: show

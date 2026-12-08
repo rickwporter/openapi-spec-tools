@@ -31,8 +31,10 @@ from openapi_spec_tools.layout import LayoutNode
 from openapi_spec_tools.layout import check_hardcoded
 from openapi_spec_tools.layout import check_pagination_definitions
 from openapi_spec_tools.layout import copy_node_properties
+from openapi_spec_tools.layout import copy_operations
 from openapi_spec_tools.layout import file_to_tree
 from openapi_spec_tools.layout import merge
+from openapi_spec_tools.layout import missing_operation_ids
 from openapi_spec_tools.layout import operation_duplicates
 from openapi_spec_tools.layout import operation_order
 from openapi_spec_tools.layout import subcommand_extra_properties
@@ -246,6 +248,52 @@ def layout_suggest(
 
     write_layout_tree(output_file, node, indent)
     print(f"Wrote {output_file}")
+    return
+
+
+@app.command("copy-ops", short_help="Copy missing operations into a layout")
+def layout_copy_operations(
+    source_file: Annotated[
+        str,
+        typer.Argument(metavar="SOURCE", show_default=False, help="Source layout file"),
+    ],
+    dest_file: Annotated[
+        str,
+        typer.Argument(metavar="DESTINATION", show_default=False, help="Destination layout file"),
+    ],
+    out_file: Annotated[
+        str | None,
+        typer.Option(
+            metavar="OUT",
+            help="Optional output layout file. Will reuse destination if not provided.",
+        ),
+    ] = None,
+    start: StartPointOption = DEFAULT_START,
+    indent: IndentOption = 4,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """Copy operations that are in the source layout and missing from the destination.
+
+    Operations already in the destination keep their command names and properties. A missing
+    operation is placed beside a source neighbor that is already in the destination. When none of
+    those neighbors are present, the source command path is created under the closest destination
+    command that already exists.
+    """
+    logger = init_logging(log_level)
+    source_node = layout_tree_with_error_handling(source_file, start=start)
+    dest_node = layout_tree_with_error_handling(dest_file, start=start)
+    added = missing_operation_ids(source_node, dest_node)
+    if not added:
+        typer.echo("No missing operations found")
+        return
+
+    for op_id in added:
+        logger.debug(f"Added operation {op_id}")
+
+    updated = copy_operations(source_node, dest_node, added)
+    out_file = out_file or dest_file
+    write_layout_tree(out_file, updated, indent)
+    typer.echo(f"Added {len(added)} operations to {out_file}")
     return
 
 

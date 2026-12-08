@@ -52,8 +52,8 @@ missing: ## Print the OAS operations not in the layout
 suggest: ## Use the local code to suggest a layout
 	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --prefix $(PATH_PREFIX) --config $(LAYOUT_CONFIG)
 
-update: ## Generates a new layout using the old as a guide
-	$(uv_run) cli-gen update $(LAYOUT_FILE) $(OPENAPI_SPEC) --new-file $(UPDATED_FILE) --prefix $(PATH_PREFIX) --indent 2
+update: suggest ## Copy suggested operations that are missing from the layout
+	$(uv_run) layout copy-ops $(SUGGESTED_FILE) $(LAYOUT_FILE) --out-file $(UPDATED_FILE) --indent 2
 
 cli-clean: ## Delete generated CLI code
 	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete

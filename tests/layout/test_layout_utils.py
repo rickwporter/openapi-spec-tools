@@ -4,6 +4,7 @@ import pytest
 
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
+from openapi_spec_tools.layout.types import ReferenceSubcommand
 from openapi_spec_tools.layout.utils import check_hardcoded
 from openapi_spec_tools.layout.utils import check_pagination_definitions
 from openapi_spec_tools.layout.utils import field_to_list
@@ -846,6 +847,11 @@ def test_layout_node_to_dict():
             LayoutNode(command="child1", identifier="my_child", pagination=PaginationNames(page_size="page")),
             LayoutNode(command="child2", identifier="another_op", ignore=True),
             LayoutNode(command="child4", identifier="with_hardcoded", hardcoded={"c": True, "x": "y", "a": 1}),
+            LayoutNode(
+                command="child5",
+                identifier=None,
+                reference=ReferenceSubcommand(package="other.pkg", app_name="application"),
+            ),
         ]
     )
     actual = layout_node_to_dict(node)
@@ -876,6 +882,10 @@ def test_layout_node_to_dict():
                     "hardCoded": {"a": 1, "c": True, "x": "y"},
                     "name": "child4",
                     "operationId": "with_hardcoded",
+                },
+                {
+                    "name": "child5",
+                    "reference": {"package": "other.pkg", "appName": "application"},
                 },
             ]
         }
