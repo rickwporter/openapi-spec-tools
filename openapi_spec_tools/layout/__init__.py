@@ -1,8 +1,8 @@
 """Layout utilities."""
 from .config import LayoutConfig
 from .layout_generator import LayoutGenerator
+from .merge import copy_node_properties
 from .merge import merge
-from .merge import merge_node_properties
 from .types import CommandField
 from .types import HardcodedField
 from .types import LayoutNode

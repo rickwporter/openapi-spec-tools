@@ -30,9 +30,9 @@ from openapi_spec_tools.layout import LayoutGenerator
 from openapi_spec_tools.layout import LayoutNode
 from openapi_spec_tools.layout import check_hardcoded
 from openapi_spec_tools.layout import check_pagination_definitions
+from openapi_spec_tools.layout import copy_node_properties
 from openapi_spec_tools.layout import file_to_tree
 from openapi_spec_tools.layout import merge
-from openapi_spec_tools.layout import merge_node_properties
 from openapi_spec_tools.layout import operation_duplicates
 from openapi_spec_tools.layout import operation_order
 from openapi_spec_tools.layout import subcommand_extra_properties
@@ -249,8 +249,8 @@ def layout_suggest(
     return
 
 
-@app.command("merge", short_help="Merge properties between layouts")
-def layout_merge(
+@app.command("copy-props", short_help="Copy properties between layouts")
+def layout_copy_properties(
     source_file: Annotated[
         str,
         typer.Argument(metavar="SOURCE", show_default=False, help="Source layout file")
@@ -277,7 +277,7 @@ def layout_merge(
     source_node = layout_tree_with_error_handling(source_file, start=start)
     dest_node = layout_tree_with_error_handling(dest_file, start=start)
 
-    result = merge_node_properties(properties, source_node, dest_node)
+    result = copy_node_properties(properties, source_node, dest_node)
 
     out_file = out_file or dest_file
     write_layout_tree(out_file, result, indent)
