@@ -10,6 +10,7 @@ from rich_objects import to_ascii
 
 from openapi_spec_tools.cli.layout import TreeFormat
 from openapi_spec_tools.cli.layout import layout_check_format
+from openapi_spec_tools.cli.layout import layout_copy_operations
 from openapi_spec_tools.cli.layout import layout_copy_properties
 from openapi_spec_tools.cli.layout import layout_operations
 from openapi_spec_tools.cli.layout import layout_suggest
@@ -522,3 +523,69 @@ def test_copy_layout_properties():
     assert "- east" not in text
     assert "- south" not in text
     assert "- north" not in text
+
+
+def test_layout_copy_operations_none():
+    directory = TemporaryDirectory()
+    updated_file = Path(directory.name) / "layout.yaml"
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_copy_operations(
+            asset_filename("layout_pets.yaml"),
+            asset_filename("layout_pets.yaml"),
+            out_file=updated_file.as_posix(),
+        )
+
+    assert "No missing operations found" in mock_stdout.getvalue()
+    assert not updated_file.exists()
+
+
+def test_layout_copy_operations_writes_missing_operations():
+    directory = TemporaryDirectory()
+    updated_file = Path(directory.name) / "layout.yaml"
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_copy_operations(
+            asset_filename("layout_pets2.yaml"),
+            asset_filename("layout_pets.yaml"),
+            out_file=updated_file.as_posix(),
+            indent=2,
+        )
+
+    assert f"Added 8 operations to {updated_file.as_posix()}" in mock_stdout.getvalue()
+    data = yaml.safe_load(updated_file.read_text(encoding="utf-8"))
+    main_ops = {op["name"]: op for op in data["main"]["operations"]}
+    assert main_ops["add"]["operationId"] == "createPets"
+    assert main_ops["list"]["operationId"] == "listPets"
+    assert main_ops["list"]["pagination"]["pageSize"] == "limit"
+    assert data["main"]["description"] == "Manage pets"
+    assert data["owners"]["description"] == "Keepers of the pets"
+    assert {op["operationId"] for op in data["owners"]["operations"]} == {
+        "createOwner",
+        "deleteOwner",
+        "listOwnerPets",
+        "updateOwner",
+    }
+    assert {op["operationId"] for op in data["pets_examine"]["operations"]} == {
+        "checkPetBloodPressure",
+        "checkPetHeartRate",
+    }
+    assert {op["operationId"] for op in data["veterinarians"]["operations"]} == {
+        "createVet",
+        "deleteVet",
+    }
+
+
+def test_layout_copy_operations_in_place():
+    directory = TemporaryDirectory()
+    dest_file = Path(directory.name) / "layout.yaml"
+    dest_file.write_text(Path(asset_filename("layout_pets.yaml")).read_text(encoding="utf-8"), encoding="utf-8")
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_copy_operations(
+            asset_filename("layout_pets2.yaml"),
+            dest_file.as_posix(),
+        )
+
+    assert f"Added 8 operations to {dest_file.as_posix()}" in mock_stdout.getvalue()
+    text = dest_file.read_text(encoding="utf-8")
+    assert "operationId: createOwner" in text
+    assert "operationId: listPets" in text

@@ -3,14 +3,12 @@
 import os
 from copy import deepcopy
 from typing import Annotated
-from typing import Any
 
 import typer
 from rich_objects import console_factory
 
 from openapi_spec_tools.cli.arguments import CodeDirectoryOption
 from openapi_spec_tools.cli.arguments import ConfigFileOption
-from openapi_spec_tools.cli.arguments import IndentOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameArgument
 from openapi_spec_tools.cli.arguments import LayoutFilenameOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
@@ -27,7 +25,6 @@ from openapi_spec_tools.cli.utils import gen_config_from_file
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
-from openapi_spec_tools.cli.utils import write_layout_tree
 from openapi_spec_tools.cli_gen import CliGenerator
 from openapi_spec_tools.cli_gen import TreeDisplay
 from openapi_spec_tools.cli_gen import check_for_missing
@@ -35,7 +32,6 @@ from openapi_spec_tools.cli_gen import create_tree_table
 from openapi_spec_tools.cli_gen import find_unreferenced
 from openapi_spec_tools.cli_gen import generate_tree_node
 from openapi_spec_tools.core import OasField
-from openapi_spec_tools.core import map_operations
 from openapi_spec_tools.core import remove_property
 from openapi_spec_tools.core import remove_schema_tags
 from openapi_spec_tools.core import schema_operations_filter
@@ -44,7 +40,6 @@ from openapi_spec_tools.core import write_oas
 from openapi_spec_tools.layout import DEFAULT_START
 from openapi_spec_tools.layout import LayoutGenerator
 from openapi_spec_tools.layout import LayoutNode
-from openapi_spec_tools.layout import path_to_parts
 
 #################################################
 # Utilities
@@ -167,7 +162,7 @@ def generate_check_missing(
     typer.echo(f"All operations in {layout_file} found in {openapi_file}")
 
 
-@app.command("unreferenced", help="Look for operation in OAS not referenced byt layout")
+@app.command("unreferenced", help="Look for operation in OAS not referenced by the layout")
 def generate_unreferenced(
     layout_file: LayoutFilenameArgument,
     openapi_file: OpenApiFilenameArgument,
@@ -202,78 +197,6 @@ def generate_unreferenced(
             typer.echo(f"  - {op.get(OasField.OP_ID)}")
 
     typer.echo(f"\nFound {len(unreferenced)} operations in {len(paths)} paths")
-
-
-def find_parent(
-    node: LayoutNode,
-    operations: dict[str, Any],
-    path_parts: list[str],
-    prefixes: list[str],
-) -> LayoutNode | None:
-    """Find the parent node (if any) where an operation matches the path parts.
-
-    The LayoutNode's only know the operationId (not the path), so the operations are needed to
-    retrieve the path parts.
-    """
-    for node_op in node.operations():
-        operation = operations.get(node_op.identifier) or {}
-        node_parts = path_to_parts(operation.get(OasField.X_PATH, ""), prefixes)
-        if path_parts == node_parts:
-            return node
-
-    for child in node.subcommands():
-        node_op = find_parent(child, operations, path_parts, prefixes)
-        if node_op:
-            return node_op
-
-    return None
-
-
-@app.command("update", help="Updates the layout file with the missing operations.")
-def update_layout(
-    layout_file: LayoutFilenameArgument,
-    openapi_file: OpenApiFilenameArgument,
-    new_file: Annotated[
-        str | None,
-        typer.Option(metavar="FILENAME", help="New filename (if different than original)")
-    ] = None,
-    start: StartPointOption = DEFAULT_START,
-    prefixes: PathPrefixOption = None,
-    indent: IndentOption = 4,
-    log_level: LogLevelOption = "info",
-) -> None:
-    logger = init_logging(log_level)
-    commands = layout_tree_with_error_handling(layout_file, start=start)
-    oas = open_oas_with_error_handling(openapi_file)
-    prefixes = prefixes or []
-
-    unreferenced = find_unreferenced(commands, oas)
-    if not unreferenced:
-        typer.echo("No unreferenced operations found")
-        return
-
-    generator = LayoutGenerator(oas)
-    operations = map_operations(oas.get(OasField.PATHS))
-
-    # walk the list of unreference operations, and try to fit them in
-    for op_id, unref in unreferenced.items():
-        parts = path_to_parts(unref.get(OasField.X_PATH), prefixes)
-        pagination = generator.get_pagination(unref)
-        command = generator.suggest_command(unref, pagination)
-        op_node = LayoutNode(command=command, identifier=op_id, pagination=pagination)
-
-        # attempt to find parent based on path
-        parent = find_parent(commands, operations, parts, prefixes)
-        if parent:
-            logger.debug(f"Found parent for {op_id}")
-        else:
-            logger.debug(f"Created node path for {op_id}")
-            parent = generator.get_or_create_node_with_parents(commands, parts)
-
-        parent.children.append(op_node)
-
-    write_layout_tree(new_file or layout_file, commands, indent)
-    typer.echo(f"\nAdded {len(unreferenced)} operations")
 
 
 @app.command("tree", help="Displays the CLI tree")

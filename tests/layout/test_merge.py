@@ -1,10 +1,13 @@
 import pytest
 
 from openapi_spec_tools.layout.merge import copy_node_properties
+from openapi_spec_tools.layout.merge import copy_operations
 from openapi_spec_tools.layout.merge import find_peers
 from openapi_spec_tools.layout.merge import merge
+from openapi_spec_tools.layout.merge import missing_operation_ids
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
+from openapi_spec_tools.layout.types import ReferenceSubcommand
 
 A = LayoutNode(
     command='main',
@@ -198,3 +201,393 @@ def test_merge(original: LayoutNode, updates: LayoutNode, expected: LayoutNode) 
 )
 def test_copy_node_properties(props: list[str], src: LayoutNode, dst: LayoutNode, expected: LayoutNode) -> None:
     assert expected == copy_node_properties(props, src, dst)
+
+
+def test_copy_operations_keeps_destination() -> None:
+    source = LayoutNode(
+        command='main',
+        identifier='main',
+        children=[LayoutNode(command='list', identifier='listPets', bugs=['from-source'])],
+    )
+    destination = LayoutNode(
+        command='main',
+        identifier='main',
+        children=[
+            LayoutNode(command='list', identifier='listPets', bugs=['from-dest']),
+            LayoutNode(command='show', identifier='showPet'),
+        ],
+    )
+    original = destination.model_copy(deep=True)
+
+    added = missing_operation_ids(source, destination)
+    result = copy_operations(source, destination, added)
+
+    assert added == []
+    assert original.as_dict() == result.as_dict()
+    assert original == destination
+    assert source.as_dict() == LayoutNode(
+        command='main',
+        identifier='main',
+        children=[LayoutNode(command='list', identifier='listPets', bugs=['from-source'])],
+    ).as_dict()
+
+
+def test_copy_operations_uses_given_ids() -> None:
+    source = LayoutNode(
+        command='main',
+        identifier='main',
+        children=[
+            LayoutNode(command='list', identifier='listPets'),
+            LayoutNode(command='show', identifier='showPet'),
+            LayoutNode(command='delete', identifier='deletePet'),
+        ],
+    )
+    destination = LayoutNode(
+        command='main',
+        identifier='main',
+        children=[LayoutNode(command='list', identifier='listPets')],
+    )
+    result = copy_operations(source, destination, ['showPet'])
+    expected = LayoutNode(
+        command='main',
+        identifier='main',
+        children=[
+            LayoutNode(command='list', identifier='listPets'),
+            LayoutNode(command='show', identifier='showPet'),
+        ],
+    )
+    assert expected.as_dict() == result.as_dict()
+
+
+@pytest.mark.parametrize(
+    ["source", "destination", "expected", "added"],
+    [
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        children=[
+                            LayoutNode(command='list', identifier='listPets'),
+                            LayoutNode(
+                                command='show',
+                                identifier='showPet',
+                                bugs=['b1'],
+                                summary_fields=['name'],
+                                pagination=PaginationNames(page_size='limit'),
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='animals',
+                        identifier='animals',
+                        description='Custom',
+                        children=[LayoutNode(command='list', identifier='listPets')],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='animals',
+                        identifier='animals',
+                        description='Custom',
+                        children=[
+                            LayoutNode(command='list', identifier='listPets'),
+                            LayoutNode(
+                                command='show',
+                                identifier='showPet',
+                                bugs=['b1'],
+                                summary_fields=['name'],
+                                pagination=PaginationNames(page_size='limit'),
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+            ['showPet'],
+            id='beside-peer',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='group',
+                        identifier='group',
+                        children=[
+                            LayoutNode(command='c', identifier='C'),
+                            LayoutNode(command='a', identifier='A'),
+                            LayoutNode(command='b', identifier='B'),
+                        ],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='elsewhere',
+                        identifier='elsewhere',
+                        description='Moved',
+                        children=[LayoutNode(command='b', identifier='B')],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='elsewhere',
+                        identifier='elsewhere',
+                        description='Moved',
+                        children=[
+                            LayoutNode(command='a', identifier='A'),
+                            LayoutNode(command='b', identifier='B'),
+                            LayoutNode(command='c', identifier='C'),
+                        ],
+                    ),
+                ],
+            ),
+            ['C', 'A'],
+            id='skip-missing-peer',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='owners',
+                        identifier='owners',
+                        description='Keepers',
+                        children=[
+                            LayoutNode(command='create', identifier='createOwner'),
+                            LayoutNode(command='delete', identifier='deleteOwner'),
+                        ],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[LayoutNode(command='list', identifier='listPets')],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(command='list', identifier='listPets'),
+                    LayoutNode(
+                        command='owners',
+                        identifier='owners',
+                        description='Keepers',
+                        children=[
+                            LayoutNode(command='create', identifier='createOwner'),
+                            LayoutNode(command='delete', identifier='deleteOwner'),
+                        ],
+                    ),
+                ],
+            ),
+            ['createOwner', 'deleteOwner'],
+            id='new-command',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        description='Manage pets',
+                        children=[
+                            LayoutNode(command='list', identifier='listPets'),
+                            LayoutNode(
+                                command='examine',
+                                identifier='pets_examine',
+                                description='Examine',
+                                children=[LayoutNode(command='bp', identifier='checkBP')],
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        description='Custom pets',
+                        children=[LayoutNode(command='list', identifier='listPets')],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        description='Custom pets',
+                        children=[
+                            LayoutNode(
+                                command='examine',
+                                identifier='pets_examine',
+                                description='Examine',
+                                children=[LayoutNode(command='bp', identifier='checkBP')],
+                            ),
+                            LayoutNode(command='list', identifier='listPets'),
+                        ],
+                    ),
+                ],
+            ),
+            ['checkBP'],
+            id='existing-parent',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[LayoutNode(command='list', identifier='listPets')],
+            ),
+            LayoutNode(command='main', identifier='main'),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[LayoutNode(command='list', identifier='listPets')],
+            ),
+            ['listPets'],
+            id='empty-destination',
+        ),
+        pytest.param(
+            LayoutNode(command='solo', identifier='solo'),
+            LayoutNode(command='main', identifier='main'),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[LayoutNode(command='solo', identifier='solo')],
+            ),
+            ['solo'],
+            id='source-root-operation',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='src',
+                identifier='src',
+                description='Source root',
+                children=[LayoutNode(command='list', identifier='listPets')],
+            ),
+            LayoutNode(command='main', identifier='main', description='Dest'),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                description='Dest',
+                children=[
+                    LayoutNode(
+                        command='src',
+                        identifier='src',
+                        description='Source root',
+                        children=[LayoutNode(command='list', identifier='listPets')],
+                    ),
+                ],
+            ),
+            ['listPets'],
+            id='different-root',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        description='Manage pets',
+                        children=[LayoutNode(command='show', identifier='showPet')],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[LayoutNode(command='weird', identifier='pets')],
+            ),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='pets',
+                        identifier='pets',
+                        description='Manage pets',
+                        children=[LayoutNode(command='show', identifier='showPet')],
+                    ),
+                    LayoutNode(command='weird', identifier='pets'),
+                ],
+            ),
+            ['showPet'],
+            id='identifier-used-by-leaf',
+        ),
+        pytest.param(
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(command='ref', identifier=None, reference=ReferenceSubcommand(package='pkg')),
+                    LayoutNode(
+                        command='named-ref',
+                        identifier='namedRef',
+                        reference=ReferenceSubcommand(package='other'),
+                    ),
+                    LayoutNode(
+                        command='group',
+                        identifier='group',
+                        children=[LayoutNode(command='list', identifier='listPets')],
+                    ),
+                ],
+            ),
+            LayoutNode(command='main', identifier='main'),
+            LayoutNode(
+                command='main',
+                identifier='main',
+                children=[
+                    LayoutNode(
+                        command='group',
+                        identifier='group',
+                        children=[LayoutNode(command='list', identifier='listPets')],
+                    ),
+                ],
+            ),
+            ['listPets'],
+            id='skip-references',
+        ),
+    ],
+)
+def test_copy_operations(
+    source: LayoutNode,
+    destination: LayoutNode,
+    expected: LayoutNode,
+    added: list[str],
+) -> None:
+    actual = missing_operation_ids(source, destination)
+    result = copy_operations(source, destination, actual)
+    assert added == actual
+    assert expected.as_dict() == result.as_dict()

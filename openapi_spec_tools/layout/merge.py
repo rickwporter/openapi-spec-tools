@@ -36,6 +36,106 @@ def find_peers(node: LayoutNode, op_id: str) -> list[str]:
     return []
 
 
+def missing_operation_ids(source: LayoutNode, destination: LayoutNode) -> list[str]:
+    """Return operation ids that are leaves in source and absent from destination."""
+    src_nodes = operations_to_node(source)
+    src_ids = set(src_nodes)
+    dst_ids = set(operations_to_node(destination))
+    missing = src_ids - dst_ids
+
+    # NOTE: order matters to get proper placement with new children
+    return [
+        op_id
+        for op_id, node in src_nodes.items()
+        if op_id in missing and op_id and not node.children and not node.reference
+    ]
+
+
+def _insert_child(children: list[LayoutNode], node: LayoutNode) -> list[LayoutNode]:
+    """Return children with node inserted, ordered by command name."""
+    return sorted(children + [node], key=lambda item: item.command)
+
+
+def _shell_with_child(node: LayoutNode, child: LayoutNode) -> LayoutNode:
+    """Copy a command node and keep only the provided child."""
+    shell = deepcopy(node)
+    shell.children = [child]
+    return shell
+
+
+def _ancestor_chain(source_parents: dict[str, LayoutNode], op_id: str) -> list[LayoutNode]:
+    """Return source nodes from the operation parent up to the root."""
+    chain = []
+    current = source_parents.get(op_id)
+    while current is not None:
+        chain.append(current)
+        current = source_parents.get(current.identifier)
+    return chain
+
+
+def _place_with_peer(
+    source: LayoutNode,
+    op_id: str,
+    src_node: LayoutNode,
+    dst_parents: dict[str, LayoutNode],
+) -> bool:
+    """Add the operation beside a peer that already exists in the destination."""
+    for peer_id in find_peers(source, op_id):
+        parent = dst_parents.get(peer_id)
+        if parent is None:
+            continue
+        parent.children = _insert_child(parent.children, deepcopy(src_node))
+        return True
+    return False
+
+
+def _anchor_for(
+    chain: list[LayoutNode],
+    destination: LayoutNode,
+    dst_ops: dict[str, LayoutNode],
+) -> tuple[LayoutNode, list[LayoutNode]]:
+    """Find the destination command that should receive the missing operation.
+
+    The returned list is the source commands, nearest parent first, that still need to be created
+    under that anchor.
+    """
+    pending: list[LayoutNode] = []
+    for node in chain:
+        match = dst_ops.get(node.identifier)
+        if match is not None and (match.children or match is destination):
+            return match, pending
+        pending.append(node)
+    return destination, pending
+
+
+def copy_operations(source: LayoutNode, destination: LayoutNode, operation_ids: list[str]) -> LayoutNode:
+    """Copy the given source operations into the destination.
+
+    An operation is placed beside a destination peer when one exists. Otherwise the source command
+    chain is created under the nearest destination command that already exists, or under the
+    destination root. The destination argument is left unchanged.
+    """
+    updated = deepcopy(destination)
+    source_ops = operations_to_node(source)
+    source_parents = operations_to_parent(source)
+
+    for op_id in operation_ids:
+        dst_ops = operations_to_node(updated)
+        dst_parents = operations_to_parent(updated)
+        src_node = source_ops[op_id]
+        if _place_with_peer(source, op_id, src_node, dst_parents):
+            continue
+
+        chain = _ancestor_chain(source_parents, op_id)
+        anchor, pending = _anchor_for(chain, updated, dst_ops)
+        node = deepcopy(src_node)
+        for ancestor in pending:
+            node = _shell_with_child(ancestor, node)
+        anchor.children = _insert_child(anchor.children, node)
+
+    return updated
+
+
 def copy_node_properties(properties: list[str], source: LayoutNode, destination: LayoutNode) -> LayoutNode:
     """Merge the specified properties from the original node (and sub-nodes) into the updated."""
     # map operations to nodes

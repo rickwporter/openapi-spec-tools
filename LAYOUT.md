@@ -85,6 +85,24 @@ summary_fields:
   - name
 ```
 
+## Copying Layout Operations
+
+`layout copy-ops` copies operations from a source layout into a destination layout. Operations already in the destination keep their command names and properties. Each operation that appears only in the source is added.
+
+An added operation is placed beside a neighbor from the source when that neighbor is already in the destination. When none of those neighbors are present, the source command path is created under the closest destination command that already exists.
+
+```terminal
+layout copy-ops suggested.yaml layout.yaml --out-file updated.yaml
+```
+
+| Argument | Description |
+| --- | --- |
+| `SOURCE` | Layout file that supplies operations. |
+| `DESTINATION` | Layout file that receives operations it does not already contain. |
+| `--out-file` | File to write. When omitted, the destination file is updated. |
+| `--start` | Command where the tree walk starts. Defaults to `main`. The same start is used for both files. |
+| `--indent` | Spaces used to indent each level. Defaults to 4. |
+
 ## Layout Format
 
 A layout file is JSON or YAML. The suffix selects the format on read and write: `.json` is JSON, and any other name (including `.yaml`, `.yml`, and no extension) is YAML.
