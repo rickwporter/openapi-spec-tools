@@ -249,7 +249,7 @@ def layout_suggest(
     return
 
 
-@app.command("copy-properties", short_help="Copy properties between layouts")
+@app.command("copy-props", short_help="Copy properties between layouts")
 def layout_copy_properties(
     source_file: Annotated[
         str,
