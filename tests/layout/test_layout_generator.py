@@ -376,7 +376,7 @@ def test_generate_pets(caplog: pytest.LogCaptureFixture):
     oas = open_oas(asset_filename("pet.yaml"))
 
     uut = LayoutGenerator(oas, prefixes="/pets")
-    uut.info_duration = timedelta()
+    uut.info_duration = timedelta(seconds=-1)
     uut.info_count = 1
     with caplog.at_level(logging.INFO, logger="oas.layout.layout_generator"):
         node = uut.generate()
@@ -400,7 +400,7 @@ def test_generate_pets(caplog: pytest.LogCaptureFixture):
         "Processing showPetById",
     ]
     for message in duration_logs:
-        assert message.endswith("seconds (more than suggested 0.0 seconds)")
+        assert message.endswith("seconds (more than suggested -1.0 seconds)")
 
 
 def test_generate_cloudtruth():
