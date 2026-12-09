@@ -1,3 +1,5 @@
+import logging
+from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -370,16 +372,35 @@ def test_condense(node: LayoutNode, expected: LayoutNode) -> None:
     assert expected.as_dict() == result.as_dict()
 
 
-def test_generate_pets():
+def test_generate_pets(caplog: pytest.LogCaptureFixture):
     oas = open_oas(asset_filename("pet.yaml"))
 
     uut = LayoutGenerator(oas, prefixes="/pets")
-    node = uut.generate()
+    uut.info_duration = timedelta(seconds=-1)
+    uut.info_count = 1
+    with caplog.at_level(logging.INFO, logger="oas.layout.layout_generator"):
+        node = uut.generate()
     assert [] == node.subcommands()
     ops = node.operations()
     assert 3 == len(ops)
     assert {"list", "create", "show"} == {o.command for o in ops}
     assert {"listPets", "createPets", "showPetById"} == {o.identifier for o in ops}
+
+    messages = [record.message for record in caplog.records]
+    duration_logs = [message for message in messages if message.startswith("Processing ")]
+    count_logs = [message for message in messages if message.startswith("Processed ")]
+    assert count_logs == [
+        "Processed 1 operations",
+        "Processed 2 operations",
+        "Processed 3 operations",
+    ]
+    assert [message.split(" took ", 1)[0] for message in duration_logs] == [
+        "Processing listPets",
+        "Processing createPets",
+        "Processing showPetById",
+    ]
+    for message in duration_logs:
+        assert message.endswith("seconds (more than suggested -1.0 seconds)")
 
 
 def test_generate_cloudtruth():

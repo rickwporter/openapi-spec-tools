@@ -1,5 +1,8 @@
 """Declares the LayoutGenerator for inferring a layout from an OpenAPI specification."""
 from copy import deepcopy
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
 from typing import Any
 
 from openapi_spec_tools.base_gen import simple_escape
@@ -123,6 +126,8 @@ class LayoutGenerator:
         self.next_properties = _to_list(_or(next_properties, config.next_properties))
         self.next_headers = _to_list(_or(next_headers, config.next_headers))
         self.summary_fields = _to_list(_or(summary_fields, config.summary_fields))
+        self.info_count = 30
+        self.info_duration = timedelta(seconds=2)
 
     @staticmethod
     def parts_to_commands(path_parts: list[str]) -> list[str]:
@@ -393,6 +398,7 @@ class LayoutGenerator:
                     logger.debug(f"Ignoring {path_name} value {method}")
                     continue
 
+                start_time = datetime.now(tz=timezone.utc)
                 path_node = self.get_or_create_node_with_parents(main, commands)
                 op_id = operation_id(op_data, method, path_name)
                 logger.debug(f"Processing operation {op_id}")
@@ -406,9 +412,15 @@ class LayoutGenerator:
                 )
                 # sort the children to match layout linting
                 path_node.children = sorted(path_node.children, key=lambda x: x.command)
+                elapsed_time = datetime.now(tz=timezone.utc) - start_time
+
+                if self.info_duration < elapsed_time:
+                    seconds = elapsed_time.total_seconds()
+                    limit = self.info_duration.total_seconds()
+                    logger.info(f"Processing {op_id} took {seconds} seconds (more than suggested {limit} seconds)")
 
                 op_count += 1
-                if op_count % 30 == 0:
+                if op_count % self.info_count == 0:
                     logger.info(f"Processed {op_count} operations")
 
         # try to condense
