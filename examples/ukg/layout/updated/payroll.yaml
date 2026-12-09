@@ -1,0 +1,9 @@
+main:
+    description: Payroll data and check history
+    operations:
+    -   name: deposits
+        operationId: getEmployeeDirectDeposits
+    -   name: rates
+        operationId: getEmployeePayRates
+    -   name: statements
+        operationId: listPayStatements

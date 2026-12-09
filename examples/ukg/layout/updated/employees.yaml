@@ -1,0 +1,24 @@
+main:
+    description: Employee records and demographic data
+    operations:
+    -   name: ids
+        operationId: listEmployeeIds
+        pagination:
+            pageStart: page
+            pageSize: per_page
+            itemProperty: employeeIds
+    -   name: jobs
+        operationId: getEmployeeJobs
+    -   name: list
+        operationId: listEmployees
+        pagination:
+            pageStart: page
+            pageSize: per_page
+            itemProperty: employees
+    -   name: show
+        operationId: getEmployee
+    -   name: wfm
+        operationId: listWfmEmployees
+        pagination:
+            itemStart: offset
+            pageSize: limit

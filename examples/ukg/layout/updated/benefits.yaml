@@ -1,0 +1,5 @@
+main:
+    description: Benefits enrollment and plan information
+    operations:
+    -   name: show
+        operationId: getEmployeeBenefitsElections
