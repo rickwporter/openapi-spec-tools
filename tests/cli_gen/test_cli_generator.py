@@ -499,6 +499,41 @@ def test_allowed():
     text = uut.allowed(command)
     assert '' == text
 
+def test_function_definition_no_arg_help():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    tree = file_to_tree(asset_filename("layout_pets.yaml"))
+    show = tree.find("show")
+    listed = tree.find("list")
+
+    enabled = CliGenerator(package_name="cli_package", oas=oas)
+    show_text = enabled.function_definition(show)
+    assert '@app.command("show", no_args_is_help=True, short_help="Info for a specific pet")' in show_text
+    list_text = enabled.function_definition(listed)
+    assert '@app.command("list", short_help="List all pets")' in list_text
+    assert "no_args_is_help" not in list_text.split("def ", 1)[0]
+
+    disabled = CliGenerator(package_name="cli_package", oas=oas, no_arg_help=False)
+    text = disabled.function_definition(show)
+    assert '@app.command("show", short_help="Info for a specific pet")' in text
+    assert "no_args_is_help" not in text
+
+
+def test_function_definition_without_short_help():
+    oas = {
+        PATHS: {
+            "/widgets/{widgetId}": {
+                "get": {OP_ID: "showWidget"},
+            },
+        },
+    }
+    item = LayoutNode(command="show", identifier="showWidget")
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+    text = uut.function_definition(item)
+    assert '@app.command("show")\n' in text
+    assert "short_help" not in text
+    assert "no_args_is_help" not in text
+
+
 def test_function_definition_item():
     oas = open_oas(asset_filename("pet2.yaml"))
     tree = file_to_tree(asset_filename("layout_pets2.yaml"))

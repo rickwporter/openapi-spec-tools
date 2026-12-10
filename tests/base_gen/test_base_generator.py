@@ -84,16 +84,30 @@ def test_config():
         default_host="https://192.168.1.1",
         default_log_level="error",
         raw_body=True,
+        no_arg_help=True,
     )
-    uut = BaseGenerator({}, package_name=PKG, config=config, default_log_level="debug", raw_body=False)
+    uut = BaseGenerator(
+        {},
+        package_name=PKG,
+        config=config,
+        default_log_level="debug",
+        raw_body=False,
+        no_arg_help=False,
+    )
     assert uut.package_name == PKG
     assert uut.max_help_length == 3
     assert uut.default_log == "debug"
     assert uut.default_host == "https://192.168.1.1"
     assert ErrorHandling.DEFER == uut.error_handling
     assert uut.raw_body is False
+    assert uut.no_arg_help is False
     assert [] == uut.errors
-    assert BaseGenerator({}, package_name=PKG).raw_body is True
+    defaults = BaseGenerator({}, package_name=PKG)
+    assert defaults.raw_body is True
+    assert defaults.no_arg_help is True
+
+    configured_help = GeneratorConfig(package_name=PKG, no_arg_help=False)
+    assert BaseGenerator({}, config=configured_help).no_arg_help is False
 
     configured = GeneratorConfig(package_name=PKG, error_handling=ErrorHandling.IGNORE)
     uut = BaseGenerator({}, config=configured)

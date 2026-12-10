@@ -110,7 +110,7 @@ def users_destroy(
         _e.handle_exceptions(ex)
 
 
-@app.command("list", short_help="")
+@app.command("list")
 def users_list(
     ordering: Annotated[str | None, typer.Option(show_default=False, help="Which field to use when ordering the results.")] = None,
     page: Annotated[int | None, typer.Option(show_default=False, help="A page number within the paginated result set.")] = None,
@@ -160,7 +160,7 @@ def users_list(
         _e.handle_exceptions(ex)
 
 
-@app.command("show", short_help="")
+@app.command("show")
 def users_retrieve(
     id: Annotated[str, typer.Argument(show_default=False, help="The unique identifier of a user.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,

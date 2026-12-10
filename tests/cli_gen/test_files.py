@@ -35,9 +35,9 @@ def test_generate_node_single():
     expected = [
         # app.command stuff
         '@app.command("add", short_help="Create a pet")',
-        '@app.command("delete", short_help="Delete a pet")',
+        '@app.command("delete", no_args_is_help=True, short_help="Delete a pet")',
         '@app.command("list", short_help="List all pets")',
-        '@app.command("show", short_help="Info for a specific pet")',
+        '@app.command("show", no_args_is_help=True, short_help="Info for a specific pet")',
 
         # function definitions - partial to allow for expansion
         'def create_pets',
@@ -79,7 +79,7 @@ def test_generate_node_multiple():
         "pets": [
             '@app.command("create", short_help="Create a pet")',
             '@app.command("delete", short_help="Delete a pet")',
-            '@app.command("update", short_help="Info for a specific pet")',
+            '@app.command("update", no_args_is_help=True, short_help="Info for a specific pet")',
         ],
         "pets_examine":[
             '@app.command("blood-pressure", short_help="Record result of blood-pressure")',

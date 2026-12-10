@@ -13,3 +13,4 @@ env_key:
 - API_KEY
 package_name: cloudtruth_gen_cli
 raw_body: False
+no_arg_help: False
