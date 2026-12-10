@@ -45,7 +45,7 @@ class RoleEnum(str, Enum):  # noqa: F811
     VIEWER = "VIEWER"
 
 
-@app.command("create", short_help="")
+@app.command("create")
 def memberships_create(
     user: Annotated[str | None, typer.Option(show_default=False, help="The user of the membership.")] = None,
     role: Annotated[RoleEnum | None, typer.Option(show_default=False, case_sensitive=False, help="The role that the user has in the organization.")] = None,
@@ -82,7 +82,7 @@ def memberships_create(
         _e.handle_exceptions(ex)
 
 
-@app.command("delete", short_help="")
+@app.command("delete")
 def memberships_destroy(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the membership.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -118,7 +118,7 @@ class Role(str, Enum):  # noqa: F811
     VIEWER = "VIEWER"
 
 
-@app.command("list", short_help="")
+@app.command("list")
 def memberships_list(
     ordering: Annotated[str | None, typer.Option(show_default=False, help="Which field to use when ordering the results.")] = None,
     page: Annotated[int | None, typer.Option(show_default=False, help="A page number within the paginated result set.")] = None,
@@ -178,7 +178,7 @@ class RoleEnum(str, Enum):  # noqa: F811
     VIEWER = "VIEWER"
 
 
-@app.command("set", short_help="")
+@app.command("set")
 def memberships_update(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the membership.")],
     user: Annotated[str | None, typer.Option(show_default=False, help="The user of the membership.")] = None,
@@ -220,7 +220,7 @@ def memberships_update(
         _e.handle_exceptions(ex)
 
 
-@app.command("show", short_help="")
+@app.command("show")
 def memberships_retrieve(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the membership.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -256,7 +256,7 @@ class RoleEnum(str, Enum):  # noqa: F811
     VIEWER = "VIEWER"
 
 
-@app.command("update", short_help="")
+@app.command("update")
 def memberships_partial_update(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the membership.")],
     user: Annotated[str | None, typer.Option(show_default=False, help="The user of the membership.")] = None,

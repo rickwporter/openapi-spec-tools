@@ -87,7 +87,7 @@ def create_booking(
         _e.handle_exceptions(ex)
 
 
-@app.command("delete", short_help="Delete a booking")
+@app.command("delete", no_args_is_help=True, short_help="Delete a booking")
 def delete_booking(
     booking_id: Annotated[str, typer.Argument(show_default=False, help="The ID of the booking to retrieve.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -176,7 +176,7 @@ class Currency(str, Enum):  # noqa: F811
     TRY_ = "try"
 
 
-@app.command("payment", short_help="Pay for a Booking")
+@app.command("payment", no_args_is_help=True, short_help="Pay for a Booking")
 def create_booking_payment(
     booking_id: Annotated[str, typer.Argument(show_default=False, help="The ID of the booking to pay for.")],
     amount: Annotated[float | None, typer.Option(show_default=False, help="Amount intended to be collected by this payment. A positive decimal figure describing the amount to be collected.")] = None,
@@ -257,7 +257,7 @@ def create_booking_payment(
         _e.handle_exceptions(ex)
 
 
-@app.command("show", short_help="Get a booking")
+@app.command("show", no_args_is_help=True, short_help="Get a booking")
 def get_booking(
     booking_id: Annotated[str, typer.Argument(show_default=False, help="The ID of the booking to retrieve.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,

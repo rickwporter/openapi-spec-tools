@@ -91,7 +91,7 @@ def create_pets(
         _e.handle_exceptions(ex)
 
 
-@app.command("delete", short_help="Delete a pet")
+@app.command("delete", no_args_is_help=True, short_help="Delete a pet")
 def delete_pet_by_id(
     pet_id: Annotated[str, typer.Argument(show_default=False, help="The id of the pet to retrieve")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -164,7 +164,7 @@ def list_pets(
         _e.handle_exceptions(ex)
 
 
-@app.command("show", short_help="Info for a specific pet")
+@app.command("show", no_args_is_help=True, short_help="Info for a specific pet")
 def show_pet_by_id(
     pet_id: Annotated[str, typer.Argument(show_default=False, help="The id of the pet to retrieve")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,

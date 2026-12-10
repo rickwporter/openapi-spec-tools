@@ -40,7 +40,7 @@ def show_commands(
     _t.tree(path.as_posix(), "environments", display_opt, depth, search)
 
 
-@app.command("create", short_help="")
+@app.command("create")
 def environments_create(
     name: Annotated[str | None, typer.Option(show_default=False, help="The environment name.")] = None,
     description: Annotated[str | None, typer.Option(show_default=False, help="A description of the environment.  You may find it helpful to document how this environment is used to assist others when they need to maintain software that uses this content.")] = None,
@@ -79,7 +79,7 @@ def environments_create(
         _e.handle_exceptions(ex)
 
 
-@app.command("delete", short_help="")
+@app.command("delete")
 def environments_destroy(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the environment.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -108,7 +108,7 @@ def environments_destroy(
         _e.handle_exceptions(ex)
 
 
-@app.command("list", short_help="")
+@app.command("list")
 def environments_list(
     description_icontains: Annotated[str | None, typer.Option(show_default=False)] = None,
     name: Annotated[str | None, typer.Option(show_default=False)] = None,
@@ -215,7 +215,7 @@ def environments_pushes_list(
         _e.handle_exceptions(ex)
 
 
-@app.command("set", short_help="")
+@app.command("set")
 def environments_update(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the environment.")],
     name: Annotated[str | None, typer.Option(show_default=False, help="The environment name.")] = None,
@@ -258,7 +258,7 @@ def environments_update(
         _e.handle_exceptions(ex)
 
 
-@app.command("show", short_help="")
+@app.command("show")
 def environments_retrieve(
     id: Annotated[str, typer.Argument(show_default=False, help="A UUID string identifying this environment ledger.")],
     _api_host: _a.ApiHostOption = _c.DEFAULT_HOST,
@@ -287,7 +287,7 @@ def environments_retrieve(
         _e.handle_exceptions(ex)
 
 
-@app.command("update", short_help="")
+@app.command("update")
 def environments_partial_update(
     id: Annotated[str, typer.Argument(show_default=False, help="A unique identifier for the environment.")],
     name: Annotated[str | None, typer.Option(show_default=False, help="The environment name.")] = None,
