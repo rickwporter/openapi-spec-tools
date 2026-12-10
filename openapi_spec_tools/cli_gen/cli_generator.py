@@ -478,6 +478,11 @@ if __name__ == "__main__":
         func_args.extend(self.command_infra_arguments(node, self.include_raw_body(body_params)))
         args_str = SEP1 + f",{SEP1}".join(func_args) + "," + NL
 
+        # only path parameters may be required, so look there
+        any_required = any(param.get(OasField.REQUIRED) for param in path_params)
+        if self.no_arg_help and any_required:
+            command_args.append("no_args_is_help=True")
+
         # only include short_help if available
         short_help = self.op_short_help(op)
         if short_help:
