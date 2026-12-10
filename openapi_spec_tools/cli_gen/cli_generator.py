@@ -478,7 +478,11 @@ if __name__ == "__main__":
         func_args.extend(self.command_infra_arguments(node, self.include_raw_body(body_params)))
         args_str = SEP1 + f",{SEP1}".join(func_args) + "," + NL
 
-        command_args.append(f'short_help="{self.op_short_help(op)}"')
+        # only include short_help if available
+        short_help = self.op_short_help(op)
+        if short_help:
+            command_args.append(f'short_help="{short_help}"')
+
         logger.debug(f"{func_name}({len(path_params)} path, {len(query_params)} query, {len(body_params)} body)")
         self.check_duplicates(node.identifier, func_args)
 
