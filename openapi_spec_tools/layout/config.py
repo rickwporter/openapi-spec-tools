@@ -31,6 +31,8 @@ class LayoutConfig(BaseModel):
     # Property names written as summaryFields. Matched on pagination `items` schema when set,
     # otherwise the top-level response object.
     summary_fields: str | list[str] | None = None
+    # When true, operations with `deprecated: true` or `x-deprecated` are included.
+    include_deprecated: bool | None = None
 
     @classmethod
     def from_yaml(cls, filename: str | Path, strict: bool = True) -> LayoutConfig:
