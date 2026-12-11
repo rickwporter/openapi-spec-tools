@@ -271,6 +271,10 @@ class LayoutGenerator:
         return path_node
 
     def _get_param_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the parameters.
+
+        The propertiy names include 'page_size', 'page_start', 'item_start'.
+        """
         args = {}
         params = op_data.get(OasField.PARAMS, [])
 
@@ -299,6 +303,10 @@ class LayoutGenerator:
         return args
 
     def _get_response_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the response body.
+
+        The property names include 'items_property', 'next_property'.
+        """
         args = {}
         body = self.get_response_body(op_data) or {}
         properties = body.get(OasField.PROPS, {})
@@ -319,6 +327,10 @@ class LayoutGenerator:
         return args
 
     def _get_header_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the headers.
+
+        The property names include 'next_header'.
+        """
         args = {}
         headers = self.get_response_headers(op_data) or {}
         for name in self.next_headers:
