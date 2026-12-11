@@ -266,6 +266,94 @@ def test_layout_tree(start: str | None, style: TreeFormat, expected: str) -> Non
         assert to_ascii(output) == to_ascii(expected)
 
 
+DEPTH_0_TEXT = """\
+┏━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Command ┃ Identifier ┃ Help                       ┃
+┡━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ main    │ main       │ Pet management application │
+└─────────┴────────────┴────────────────────────────┘
+"""
+DEPTH_1_TEXT = """\
+┏━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Command  ┃ Identifier    ┃ Help                       ┃
+┡━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ main     │ main          │ Pet management application │
+│   owners │ owners        │ Keepers of the pets        │
+│   pet    │ pets          │ Manage your pets           │
+│   vets   │ veterinarians │ Manage veterinarians       │
+└──────────┴───────────────┴────────────────────────────┘
+"""
+DEPTH_2_TEXT = """\
+┏━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Command     ┃ Identifier    ┃ Help                       ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ main        │ main          │ Pet management application │
+│   owners    │ owners        │ Keepers of the pets        │
+│     create  │ createOwner   │                            │
+│     delete  │ deleteOwner   │                            │
+│     pets    │ listOwnerPets │                            │
+│     update  │ updateOwner   │                            │
+│   pet       │ pets          │ Manage your pets           │
+│     create  │ createPets    │                            │
+│     delete  │ deletePetById │                            │
+│     examine │ pets_examine  │ Examine your pet           │
+│     update  │ showPetById   │                            │
+│   vets      │ veterinarians │ Manage veterinarians       │
+│     add     │ createVet     │                            │
+│     delete  │ deleteVet     │                            │
+└─────────────┴───────────────┴────────────────────────────┘
+"""
+DEPTH_0_JSON = """\
+{
+  "command": "pets_examine",
+  "identifier": "pets_examine",
+  "description": "Examine your pet"
+}
+"""
+DEPTH_1_JSON = """\
+{
+  "command": "main",
+  "identifier": "main",
+  "description": "Pet management application",
+  "children": [
+    {
+      "command": "owners",
+      "identifier": "owners",
+      "description": "Keepers of the pets"
+    },
+    {
+      "command": "pet",
+      "identifier": "pets",
+      "description": "Manage your pets"
+    },
+    {
+      "command": "vets",
+      "identifier": "veterinarians",
+      "description": "Manage veterinarians"
+    }
+  ]
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ["start", "style", "max_depth", "expected"],
+    [
+        pytest.param("main", TreeFormat.TEXT, 0, DEPTH_0_TEXT, id="depth=0"),
+        pytest.param("main", TreeFormat.TEXT, 1, DEPTH_1_TEXT, id="depth=1"),
+        pytest.param("main", TreeFormat.TEXT, 2, DEPTH_2_TEXT, id="depth=2"),
+        pytest.param("pets_examine", TreeFormat.JSON, 0, DEPTH_0_JSON, id="json-depth=0"),
+        pytest.param("main", TreeFormat.JSON, 1, DEPTH_1_JSON, id="json-depth=1"),
+    ]
+)
+def test_layout_tree_max_depth(start: str, style: TreeFormat, max_depth: int, expected: str) -> None:
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_tree(asset_filename("layout_pets2.yaml"), start=start, style=style, max_depth=max_depth)
+
+        output = mock_stdout.getvalue()
+        assert to_ascii(output) == to_ascii(expected)
+
+
 LAYOUT_OPS_PET = """\
 createPets
 deletePetById

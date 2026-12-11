@@ -15,6 +15,7 @@ from openapi_spec_tools.cli.arguments import ConfigFileOption
 from openapi_spec_tools.cli.arguments import IndentOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameArgument
 from openapi_spec_tools.cli.arguments import LogLevelOption
+from openapi_spec_tools.cli.arguments import MaxDepthOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import PathPrefixOption
 from openapi_spec_tools.cli.arguments import StartPointOption
@@ -156,6 +157,18 @@ class TreeFormat(str, Enum):
     YAML = "yaml"
 
 
+def _limit_depth(node: LayoutNode, max_depth: int, level: int = 0) -> LayoutNode:
+    """Return a copy of the node with descendants beyond max_depth removed."""
+    if max_depth > level:
+        children = [_limit_depth(child, max_depth, level + 1) for child in node.children]
+    else:
+        children = []
+
+    if children == node.children:
+        return node
+    return node.model_copy(update={"children": children})
+
+
 @app.command(
     "tree",
     short_help="Display the tree of commands"
@@ -163,12 +176,13 @@ class TreeFormat(str, Enum):
 def layout_tree(
     filename: LayoutFilenameArgument,
     start: StartPointOption = DEFAULT_START,
+    max_depth: MaxDepthOption = 10,
     style: Annotated[TreeFormat, typer.Option(case_sensitive=False, help="Output style")] = TreeFormat.TEXT,
     indent: Annotated[int, typer.Option(min=1, max=10, help="Number of characters of indent")] = 2,
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
-    tree = layout_tree_with_error_handling(filename, start=start)
+    tree = _limit_depth(layout_tree_with_error_handling(filename, start=start), max_depth)
     if style == TreeFormat.JSON:
         print_json(data=tree.as_dict(sparse=True), indent=indent, sort_keys=False)
         return
