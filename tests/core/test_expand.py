@@ -469,3 +469,71 @@ def test_expand_schema_copies() -> None:
     assert components[SCHEMAS]["Pet"][PROPS]["name"][TYPE] == "string"
     assert schema == {REFS: "#/components/schemas/Pet", DESC: "Custom"}
 
+
+def test_expand_schema_copies_each_use_of_a_component() -> None:
+    components = {SCHEMAS: {"Pet": {TYPE: "object", PROPS: {"name": {TYPE: "string"}}}}}
+    expanded = expand_schema(
+        {
+            TYPE: "object",
+            PROPS: {
+                "first": {REFS: "#/components/schemas/Pet"},
+                "second": {REFS: "#/components/schemas/Pet"},
+            },
+        },
+        components,
+    )
+
+    expanded[PROPS]["first"][PROPS]["name"][TYPE] = "integer"
+    assert expanded[PROPS]["second"][PROPS]["name"][TYPE] == "string"
+    assert components[SCHEMAS]["Pet"][PROPS]["name"][TYPE] == "string"
+
+
+def test_expand_schema_does_not_cache_a_cyclic_expansion() -> None:
+    components = {
+        SCHEMAS: {
+            **LOOP_COMPONENTS[SCHEMAS],
+            "Holder": {
+                TYPE: "object",
+                PROPS: {
+                    "first": {REFS: "#/components/schemas/LoopA"},
+                    "second": {REFS: "#/components/schemas/LoopB"},
+                },
+            },
+        },
+    }
+    expanded = expand_schema({REFS: "#/components/schemas/Holder"}, components)
+
+    assert expanded[PROPS]["first"] == {
+        TYPE: "object",
+        PROPS: {
+            "fromB": {TYPE: "integer", X_REF: "LoopB"},
+            "fromA": {TYPE: "string", X_REF: "LoopA"},
+        },
+        X_REF: "LoopA",
+    }
+    assert expanded[PROPS]["second"] == {
+        TYPE: "object",
+        PROPS: {
+            "fromA": {TYPE: "string", X_REF: "LoopA"},
+            "fromB": {TYPE: "integer", X_REF: "LoopB"},
+        },
+        X_REF: "LoopB",
+    }
+
+
+def test_expand_schema_omits_cyclic_reference_inside_a_list() -> None:
+    expanded = expand_schema({ONE_OF: [{REFS: "#/components/schemas/LoopA"}]}, LOOP_COMPONENTS)
+
+    assert expanded == {
+        ONE_OF: [
+            {
+                TYPE: "object",
+                PROPS: {
+                    "fromB": {TYPE: "integer", X_REF: "LoopB"},
+                    "fromA": {TYPE: "string", X_REF: "LoopA"},
+                },
+                X_REF: "LoopA",
+            },
+        ],
+    }
+
