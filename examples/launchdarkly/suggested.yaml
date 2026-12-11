@@ -65,13 +65,6 @@ main:
         subcommandId: tokens
     -   name: usage
         subcommandId: usage
-    -   name: user-search
-        operationId: getSearchUsers
-        pagination:
-            itemProperty: items
-            pageSize: limit
-    -   name: users
-        subcommandId: users
     -   name: versions
         operationId: getVersions
     -   name: webhooks
@@ -459,8 +452,6 @@ flags:
             itemProperty: items
             itemStart: offset
             pageSize: limit
-    -   name: release
-        subcommandId: flags_release
     -   name: show
         operationId: getFeatureFlag
     -   name: triggers
@@ -500,15 +491,6 @@ flags_expiring_user_targets:
         operationId: patchExpiringUserTargets
         pagination:
             itemProperty: items
-flags_release:
-    description: Manage flags release
-    operations:
-    -   name: delete
-        operationId: deleteReleaseByFlagKey
-    -   name: show
-        operationId: getReleaseByFlagKey
-    -   name: update
-        operationId: patchReleaseByFlagKey
 flags_triggers:
     description: Manage flags triggers
     operations:
@@ -724,8 +706,6 @@ projects:
             pageSize: limit
     -   name: metric-groups
         subcommandId: projects_metric_groups
-    -   name: release-pipelines
-        subcommandId: projects_release_pipelines
     -   name: sdk-keys
         operationId: getProjectSdkKeys
         pagination:
@@ -1101,8 +1081,6 @@ projects_environments_experiments:
     operations:
     -   name: create
         operationId: createExperiment
-    -   name: iterations
-        operationId: createIteration
     -   name: list
         operationId: getExperiments
         pagination:
@@ -1220,8 +1198,6 @@ projects_flags:
     operations:
     -   name: environments
         subcommandId: projects_flags_environments
-    -   name: release
-        subcommandId: projects_flags_release
 projects_flags_environments:
     description: Manage projects flags environments
     operations:
@@ -1314,13 +1290,6 @@ projects_flags_environments_workflows:
             pageSize: limit
     -   name: show
         operationId: getCustomWorkflow
-projects_flags_release:
-    description: Manage projects flags release
-    operations:
-    -   name: phases
-        operationId: updatePhaseStatus
-    -   name: set
-        operationId: createReleaseForFlag
 projects_layers:
     description: Manage projects layers
     operations:
@@ -1349,29 +1318,6 @@ projects_metric_groups:
         operationId: getMetricGroup
     -   name: update
         operationId: patchMetricGroup
-projects_release_pipelines:
-    description: Manage projects release-pipelines
-    operations:
-    -   name: create
-        operationId: postReleasePipeline
-    -   name: delete
-        operationId: deleteReleasePipeline
-    -   name: list
-        operationId: getAllReleasePipelines
-        pagination:
-            itemProperty: items
-            itemStart: offset
-            pageSize: limit
-    -   name: releases
-        operationId: getAllReleaseProgressionsForReleasePipeline
-        pagination:
-            itemProperty: items
-            itemStart: offset
-            pageSize: limit
-    -   name: set
-        operationId: putReleasePipeline
-    -   name: show
-        operationId: getReleasePipelineByKey
 projects_views:
     description: Manage projects views
     operations:
@@ -1579,8 +1525,6 @@ tokens:
             itemProperty: items
             itemStart: offset
             pageSize: limit
-    -   name: reset
-        operationId: resetToken
     -   name: show
         operationId: getToken
     -   name: update
@@ -1642,12 +1586,8 @@ usage_data_export_events_projects:
 usage_mau:
     description: Manage usage mau
     operations:
-    -   name: bycategory
-        operationId: getMauUsageByCategory
     -   name: sdks
         operationId: getMauSdksByType
-    -   name: show
-        operationId: getMauUsage
 usage_observability:
     description: Manage usage observability
     operations:
@@ -1677,40 +1617,6 @@ usage_streams:
         operationId: getStreamUsageSdkversion
     -   name: show
         operationId: getStreamUsage
-users:
-    description: Manage users
-    operations:
-    -   name: expiring-user-targets
-        subcommandId: users_expiring_user_targets
-    -   name: flags
-        subcommandId: users_flags
-    -   name: list
-        operationId: getUsers
-        pagination:
-            itemProperty: items
-            pageSize: limit
-    -   name: show
-        operationId: getUser
-users_expiring_user_targets:
-    description: Manage users expiring-user-targets
-    operations:
-    -   name: list
-        operationId: getExpiringFlagsForUser
-        pagination:
-            itemProperty: items
-    -   name: update
-        operationId: patchExpiringFlagsForUser
-        pagination:
-            itemProperty: items
-users_flags:
-    description: Manage users flags
-    operations:
-    -   name: set
-        operationId: putFlagSetting
-    -   name: show
-        operationId: getUserFlagSettings
-    -   name: show
-        operationId: getUserFlagSetting
 webhooks:
     description: Manage webhooks
     operations:
