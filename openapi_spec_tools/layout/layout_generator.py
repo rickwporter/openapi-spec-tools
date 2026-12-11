@@ -270,11 +270,10 @@ class LayoutGenerator:
         current.children.append(path_node)
         return path_node
 
-    def get_pagination(self, op_data: dict[str, Any]) -> PaginationNames | None:
-        """Determine pagination parameters from the operation data.
+    def _get_param_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the parameters.
 
-        ``next_properties`` may name a top-level field or a dotted path such as ``links.next``.
-        The first listed name that exists on the response schema is used.
+        The propertiy names include 'page_size', 'page_start', 'item_start'.
         """
         args = {}
         params = op_data.get(OasField.PARAMS, [])
@@ -301,6 +300,14 @@ class LayoutGenerator:
         _param_args('page_start', self.page_start_params)
         _param_args('item_start', self.item_start_params)
 
+        return args
+
+    def _get_response_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the response body.
+
+        The property names include 'items_property', 'next_property'.
+        """
+        args = {}
         body = self.get_response_body(op_data) or {}
         properties = body.get(OasField.PROPS, {})
 
@@ -317,11 +324,38 @@ class LayoutGenerator:
         _prop_args('items_property', self.items_properties, ["array"])
         _prop_args('next_property', self.next_properties)
 
+        return args
+
+    def _get_header_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
+        """Get the PaginationNames constructor values which come from the headers.
+
+        The property names include 'next_header'.
+        """
+        args = {}
         headers = self.get_response_headers(op_data) or {}
         for name in self.next_headers:
             if name in headers:
                 args['next_header'] = name
                 break
+
+        return args
+
+    def get_pagination(self, op_data: dict[str, Any]) -> PaginationNames | None:
+        """Determine pagination parameters from the operation data.
+
+        ``next_properties`` may name a top-level field or a dotted path such as ``links.next``.
+        The first listed name that exists on the response schema is used.
+        """
+        args = {}
+
+        if any((self.page_size_params, self.page_start_params, self.item_start_params)):
+            args.update(self._get_param_pagination(op_data))
+
+        if any((self.items_properties, self.next_properties)):
+            args.update(self._get_response_pagination(op_data))
+
+        if self.next_headers:
+            args.update(self._get_header_pagination(op_data))
 
         if not args:
             return None
