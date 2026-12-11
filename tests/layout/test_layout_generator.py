@@ -18,6 +18,7 @@ from openapi_spec_tools.layout.layout_generator import _get_property_type
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import write_layout
+from tests.constants import DEPRECATED
 from tests.constants import DESC
 from tests.constants import IN
 from tests.constants import ITEMS
@@ -32,6 +33,7 @@ from tests.constants import SERVERS
 from tests.constants import SUM
 from tests.constants import TYPE
 from tests.constants import URL
+from tests.constants import X_DEPRECATED
 from tests.constants import X_METHOD
 from tests.constants import X_REF
 from tests.helpers import asset_filename
@@ -57,6 +59,7 @@ def test_config():
         next_properties="next",
         next_headers=["Link", "X-Next"],
         summary_fields=["id", "name"],
+        include_deprecated=True,
     )
     uut = LayoutGenerator(
         {},
@@ -65,6 +68,7 @@ def test_config():
         max_help_length=12,
         page_size_params="count",
         summary_fields="title",
+        include_deprecated=False,
     )
     assert uut.prefixes == ["/pets"]
     assert uut.max_help_length == 12
@@ -77,10 +81,12 @@ def test_config():
     assert uut.next_properties == ["next"]
     assert uut.next_headers == ["Link", "X-Next"]
     assert uut.summary_fields == ["title"]
+    assert uut.include_deprecated is False
 
     uut = LayoutGenerator({}, config=config)
     assert uut.prefixes == ["/api/v1"]
     assert uut.summary_fields == ["id", "name"]
+    assert uut.include_deprecated is True
 
     uut = LayoutGenerator({})
     assert uut.prefixes == []
@@ -94,6 +100,7 @@ def test_config():
     assert uut.next_properties == []
     assert uut.next_headers == []
     assert uut.summary_fields == []
+    assert uut.include_deprecated is False
 
 
 @pytest.mark.parametrize(
@@ -457,6 +464,72 @@ def test_generate_ignores_non_http_methods():
         return found
 
     assert identifiers(node) == {"listPets", "queryPets", "deletePets"}
+
+
+def _operation_identifiers(node: LayoutNode) -> set[str]:
+    found = {op.identifier for op in node.operations()}
+    for child in node.subcommands():
+        found.update(_operation_identifiers(child))
+    return found
+
+
+@pytest.mark.parametrize(
+    ["op_data", "expected"],
+    [
+        pytest.param({OP_ID: "listPets"}, False, id="absent"),
+        pytest.param({DEPRECATED: False}, False, id="false"),
+        pytest.param({DEPRECATED: True}, True, id="deprecated"),
+        pytest.param({X_DEPRECATED: "1.2.3"}, True, id="x-deprecated"),
+        pytest.param({X_DEPRECATED: ""}, False, id="x-deprecated-empty"),
+        pytest.param({DEPRECATED: False, X_DEPRECATED: "2.0"}, True, id="extension-wins"),
+    ],
+)
+def test_is_deprecated(op_data: dict[str, Any], expected: bool):
+    uut = LayoutGenerator({})
+    assert expected == uut.is_deprecated(op_data)
+
+
+def test_generate_include_deprecated(caplog: pytest.LogCaptureFixture):
+    oas = {
+        PATHS: {
+            "/pets": {
+                "get": {OP_ID: "listPets"},
+                "delete": {OP_ID: "deletePets", DEPRECATED: True},
+            },
+            "/legacy": {
+                "get": {OP_ID: "getLegacy", DEPRECATED: True},
+                "post": {OP_ID: "createLegacy", X_DEPRECATED: "1.2.3"},
+            },
+            "/owners": {
+                "get": {OP_ID: "listOwners", DEPRECATED: False},
+                "delete": {OP_ID: "deleteOwners", X_DEPRECATED: ""},
+            },
+        },
+    }
+
+    uut = LayoutGenerator(oas, config=LayoutConfig(include_deprecated=False))
+    uut.info_count = 1
+    with caplog.at_level(logging.DEBUG, logger="oas.layout.layout_generator"):
+        node = uut.generate()
+
+    assert _operation_identifiers(node) == {"listPets", "listOwners", "deleteOwners"}
+    assert node.find("legacy") is None
+
+    messages = [record.message for record in caplog.records]
+    assert "Skipping deprecated operation deletePets" in messages
+    assert "Skipping deprecated operation getLegacy" in messages
+    assert "Skipping deprecated operation createLegacy" in messages
+    assert "Skipped 3 deprecated operations" in messages
+
+    included = LayoutGenerator(oas, include_deprecated=True).generate()
+    assert _operation_identifiers(included) == {
+        "listPets",
+        "deletePets",
+        "getLegacy",
+        "createLegacy",
+        "listOwners",
+        "deleteOwners",
+    }
 
 
 def test_generate_misc():

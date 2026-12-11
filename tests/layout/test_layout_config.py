@@ -22,6 +22,7 @@ def test_from_config_defaults():
     assert uut.next_properties is None
     assert uut.next_headers is None
     assert uut.summary_fields is None
+    assert uut.include_deprecated is None
 
 
 def test_from_config_overrides():
@@ -40,6 +41,7 @@ def test_from_config_overrides():
         next_properties="next",
         next_headers=["Link", "X-Next"],
         summary_fields=["id", "name"],
+        include_deprecated=True,
     )
 
     assert "/api/v1" == uut.prefixes
@@ -53,6 +55,7 @@ def test_from_config_overrides():
     assert "next" == uut.next_properties
     assert ["Link", "X-Next"] == uut.next_headers
     assert ["id", "name"] == uut.summary_fields
+    assert uut.include_deprecated is True
 
     uut = LayoutConfig(prefixes=["/api", "/v1"])
     assert ["/api", "/v1"] == uut.prefixes
@@ -92,6 +95,7 @@ next_headers:
 summary_fields:
   - id
   - name
+include_deprecated: true
 """
     expected = LayoutConfig(
         prefixes="/api/v1",
@@ -105,6 +109,7 @@ summary_fields:
         next_properties="next",
         next_headers=["Link", "X-Next"],
         summary_fields=["id", "name"],
+        include_deprecated=True,
     )
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "layout.yaml"

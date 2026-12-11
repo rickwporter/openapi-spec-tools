@@ -102,13 +102,14 @@ class LayoutGenerator:
         next_properties: str | list[str] | None = None,
         next_headers: str | list[str] | None = None,
         summary_fields: str | list[str] | None = None,
+        include_deprecated: bool | None = None,
     ):
         """Initialize the generator with internal values.
 
         Constructor arguments take precedence over ``config``, which takes precedence over the built-in defaults.
         The path prefix defaults to an empty string when neither the argument nor the config sets it.
         Pagination names and summary fields default to an empty list when neither the argument nor the config
-        sets them.
+        sets them. ``include_deprecated`` defaults to false, so deprecated operations are left out of the layout.
         """
         config = config or LayoutConfig()
         self.paths = oas.get(OasField.PATHS, {})
@@ -126,6 +127,7 @@ class LayoutGenerator:
         self.next_properties = _to_list(_or(next_properties, config.next_properties))
         self.next_headers = _to_list(_or(next_headers, config.next_headers))
         self.summary_fields = _to_list(_or(summary_fields, config.summary_fields))
+        self.include_deprecated = _or(include_deprecated, config.include_deprecated, False)
         self.info_count = 30
         self.info_duration = timedelta(seconds=2)
 
@@ -146,6 +148,16 @@ class LayoutGenerator:
             if p.get(OasField.NAME) == name:
                 return p
         return None
+
+    @staticmethod
+    def is_deprecated(op_data: dict[str, Any]) -> bool:
+        """Return true when the operation is marked deprecated.
+
+        OpenAPI ``deprecated: true`` and a set ``x-deprecated`` extension both count.
+        This was one as a staticmethod to allow override, if this definition does not meet your need.
+        """
+        return bool(op_data.get(OasField.DEPRECATED) or op_data.get(OasField.X_DEPRECATED))
+
 
     def short_help(self, help: str) -> str:
         """Shortens a long help string into something more managable."""
@@ -422,6 +434,7 @@ class LayoutGenerator:
         help = self.short_help(description or self.description or DEFAULT_HELP)
         main = LayoutNode(command=DEFAULT_START, identifier=DEFAULT_START, description=help)
         op_count = 0
+        skipped = 0
 
         for path_name, path_data in self.paths.items():
             path_parts = path_to_parts(path_name, self.prefixes)
@@ -430,6 +443,12 @@ class LayoutGenerator:
             for method, op_data in path_data.items():
                 if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
                     logger.debug(f"Ignoring {path_name} value {method}")
+                    continue
+
+                if not self.include_deprecated and self.is_deprecated(op_data):
+                    op_id = operation_id(op_data, method, path_name)
+                    logger.debug(f"Skipping deprecated operation {op_id}")
+                    skipped += 1
                     continue
 
                 start_time = datetime.now(tz=timezone.utc)
@@ -456,6 +475,9 @@ class LayoutGenerator:
                 op_count += 1
                 if op_count % self.info_count == 0:
                     logger.info(f"Processed {op_count} operations")
+
+        if skipped:
+            logger.info(f"Skipped {skipped} deprecated operations")
 
         # try to condense
         main = self.condense(main)
