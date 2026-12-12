@@ -58,25 +58,3 @@ def check_for_missing(node: LayoutNode, oas: dict[str, Any]) -> dict[str, list[s
         missing.update(_check_missing(command, operations))
 
     return missing
-
-
-def find_unreferenced(node: LayoutNode, oas: dict[str, Any]) -> dict[str, Any]:
-    """Find the operations in the OAS that are unrerenced by the commands."""
-    def _find_operations(_node: LayoutNode) -> set[str]:
-        """Recursively finds all the operations for this node and it's children."""
-        current = set()
-        for op in _node.operations(include_all=True):
-            current.add(op.identifier)
-        for child in _node.subcommands(include_all=True):
-            current.update(_find_operations(child))
-        return current
-
-    referenced = _find_operations(node)
-    ops = map_operations(oas.get(OasField.PATHS))
-    unreferenced = {
-        op_id: op_data
-        for op_id, op_data in ops.items()
-        if op_id not in referenced
-    }
-
-    return unreferenced

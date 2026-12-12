@@ -6,7 +6,6 @@ import pytest
 
 from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
 from openapi_spec_tools.cli_gen.files import check_for_missing
-from openapi_spec_tools.cli_gen.files import find_unreferenced
 from openapi_spec_tools.cli_gen.files import generate_tree_node
 from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.utils import file_to_tree
@@ -190,44 +189,3 @@ def test_generate_check_missing(layout_asset: str, oas_asset: str, expected: dic
     tree = file_to_tree(asset_filename(layout_asset))
     oas = open_oas(asset_filename(oas_asset))
     assert expected == check_for_missing(tree, oas)
-
-
-@pytest.mark.parametrize(
-    ["layout_file", "oas_file", "expected_keys"],
-    [
-        pytest.param("layout_pets.yaml", "pet.yaml", [], id="empty"),
-        pytest.param(
-            "layout_pets.yaml",
-            "pets_and_vets.yaml",
-            [
-                'createOwner',
-                'deleteOwner',
-                'updateOwner',
-                'listOwnerPets',
-                'checkPetBloodPressure',
-                'checkPetHeartRate',
-                'appVersion',
-                'createVet',
-                'deleteVet',
-            ],
-            id="multiple",
-        ),
-        pytest.param(
-            "layout_pets2.yaml",
-            "pets_and_vets.yaml",
-            ['listPets', 'appVersion'],
-            id="deeper",
-        ),
-        pytest.param(
-            "layout_pets3.yaml",
-            "pets_and_vets.yaml",
-            ['listPets', 'appVersion'],
-            id="bugged",
-        )
-    ]
-)
-def test_find_unreferenced(layout_file, oas_file, expected_keys):
-    tree = file_to_tree(asset_filename(layout_file))
-    oas = open_oas(asset_filename(oas_file))
-    unreferenced = find_unreferenced(tree, oas)
-    assert set(expected_keys) == unreferenced.keys()
