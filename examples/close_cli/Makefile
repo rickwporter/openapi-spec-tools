@@ -60,7 +60,7 @@ cli-clean: ## Remove generated code
 cli-regen: cli-clean cli-gen ## Regenerate CLI code
 
 missing: ## Print the OAS operations not in the layout
-	$(uv_run) cli-gen unreferenced $(LAYOUT_FILE) $(OPENAPI_SPEC)
+	$(uv_run) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)
 
 ###########
 ##@ Linting

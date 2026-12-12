@@ -14,7 +14,7 @@ employees-layout-lint: ## Check the employees layout
 	$(uv_run) layout check $(EMPLOYEES_LAYOUT)
 
 employees-missing: ## List employees operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(EMPLOYEES_LAYOUT) $(EMPLOYEES_SPEC)
+	$(uv_run) layout missing $(EMPLOYEES_LAYOUT) $(EMPLOYEES_SPEC)
 
 employees-clean: ## Remove generated employees code
 	rm -rf $(EMPLOYEES_DIR)

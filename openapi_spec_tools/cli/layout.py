@@ -25,6 +25,7 @@ from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_layout_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import write_layout_tree
+from openapi_spec_tools.core import OasField
 from openapi_spec_tools.layout import DEFAULT_START
 from openapi_spec_tools.layout import LayoutGenerator
 from openapi_spec_tools.layout import LayoutNode
@@ -33,6 +34,7 @@ from openapi_spec_tools.layout import check_pagination_definitions
 from openapi_spec_tools.layout import copy_node_properties
 from openapi_spec_tools.layout import copy_operations
 from openapi_spec_tools.layout import file_to_tree
+from openapi_spec_tools.layout import find_unreferenced
 from openapi_spec_tools.layout import merge
 from openapi_spec_tools.layout import missing_operation_ids
 from openapi_spec_tools.layout import operation_duplicates
@@ -205,6 +207,55 @@ def layout_operations(
     tree = layout_tree_with_error_handling(filename, start=start)
     operations = _operations(tree)
     print('\n'.join(sorted(operations)))
+    return
+
+
+@app.command(
+    "missing",
+    short_help="Look for operations in the OAS not referenced by the layout",
+)
+def layout_missing(
+    filename: LayoutFilenameArgument,
+    openapi_file: OpenApiFilenameArgument,
+    start: StartPointOption = DEFAULT_START,
+    full_path: Annotated[bool, typer.Option(help="Use full URL path that included variables")] = False,
+    include_deprecated: Annotated[
+        bool,
+        typer.Option(help="Include deprecated operations"),
+    ] = False,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """List OpenAPI operations that the layout does not reference.
+
+    Deprecated operations are omitted unless ``--include-deprecated`` is set.
+    """
+    init_logging(log_level)
+    commands = layout_tree_with_error_handling(filename, start=start)
+    oas = open_oas_with_error_handling(openapi_file)
+
+    unreferenced = find_unreferenced(commands, oas, include_deprecated=include_deprecated)
+    if not unreferenced:
+        typer.echo("No unreferenced operations found")
+        return
+
+    # group by path
+    paths = {}
+    for op in unreferenced.values():
+        path = op.get(OasField.X_PATH)
+        if not full_path:
+            # remove the variable elements from the path
+            parts = path.split("/")
+            path = "/".join([p for p in parts if p and '{' not in p])
+
+        paths.setdefault(path, []).append(op)
+
+    # display each operation below the path
+    for path, ops in paths.items():
+        typer.echo(path)
+        for op in ops:
+            typer.echo(f"  - {op.get(OasField.OP_ID)}")
+
+    typer.echo(f"\nFound {len(unreferenced)} operations in {len(paths)} paths")
     return
 
 

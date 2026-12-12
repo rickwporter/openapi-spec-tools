@@ -424,6 +424,14 @@ def operation_id(op_data: dict[str, Any], method: str, path: str) -> str:
     return f"{method.lower()}{mod_path}"
 
 
+def operation_is_deprecated(op_data: dict[str, Any]) -> bool:
+    """Return true when the operation is marked deprecated.
+
+    OpenAPI ``deprecated: true`` and a set ``x-deprecated`` extension both count.
+    """
+    return bool(op_data.get(OasField.DEPRECATED) or op_data.get(OasField.X_DEPRECATED))
+
+
 def map_operations(paths: dict[str, Any]) -> dict[str, Any]:
     """Create map of operationId to path data.
 

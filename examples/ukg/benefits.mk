@@ -13,7 +13,7 @@ benefits-layout-lint: ## Check the benefits layout
 	$(uv_run) layout check $(BENEFITS_LAYOUT)
 
 benefits-missing: ## List benefits operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(BENEFITS_LAYOUT) $(BENEFITS_SPEC)
+	$(uv_run) layout missing $(BENEFITS_LAYOUT) $(BENEFITS_SPEC)
 
 benefits-clean: ## Remove generated benefits code
 	rm -rf $(BENEFITS_DIR)

@@ -473,22 +473,6 @@ def _operation_identifiers(node: LayoutNode) -> set[str]:
     return found
 
 
-@pytest.mark.parametrize(
-    ["op_data", "expected"],
-    [
-        pytest.param({OP_ID: "listPets"}, False, id="absent"),
-        pytest.param({DEPRECATED: False}, False, id="false"),
-        pytest.param({DEPRECATED: True}, True, id="deprecated"),
-        pytest.param({X_DEPRECATED: "1.2.3"}, True, id="x-deprecated"),
-        pytest.param({X_DEPRECATED: ""}, False, id="x-deprecated-empty"),
-        pytest.param({DEPRECATED: False, X_DEPRECATED: "2.0"}, True, id="extension-wins"),
-    ],
-)
-def test_is_deprecated(op_data: dict[str, Any], expected: bool):
-    uut = LayoutGenerator({})
-    assert expected == uut.is_deprecated(op_data)
-
-
 def test_generate_include_deprecated(caplog: pytest.LogCaptureFixture):
     oas = {
         PATHS: {

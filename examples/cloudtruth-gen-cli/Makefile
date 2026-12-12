@@ -47,7 +47,7 @@ cli-gen: layout-lint suggest update ## Generate CLI code
 	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests --config $(GEN_CONFIG)
 
 missing: ## Print the OAS operations not in the layout
-	$(uv_run) cli-gen unreferenced $(LAYOUT_FILE) $(OPENAPI_SPEC)
+	$(uv_run) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)
 
 suggest: ## Use the local code to suggest a layout
 	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --prefix $(PATH_PREFIX) --config $(LAYOUT_CONFIG)

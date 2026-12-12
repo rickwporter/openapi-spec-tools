@@ -37,6 +37,7 @@ from .utils import model_references
 from .utils import models_referenced_by
 from .utils import open_oas
 from .utils import operation_id
+from .utils import operation_is_deprecated
 from .utils import reference_classname
 from .utils import remove_property
 from .utils import remove_schema_tags

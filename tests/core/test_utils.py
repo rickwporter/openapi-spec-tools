@@ -20,6 +20,7 @@ from openapi_spec_tools.core.utils import model_references
 from openapi_spec_tools.core.utils import models_referenced_by
 from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.core.utils import operation_id
+from openapi_spec_tools.core.utils import operation_is_deprecated
 from openapi_spec_tools.core.utils import reference_classname
 from openapi_spec_tools.core.utils import remove_property
 from openapi_spec_tools.core.utils import remove_schema_tags
@@ -32,6 +33,7 @@ from openapi_spec_tools.core.utils import unroll
 from openapi_spec_tools.core.utils import write_oas
 from tests.constants import ALL_OF
 from tests.constants import COMPONENTS
+from tests.constants import DEPRECATED
 from tests.constants import DESC
 from tests.constants import FORMAT
 from tests.constants import IN
@@ -52,6 +54,7 @@ from tests.constants import TAGS
 from tests.constants import TITLE
 from tests.constants import TYPE
 from tests.constants import URL
+from tests.constants import X_DEPRECATED
 from tests.constants import X_METHOD
 from tests.constants import X_PATH
 from tests.constants import X_PATH_PARAMS
@@ -1107,3 +1110,18 @@ def test_replace_references_leaves_unmatched_values() -> None:
     replace_references(schema, {})
     replace_references(schema, {"https://example.com/other.yaml#/components/schemas/Pet": "#/components/schemas/Other"})
     assert schema == {"schema": {REFS: "#/components/schemas/Pet", X_REF: "Pet"}}
+
+
+@pytest.mark.parametrize(
+    ["op_data", "expected"],
+    [
+        pytest.param({OP_ID: "listPets"}, False, id="absent"),
+        pytest.param({DEPRECATED: False}, False, id="false"),
+        pytest.param({DEPRECATED: True}, True, id="deprecated"),
+        pytest.param({X_DEPRECATED: "1.2.3"}, True, id="x-deprecated"),
+        pytest.param({X_DEPRECATED: ""}, False, id="x-deprecated-empty"),
+        pytest.param({DEPRECATED: False, X_DEPRECATED: "2.0"}, True, id="extension-wins"),
+    ],
+)
+def test_operation_is_deprecated(op_data: dict[str, Any], expected: bool):
+    assert expected == operation_is_deprecated(op_data)

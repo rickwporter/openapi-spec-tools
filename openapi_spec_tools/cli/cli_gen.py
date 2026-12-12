@@ -29,9 +29,7 @@ from openapi_spec_tools.cli_gen import CliGenerator
 from openapi_spec_tools.cli_gen import TreeDisplay
 from openapi_spec_tools.cli_gen import check_for_missing
 from openapi_spec_tools.cli_gen import create_tree_table
-from openapi_spec_tools.cli_gen import find_unreferenced
 from openapi_spec_tools.cli_gen import generate_tree_node
-from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import remove_property
 from openapi_spec_tools.core import remove_schema_tags
 from openapi_spec_tools.core import schema_operations_filter
@@ -160,43 +158,6 @@ def generate_check_missing(
         raise typer.Exit(1)
 
     typer.echo(f"All operations in {layout_file} found in {openapi_file}")
-
-
-@app.command("unreferenced", help="Look for operation in OAS not referenced by the layout")
-def generate_unreferenced(
-    layout_file: LayoutFilenameArgument,
-    openapi_file: OpenApiFilenameArgument,
-    start: StartPointOption = DEFAULT_START,
-    full_path: Annotated[bool, typer.Option(help="Use full URL path that included variables")] = False,
-    log_level: LogLevelOption = "info",
-) -> None:
-    init_logging(log_level)
-    commands = layout_tree_with_error_handling(layout_file, start=start)
-    oas = open_oas_with_error_handling(openapi_file)
-
-    unreferenced = find_unreferenced(commands, oas)
-    if not unreferenced:
-        typer.echo("No unreferenced operations found")
-        return
-
-    # group by path
-    paths = {}
-    for op in unreferenced.values():
-        path = op.get(OasField.X_PATH)
-        if not full_path:
-            # remove the variable elements from the path
-            parts = path.split("/")
-            path = "/".join([p for p in parts if p and '{' not in p])
-
-        paths.setdefault(path, []).append(op)
-
-    # display each operations below the path
-    for path, ops in paths.items():
-        typer.echo(path)
-        for op in ops:
-            typer.echo(f"  - {op.get(OasField.OP_ID)}")
-
-    typer.echo(f"\nFound {len(unreferenced)} operations in {len(paths)} paths")
 
 
 @app.command("tree", help="Displays the CLI tree")

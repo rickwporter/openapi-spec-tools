@@ -46,7 +46,7 @@ cli-gen: layout-suggest layout-lint ## Generate CLI code
 	$(UV_RUN) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests
 
 missing: ## Print the OAS operations not in the layout
-	$(UV_RUN) cli-gen unreferenced $(LAYOUT_FILE) $(OPENAPI_SPEC)
+	$(UV_RUN) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)
 
 cli-clean: ## Delete generated CLI code
 	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete

@@ -13,7 +13,7 @@ personnel_actions-layout-lint: ## Check the personnel actions layout
 	$(uv_run) layout check $(PERSONNEL_ACTIONS_LAYOUT)
 
 personnel_actions-missing: ## List personnel action operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(PERSONNEL_ACTIONS_LAYOUT) $(PERSONNEL_ACTIONS_SPEC)
+	$(uv_run) layout missing $(PERSONNEL_ACTIONS_LAYOUT) $(PERSONNEL_ACTIONS_SPEC)
 
 personnel_actions-clean: ## Remove generated personnel actions code
 	rm -rf $(PERSONNEL_ACTIONS_DIR)

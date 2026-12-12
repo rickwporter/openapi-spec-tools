@@ -15,6 +15,7 @@ from openapi_spec_tools.core import _or
 from openapi_spec_tools.core import expand_schema
 from openapi_spec_tools.core import get_logger
 from openapi_spec_tools.core import operation_id
+from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout.config import LayoutConfig
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
@@ -156,7 +157,7 @@ class LayoutGenerator:
         OpenAPI ``deprecated: true`` and a set ``x-deprecated`` extension both count.
         This was one as a staticmethod to allow override, if this definition does not meet your need.
         """
-        return bool(op_data.get(OasField.DEPRECATED) or op_data.get(OasField.X_DEPRECATED))
+        return operation_is_deprecated(op_data)
 
 
     def short_help(self, help: str) -> str:

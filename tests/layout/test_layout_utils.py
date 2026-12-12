@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.types import ReferenceSubcommand
@@ -9,6 +10,7 @@ from openapi_spec_tools.layout.utils import check_hardcoded
 from openapi_spec_tools.layout.utils import check_pagination_definitions
 from openapi_spec_tools.layout.utils import field_to_list
 from openapi_spec_tools.layout.utils import file_to_tree
+from openapi_spec_tools.layout.utils import find_unreferenced
 from openapi_spec_tools.layout.utils import layout_node_to_dict
 from openapi_spec_tools.layout.utils import open_layout
 from openapi_spec_tools.layout.utils import operation_duplicates
@@ -25,6 +27,9 @@ from openapi_spec_tools.layout.utils import subcommand_missing_properties
 from openapi_spec_tools.layout.utils import subcommand_order
 from openapi_spec_tools.layout.utils import subcommand_references
 from openapi_spec_tools.layout.utils import write_layout
+from tests.constants import DEPRECATED
+from tests.constants import PATHS
+from tests.constants import X_DEPRECATED
 from tests.helpers import asset_filename
 
 OPS = "operations"
@@ -889,4 +894,79 @@ def test_layout_node_to_dict():
                 },
             ]
         }
+    }
+
+
+@pytest.mark.parametrize(
+    ["layout_file", "oas_file", "expected_keys"],
+    [
+        pytest.param("layout_pets.yaml", "pet.yaml", [], id="empty"),
+        pytest.param(
+            "layout_pets.yaml",
+            "pets_and_vets.yaml",
+            [
+                'createOwner',
+                'deleteOwner',
+                'updateOwner',
+                'listOwnerPets',
+                'checkPetBloodPressure',
+                'checkPetHeartRate',
+                'appVersion',
+                'createVet',
+                'deleteVet',
+            ],
+            id="multiple",
+        ),
+        pytest.param(
+            "layout_pets2.yaml",
+            "pets_and_vets.yaml",
+            ['listPets', 'appVersion'],
+            id="deeper",
+        ),
+        pytest.param(
+            "layout_pets3.yaml",
+            "pets_and_vets.yaml",
+            ['listPets', 'appVersion'],
+            id="bugged",
+        )
+    ]
+)
+def test_find_unreferenced(layout_file, oas_file, expected_keys):
+    tree = file_to_tree(asset_filename(layout_file))
+    oas = open_oas(asset_filename(oas_file))
+    unreferenced = find_unreferenced(tree, oas)
+    assert set(expected_keys) == unreferenced.keys()
+
+
+def test_find_unreferenced_deprecated():
+    tree = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Manage pets",
+        children=[LayoutNode(command="list", identifier="listPets")],
+    )
+    oas = {
+        PATHS: {
+            "/pets": {
+                "get": {OP_ID: "listPets"},
+                "delete": {OP_ID: "deletePets", DEPRECATED: True},
+            },
+            "/legacy": {
+                "get": {OP_ID: "getLegacy", DEPRECATED: True},
+                "post": {OP_ID: "createLegacy", X_DEPRECATED: "1.2.3"},
+            },
+            "/owners": {
+                "get": {OP_ID: "listOwners"},
+                "delete": {OP_ID: "deleteOwners", X_DEPRECATED: ""},
+            },
+        },
+    }
+
+    assert set(find_unreferenced(tree, oas)) == {"listOwners", "deleteOwners"}
+    assert set(find_unreferenced(tree, oas, include_deprecated=True)) == {
+        "deletePets",
+        "getLegacy",
+        "createLegacy",
+        "listOwners",
+        "deleteOwners",
     }

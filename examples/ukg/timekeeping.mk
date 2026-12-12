@@ -13,7 +13,7 @@ timekeeping-layout-lint: ## Check the timekeeping layout
 	$(uv_run) layout check $(TIMEKEEPING_LAYOUT)
 
 timekeeping-missing: ## List timekeeping operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(TIMEKEEPING_LAYOUT) $(TIMEKEEPING_SPEC)
+	$(uv_run) layout missing $(TIMEKEEPING_LAYOUT) $(TIMEKEEPING_SPEC)
 
 timekeeping-clean: ## Remove generated timekeeping code
 	rm -rf $(TIMEKEEPING_DIR)
