@@ -12,6 +12,7 @@ from openapi_spec_tools.cli.layout import TreeFormat
 from openapi_spec_tools.cli.layout import layout_check_format
 from openapi_spec_tools.cli.layout import layout_copy_operations
 from openapi_spec_tools.cli.layout import layout_copy_properties
+from openapi_spec_tools.cli.layout import layout_format
 from openapi_spec_tools.cli.layout import layout_missing
 from openapi_spec_tools.cli.layout import layout_operations
 from openapi_spec_tools.cli.layout import layout_suggest
@@ -740,3 +741,29 @@ def test_layout_missing_deprecated():
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         layout_missing(layout_file.as_posix(), oas_file.as_posix(), include_deprecated=True)
         assert MISSING_DEPRECATED_INCLUDED == mock_stdout.getvalue()
+
+
+def test_layout_format():
+    directory = TemporaryDirectory()
+    dest_file = Path(directory.name) / "dest.yaml"
+    source_file = Path(directory.name) / "source.yaml"
+    source_file.write_text(Path(asset_filename("layout_pets.yaml")).read_text(encoding="utf-8"), encoding="utf-8")
+    source_text = source_file.read_text(encoding="utf-8")
+
+    # write to new location
+    layout_format(source_file=source_file.as_posix(), out_file=dest_file.as_posix())
+    first_text = dest_file.read_text(encoding="utf-8")
+    assert first_text != source_text
+    assert 4 == first_text.count("operationId:")
+
+    # do it again with odd indent
+    layout_format(source_file=source_file.as_posix(), out_file=dest_file.as_posix(), indent=8)
+    last_text = dest_file.read_text(encoding="utf-8")
+    assert last_text != first_text
+    assert 4 == last_text.count("operationId:")
+
+    # do it in place
+    layout_format(source_file=source_file.as_posix(), indent=4)
+    last_text = source_file.read_text(encoding="utf-8")
+    assert last_text == first_text
+    assert 4 == last_text.count("operationId:")

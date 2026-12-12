@@ -50,6 +50,19 @@ app = typer.Typer(
     help="Various utilities for inspecting, analyzing and modifying CLI layout file.",
 )
 
+SourceFileArg = Annotated[
+    str,
+    typer.Argument(metavar="SOURCE", show_default=False, help="Source layout file"),
+]
+OutFileOption = Annotated[
+    str | None,
+    typer.Option(
+        metavar="OUT",
+        help="Optional output layout file. Will reuse destination if not provided.",
+    ),
+]
+
+
 #################################################
 # Layout stuff
 @app.command(
@@ -304,21 +317,12 @@ def layout_suggest(
 
 @app.command("copy-ops", short_help="Copy missing operations into a layout")
 def layout_copy_operations(
-    source_file: Annotated[
-        str,
-        typer.Argument(metavar="SOURCE", show_default=False, help="Source layout file"),
-    ],
+    source_file: SourceFileArg,
     dest_file: Annotated[
         str,
         typer.Argument(metavar="DESTINATION", show_default=False, help="Destination layout file"),
     ],
-    out_file: Annotated[
-        str | None,
-        typer.Option(
-            metavar="OUT",
-            help="Optional output layout file. Will reuse destination if not provided.",
-        ),
-    ] = None,
+    out_file: OutFileOption = None,
     start: StartPointOption = DEFAULT_START,
     indent: IndentOption = 4,
     log_level: LogLevelOption = "info",
@@ -350,10 +354,7 @@ def layout_copy_operations(
 
 @app.command("copy-props", short_help="Copy properties between layouts")
 def layout_copy_properties(
-    source_file: Annotated[
-        str,
-        typer.Argument(metavar="SOURCE", show_default=False, help="Source layout file")
-    ],
+    source_file: SourceFileArg,
     dest_file: Annotated[
         str,
         typer.Argument(metavar="DESTINATION", show_default=False, help="Destination layout file")
@@ -363,10 +364,7 @@ def layout_copy_properties(
         typer.Argument(metavar="PROPERTY...", help="List of properties to copy from source to destination"),
         Field(min_length=1),
     ],
-    out_file: Annotated[
-        str | None,
-        typer.Option(metavar="OUT", help="Optional output layout file. Will reuse destination if not provided.")
-    ] = None,
+    out_file: OutFileOption = None,
     start: StartPointOption = DEFAULT_START,
     indent: IndentOption = 4,
     log_level: LogLevelOption = "info",
@@ -381,6 +379,25 @@ def layout_copy_properties(
     out_file = out_file or dest_file
     write_layout_tree(out_file, result, indent)
     print(f"Wrote {out_file}")
+    return
+
+
+@app.command("format", short_help="Reformats source file.")
+def layout_format(
+    source_file: SourceFileArg,
+    out_file: OutFileOption = None,
+    start: StartPointOption = DEFAULT_START,
+    indent: IndentOption = 4,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """Write the reformatted source-file to the out-file (or source-file if no out-file provided).
+
+    This is useful for changing the indent, or just sorting elements.
+    """
+    init_logging(log_level)
+    node = layout_tree_with_error_handling(source_file, start=start)
+    write_layout_tree(out_file or source_file, node, indent)
+
     return
 
 
