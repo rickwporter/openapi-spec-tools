@@ -13,7 +13,7 @@ organization-layout-lint: ## Check the organization layout
 	$(uv_run) layout check $(ORGANIZATION_LAYOUT)
 
 organization-missing: ## List organization operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(ORGANIZATION_LAYOUT) $(ORGANIZATION_SPEC)
+	$(uv_run) layout missing $(ORGANIZATION_LAYOUT) $(ORGANIZATION_SPEC)
 
 organization-clean: ## Remove generated organization code
 	rm -rf $(ORGANIZATION_DIR)

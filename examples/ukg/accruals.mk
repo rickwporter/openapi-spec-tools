@@ -13,7 +13,7 @@ accruals-layout-lint: ## Check the accruals layout
 	$(uv_run) layout check $(ACCRUALS_LAYOUT)
 
 accruals-missing: ## List accruals operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(ACCRUALS_LAYOUT) $(ACCRUALS_SPEC)
+	$(uv_run) layout missing $(ACCRUALS_LAYOUT) $(ACCRUALS_SPEC)
 
 accruals-clean: ## Remove generated accruals code
 	rm -rf $(ACCRUALS_DIR)

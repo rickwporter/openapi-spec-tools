@@ -13,7 +13,7 @@ scheduling-layout-lint: ## Check the scheduling layout
 	$(uv_run) layout check $(SCHEDULING_LAYOUT)
 
 scheduling-missing: ## List scheduling operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(SCHEDULING_LAYOUT) $(SCHEDULING_SPEC)
+	$(uv_run) layout missing $(SCHEDULING_LAYOUT) $(SCHEDULING_SPEC)
 
 scheduling-clean: ## Remove generated scheduling code
 	rm -rf $(SCHEDULING_DIR)

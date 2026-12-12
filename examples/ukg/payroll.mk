@@ -13,7 +13,7 @@ payroll-layout-lint: ## Check the payroll layout
 	$(uv_run) layout check $(PAYROLL_LAYOUT)
 
 payroll-missing: ## List payroll operations missing from the layout
-	$(uv_run) cli-gen unreferenced $(PAYROLL_LAYOUT) $(PAYROLL_SPEC)
+	$(uv_run) layout missing $(PAYROLL_LAYOUT) $(PAYROLL_SPEC)
 
 payroll-clean: ## Remove generated payroll code
 	rm -rf $(PAYROLL_DIR)
