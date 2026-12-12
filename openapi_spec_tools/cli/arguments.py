@@ -86,6 +86,15 @@ MaxCountOption = Annotated[
         help="Maximum number of items to get (if any)."
     )
 ]
+MaxDepthOption = Annotated[
+    int,
+    typer.Option(
+        "--depth",
+        "--max-depth",
+        metavar="DEPTH",
+        help="Maximum tree depth to show.",
+    ),
+]
 OpenApiFilenameArgument = Annotated[
     str,
     typer.Argument(metavar=FILENAME, show_default=False, help="OpenAPI specification filename"),

@@ -12,6 +12,7 @@ from openapi_spec_tools.cli.arguments import ConfigFileOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameArgument
 from openapi_spec_tools.cli.arguments import LayoutFilenameOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
+from openapi_spec_tools.cli.arguments import MaxDepthOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import PackageNameOption
 from openapi_spec_tools.cli.arguments import PathPrefixOption
@@ -169,7 +170,7 @@ def show_cli_tree(
         TreeDisplay,
         typer.Option(case_sensitive=False, help="Details to show about tree")
     ] = TreeDisplay.ALL,
-    max_depth: Annotated[int, typer.Option(metavar="DEPTH", help="Maximum tree depth to show")] = 10,
+    max_depth: MaxDepthOption = 10,
     search: Annotated[
         str | None,
         typer.Option(metavar="NEEDLE", help="Only show the tree for items with this needle.")
