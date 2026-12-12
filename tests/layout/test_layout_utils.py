@@ -27,6 +27,9 @@ from openapi_spec_tools.layout.utils import subcommand_missing_properties
 from openapi_spec_tools.layout.utils import subcommand_order
 from openapi_spec_tools.layout.utils import subcommand_references
 from openapi_spec_tools.layout.utils import write_layout
+from tests.constants import DEPRECATED
+from tests.constants import PATHS
+from tests.constants import X_DEPRECATED
 from tests.helpers import asset_filename
 
 OPS = "operations"
@@ -933,3 +936,37 @@ def test_find_unreferenced(layout_file, oas_file, expected_keys):
     oas = open_oas(asset_filename(oas_file))
     unreferenced = find_unreferenced(tree, oas)
     assert set(expected_keys) == unreferenced.keys()
+
+
+def test_find_unreferenced_deprecated():
+    tree = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Manage pets",
+        children=[LayoutNode(command="list", identifier="listPets")],
+    )
+    oas = {
+        PATHS: {
+            "/pets": {
+                "get": {OP_ID: "listPets"},
+                "delete": {OP_ID: "deletePets", DEPRECATED: True},
+            },
+            "/legacy": {
+                "get": {OP_ID: "getLegacy", DEPRECATED: True},
+                "post": {OP_ID: "createLegacy", X_DEPRECATED: "1.2.3"},
+            },
+            "/owners": {
+                "get": {OP_ID: "listOwners"},
+                "delete": {OP_ID: "deleteOwners", X_DEPRECATED: ""},
+            },
+        },
+    }
+
+    assert set(find_unreferenced(tree, oas)) == {"listOwners", "deleteOwners"}
+    assert set(find_unreferenced(tree, oas, include_deprecated=True)) == {
+        "deletePets",
+        "getLegacy",
+        "createLegacy",
+        "listOwners",
+        "deleteOwners",
+    }

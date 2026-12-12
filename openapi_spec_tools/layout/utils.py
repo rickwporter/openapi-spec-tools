@@ -8,6 +8,7 @@ import yaml
 
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import map_operations
+from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout.types import CommandField
 from openapi_spec_tools.layout.types import HardcodedField
 from openapi_spec_tools.layout.types import LayoutNode
@@ -491,8 +492,15 @@ def write_layout(filename: str, node: LayoutNode, indent: int = 4):
         yaml.dump(result, fp, line_break="\n", indent=indent, sort_keys=False)
 
 
-def find_unreferenced(node: LayoutNode, oas: dict[str, Any]) -> dict[str, Any]:
-    """Find the operations in the OAS that are not referenced by the commands."""
+def find_unreferenced(
+    node: LayoutNode,
+    oas: dict[str, Any],
+    include_deprecated: bool = False,
+) -> dict[str, Any]:
+    """Find the operations in the OAS that are not referenced by the commands.
+
+    Deprecated operations are omitted unless ``include_deprecated`` is true.
+    """
     def _find_operations(_node: LayoutNode) -> set[str]:
         """Recursively find all the operations for this node and its children."""
         current = set()
@@ -507,6 +515,6 @@ def find_unreferenced(node: LayoutNode, oas: dict[str, Any]) -> dict[str, Any]:
     return {
         op_id: op_data
         for op_id, op_data in ops.items()
-        if op_id not in referenced
+        if op_id not in referenced and (include_deprecated or not operation_is_deprecated(op_data))
     }
 

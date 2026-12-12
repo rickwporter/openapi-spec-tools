@@ -651,3 +651,92 @@ def test_layout_missing(layout_file, oas_file, full, expected):
         layout_missing(lf_name, asset_filename(oas_file), full_path=full)
         result = mock_stdout.getvalue()
         assert expected == result
+
+
+MISSING_DEPRECATED_SKIPPED = """\
+owners
+  - listOwners
+  - deleteOwners
+
+Found 2 operations in 1 paths
+"""
+
+MISSING_DEPRECATED_INCLUDED = """\
+pets
+  - deletePets
+legacy
+  - getLegacy
+  - createLegacy
+owners
+  - listOwners
+  - deleteOwners
+
+Found 5 operations in 3 paths
+"""
+
+
+def test_layout_missing_deprecated():
+    directory = TemporaryDirectory()
+    layout_file = Path(directory.name) / "layout.yaml"
+    oas_file = Path(directory.name) / "oas.yaml"
+    layout_file.write_text(
+        "main:\n"
+        "  description: Manage pets\n"
+        "  operations:\n"
+        "  - name: list\n"
+        "    operationId: listPets\n",
+        encoding="utf-8",
+    )
+    oas_file.write_text(
+        "openapi: '3.0.0'\n"
+        "info:\n"
+        "  title: Pets\n"
+        "  version: '1'\n"
+        "paths:\n"
+        "  /pets:\n"
+        "    get:\n"
+        "      operationId: listPets\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          description: ok\n"
+        "    delete:\n"
+        "      operationId: deletePets\n"
+        "      deprecated: true\n"
+        "      responses:\n"
+        "        '204':\n"
+        "          description: gone\n"
+        "  /legacy:\n"
+        "    get:\n"
+        "      operationId: getLegacy\n"
+        "      x-deprecated: 1.2.3\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          description: old\n"
+        "    post:\n"
+        "      operationId: createLegacy\n"
+        "      deprecated: true\n"
+        "      responses:\n"
+        "        '201':\n"
+        "          description: created\n"
+        "  /owners:\n"
+        "    get:\n"
+        "      operationId: listOwners\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          description: owners\n"
+        "    delete:\n"
+        "      operationId: deleteOwners\n"
+        "      x-deprecated: ''\n"
+        "      responses:\n"
+        "        '204':\n"
+        "          description: gone\n",
+        encoding="utf-8",
+    )
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_missing(layout_file.as_posix(), oas_file.as_posix())
+        assert MISSING_DEPRECATED_SKIPPED == mock_stdout.getvalue()
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_missing(layout_file.as_posix(), oas_file.as_posix(), include_deprecated=True)
+        assert MISSING_DEPRECATED_INCLUDED == mock_stdout.getvalue()

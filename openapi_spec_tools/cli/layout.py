@@ -219,14 +219,21 @@ def layout_missing(
     openapi_file: OpenApiFilenameArgument,
     start: StartPointOption = DEFAULT_START,
     full_path: Annotated[bool, typer.Option(help="Use full URL path that included variables")] = False,
+    include_deprecated: Annotated[
+        bool,
+        typer.Option(help="Include deprecated operations"),
+    ] = False,
     log_level: LogLevelOption = "info",
 ) -> None:
-    """List OpenAPI operations that the layout does not reference."""
+    """List OpenAPI operations that the layout does not reference.
+
+    Deprecated operations are omitted unless ``--include-deprecated`` is set.
+    """
     init_logging(log_level)
     commands = layout_tree_with_error_handling(filename, start=start)
     oas = open_oas_with_error_handling(openapi_file)
 
-    unreferenced = find_unreferenced(commands, oas)
+    unreferenced = find_unreferenced(commands, oas, include_deprecated=include_deprecated)
     if not unreferenced:
         typer.echo("No unreferenced operations found")
         return
