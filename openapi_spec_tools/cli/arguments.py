@@ -1,6 +1,7 @@
 """typer argument definitions to improve consistency amongst CLI commands."""
 from enum import Enum
 from typing import Annotated
+from typing import Literal
 
 import typer
 from rich_objects import OutputFormat
@@ -27,6 +28,10 @@ class ExpansionType(str, Enum):
     EXPAND = "expand"
     FLATTEN = "flatten"
 
+
+# NOTE: the preferred solution would be to use OutputFormat.JSON.value in JsonOrYaml, but
+#       that causes downstream reportInvalidTypeForm issues.
+JsonOrYaml = Literal["json", "yaml"]
 
 CodeDirectoryOption = Annotated[
     str | None,
@@ -105,6 +110,14 @@ OutputFormatOption = Annotated[
         "--format",
         case_sensitive=False,
         help="Output format style",
+    ),
+]
+OutputFormatJsonYamlOption = Annotated[
+    JsonOrYaml,
+    typer.Option(
+        "--format",
+        case_sensitive=False,
+        help="Style for output",
     ),
 ]
 OutputStyleOption = Annotated[

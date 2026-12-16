@@ -3,12 +3,13 @@
 from typing import Annotated
 
 import typer
-import yaml
 from rich_objects import console_factory
+from rich_objects import display
 
 from openapi_spec_tools.cli.arguments import ExpansionOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
+from openapi_spec_tools.cli.arguments import OutputFormatJsonYamlOption
 from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
@@ -68,6 +69,7 @@ def models_show(
     model_name: ModelNameArgument,
     include_referenced: Annotated[bool, typer.Option("--references", help="Include referenced models")] = False,
     expansion: ExpansionOption = "none",
+    out_fmt: OutputFormatJsonYamlOption = "yaml",
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
@@ -88,8 +90,7 @@ def models_show(
     models = {name: perform_expansion(expansion, schema, components, name) for name, schema in models.items()}
 
     models = remove_dict_prefix(models)
-    console = console_factory()
-    console.print(yaml.dump(models, indent=len(INDENT)))
+    display(models, fmt=out_fmt, indent=len(INDENT))
     return
 
 

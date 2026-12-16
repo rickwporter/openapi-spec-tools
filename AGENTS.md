@@ -42,6 +42,7 @@ This project provides a set of Python utilities for working on OpenAPI specifica
 - Focused testing can be done with `uv run pytest <filename>`.
 - Focused code coverage measurements can be done with `uv run coverage run --branch -m pytest <filename>`
 - When modifying CLI output, make sure it works on Windows with minimal adjustments.
+- When using `typer.CliRunner` in `tests/cli/`, use the `cli_terminal_width_env` fixture.
 
 ## Verification
 
