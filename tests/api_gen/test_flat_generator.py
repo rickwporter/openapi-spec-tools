@@ -66,6 +66,19 @@ def test_function_definition():
     assert 'params = {}' in text
 
 
+def test_function_definition_repeated_parents() -> None:
+    item = LayoutNode(command="subscribe", identifier="createSubscription")
+    uut = FlatApiGenerator(package_name="api_package", oas=open_oas(asset_filename("cyclic_body.yaml")))
+    text = uut.function_definition(item)
+    assert "def create_subscription(" in text
+    assert "profile1 = {}" in text
+    assert "data1 = {}" in text
+    assert 'profile1["name"] = data_attributes_profile_name' in text
+    assert 'profile1["data"] = data1' in text
+    assert 'body["profile"] = profile' in text
+    assert [] == uut.errors
+
+
 def test_function_deprecated():
     oas = open_oas(asset_filename("misc3.yaml"))
     item = LayoutNode(command='sna', identifier='snafooCheck')

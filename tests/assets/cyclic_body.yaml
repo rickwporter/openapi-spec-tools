@@ -1,0 +1,44 @@
+# Body nests the property name "data" inside "data".
+# Body assembly names the inner object data1 and still writes the JSON key data.
+openapi: "3.0.0"
+info:
+  title: Cyclic body
+  version: "1.0.0"
+paths:
+  /subscriptions:
+    post:
+      operationId: createSubscription
+      summary: Create a subscription
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profile:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    id:
+                      type: number
+                data:
+                  type: object
+                  properties:
+                    attributes:
+                      type: object
+                      properties:
+                        profile:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                              description: this is a username silly
+                            blah:
+                              type: string
+                              format: datetime
+                            data:
+                              type: object
+                              properties:
+                                email:
+                                  type: string

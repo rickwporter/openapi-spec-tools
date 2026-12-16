@@ -49,6 +49,7 @@ class OasField(str, Enum):
     X_FIELD = "x-field"
     X_METHOD = "x-method"
     X_PARENTS = "x-parents"
+    X_PARENT_VARS = "x-parent-vars"
     X_PATH = "x-path"
     X_PATH_PARAMS = "x-path-params"
     X_REF = "x-reference"

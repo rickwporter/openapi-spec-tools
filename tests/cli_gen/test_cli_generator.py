@@ -687,6 +687,36 @@ def test_function_definition_forced_single():
     assert 'attachments_edge_color = "green"' in text
 
 
+def test_function_definition_repeated_parents() -> None:
+    oas = open_oas(asset_filename("cyclic_body.yaml"))
+    oas["paths"]["/pets"] = {
+        "get": {OP_ID: "listPets", "summary": "List pets"},
+    }
+    subscribe = LayoutNode(command="subscribe", identifier="createSubscription")
+    listed = LayoutNode(command="list", identifier="listPets")
+    root = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Main",
+        children=[subscribe, listed],
+    )
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+
+    text = uut.function_definition(subscribe)
+    assert 'def create_subscription(' in text
+    assert "profile1 = {}" in text
+    assert "data1 = {}" in text
+    assert 'profile1["name"] = data_attributes_profile_name' in text
+    assert 'profile1["data"] = data1' in text
+    assert 'body["profile"] = profile' in text
+    assert [] == uut.errors
+
+    operations = uut.tree_data(root)["operations"]
+    assert ["subscribe", "list"] == [item["name"] for item in operations]
+    listed_text = uut.function_definition(listed)
+    assert 'def list_pets(' in listed_text
+
+
 def test_function_definition_paged():
     oas = open_oas(asset_filename("pet2.yaml"))
     tree = file_to_tree(asset_filename("layout_pets.yaml"))

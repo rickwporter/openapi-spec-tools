@@ -40,6 +40,7 @@ from tests.constants import TYPE
 from tests.constants import URL
 from tests.constants import X_ENUM
 from tests.constants import X_FIELD
+from tests.constants import X_PARENT_VARS
 from tests.constants import X_PARENTS
 from tests.constants import X_REF
 from tests.helpers import asset_filename
@@ -759,6 +760,80 @@ def test_op_body_formation_forced_single_no_parents() -> None:
     assert text.find('body["id"] = id') < text.find("if body:")
     assert "if body:" in text
     assert "body = [body]  # convert to list" in text
+
+
+def test_parent_lineage_indexes_repeated_names() -> None:
+    uut = BaseGenerator(oas={}, package_name=PKG)
+    body_params = {
+        "name": {TYPE: "string"},
+        "data.email": {X_PARENTS: ["data"]},
+        "data.name": {X_PARENTS: ["data"]},
+        "data.attributes.profile.data.email": {
+            X_PARENTS: ["data", "attributes", "profile", "data"],
+        },
+        "data.attributes.profile.data.attributes.phone": {
+            X_PARENTS: ["data", "attributes", "profile", "data", "attributes"],
+        },
+        "data.relationships.variant.data.id": {
+            X_PARENTS: ["data", "relationships", "variant", "data"],
+        },
+    }
+    uut.parent_lineage(body_params)
+    assert X_PARENT_VARS not in body_params["name"]
+    assert ["data"] == body_params["data.email"][X_PARENT_VARS]
+    assert ["data"] == body_params["data.name"][X_PARENT_VARS]
+    email = body_params["data.attributes.profile.data.email"]
+    assert ["data", "attributes", "profile", "data"] == email[X_PARENTS]
+    assert ["data", "attributes", "profile", "data1"] == email[X_PARENT_VARS]
+    phone = body_params["data.attributes.profile.data.attributes.phone"]
+    assert ["data", "attributes", "profile", "data", "attributes"] == phone[X_PARENTS]
+    assert ["data", "attributes", "profile", "data1", "attributes1"] == phone[X_PARENT_VARS]
+    variant = body_params["data.relationships.variant.data.id"]
+    assert ["data", "relationships", "variant", "data"] == variant[X_PARENTS]
+    assert ["data", "relationships", "variant", "data2"] == variant[X_PARENT_VARS]
+
+
+def test_op_body_formation_repeated_parents() -> None:
+    uut = BaseGenerator(oas=open_oas(asset_filename("cyclic_body.yaml")), package_name=PKG)
+    op = uut.operations["createSubscription"]
+    text = uut.op_body_formation(uut.op_body_settable_properties(op))
+    assert "profile = {}" in text
+    assert "profile1 = {}" in text
+    assert "data = {}" in text
+    assert "data1 = {}" in text
+    assert 'profile["name"] = profile_name' in text
+    assert 'profile1["name"] = data_attributes_profile_name' in text
+    assert 'profile1["blah"] = data_attributes_profile_blah' in text
+    assert 'data1["email"] = data_attributes_profile_data_email' in text
+    assert 'profile1["data"] = data1' in text
+    assert 'attributes["profile"] = profile1' in text
+    assert 'body["profile"] = profile' in text
+    assert 'body["data"] = data' in text
+    assert 'profile["data"]' not in text
+    assert text.find('profile1["data"] = data1') < text.find('body["data"] = data')
+
+    # A second nested ``data`` is ``data2``, and a second ``attributes`` is ``attributes1``.
+    repeated = {
+        "data.attributes.profile.data.email": {
+            X_PARENTS: ["data", "attributes", "profile", "data"],
+            X_FIELD: "email",
+        },
+        "data.attributes.profile.data.attributes.phone": {
+            X_PARENTS: ["data", "attributes", "profile", "data", "attributes"],
+            X_FIELD: "phone",
+        },
+        "data.relationships.variant.data.id": {
+            X_PARENTS: ["data", "relationships", "variant", "data"],
+            X_FIELD: "id",
+        },
+    }
+    text = uut.op_body_formation(repeated)
+    assert "attributes1 = {}" in text
+    assert "data2 = {}" in text
+    assert 'data1["attributes"] = attributes1' in text
+    assert 'variant["data"] = data2' in text
+    assert 'data["relationships"] = relationships' in text
+    assert text.find('data1["attributes"] = attributes1') < text.find('profile["data"] = data1')
 
 
 def test_op_body_formation_depth() -> None:
