@@ -1,14 +1,19 @@
+import json
 from unittest import mock
 
 import pytest
 import typer
+import yaml
+from typer.testing import CliRunner
 
 from openapi_spec_tools.cli.arguments import ExpansionType
+from openapi_spec_tools.cli.models import app as models_app
 from openapi_spec_tools.cli.models import models_list
 from openapi_spec_tools.cli.models import models_operations
 from openapi_spec_tools.cli.models import models_show
 from openapi_spec_tools.cli.models import models_used_by
 from openapi_spec_tools.cli.models import models_uses
+from tests.cli.helpers import plain
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -212,3 +217,36 @@ def test_models_operations_failures() -> None:
         assert err.value.exit_code == 1
         output = mock_stdout.getvalue()
         assert output == f"ERROR: no model '{search}' found\n"
+
+
+@pytest.mark.usefixtures("cli_terminal_width_env")
+def test_models_show_output_format_option() -> None:
+    runner = CliRunner()
+    args = ["show", MISC2_YAML, "Pet"]
+    help_result = runner.invoke(models_app, ["show", "--help"], terminal_width=1000)
+    default = runner.invoke(models_app, args, terminal_width=1000)
+    yaml_result = runner.invoke(models_app, [*args, "--format", "YaMl"], terminal_width=1000)
+    json_result = runner.invoke(models_app, [*args, "--format", "JsOn"], terminal_width=1000)
+    rejected = runner.invoke(models_app, [*args, "--format", "table"], terminal_width=1000)
+
+    assert help_result.exit_code == 0
+    help_text = plain(help_result.stdout)
+    assert "--format" in help_text
+    assert "json|yaml" in help_text
+    assert "Style for output" in help_text
+    assert "[default: yaml]" in help_text
+
+    assert default.exit_code == 0
+    assert yaml_result.exit_code == 0
+    assert json_result.exit_code == 0
+    yaml_text = plain(yaml_result.stdout)
+    json_text = plain(json_result.stdout)
+    assert plain(default.stdout) == yaml_text
+    assert json_text != yaml_text
+    assert yaml.safe_load(yaml_text) == json.loads(json_text)
+
+    assert rejected.exit_code == 2
+    error = plain(f"{rejected.stdout}{rejected.stderr}")
+    assert "Invalid value for '--format'" in error
+    assert "json" in error
+    assert "yaml" in error

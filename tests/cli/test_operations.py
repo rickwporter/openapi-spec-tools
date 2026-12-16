@@ -1,16 +1,21 @@
+import json
 from typing import Any
 from unittest import mock
 
 import pytest
 import typer
+import yaml
+from typer.testing import CliRunner
 
 from openapi_spec_tools.cli.arguments import ExpansionType
+from openapi_spec_tools.cli.operations import app as operations_app
 from openapi_spec_tools.cli.operations import operation_list
 from openapi_spec_tools.cli.operations import operation_models
 from openapi_spec_tools.cli.operations import operation_request_body
 from openapi_spec_tools.cli.operations import operation_response_body
 from openapi_spec_tools.cli.operations import operation_show
 from openapi_spec_tools.cli.operations import operations_parameters
+from tests.cli.helpers import plain
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -221,8 +226,7 @@ def printed_schema(title: str, schema: str) -> str:
     """Match body output, including the indent the command adds after the final newline."""
     if not schema.endswith("\n"):
         schema += "\n"
-    body = "    " + schema.replace("\n", "\n    ")
-    return f"{title}\n{body}\n"
+    return f"{title}\n{schema}\n"
 
 
 WIDGET_EXPANDED = """\
@@ -653,3 +657,55 @@ def test_operations_parameters_failure() -> None:
         operations_parameters(PET2_YAML, "missingOp")
     assert err.value.exit_code == 1
     assert mock_stdout.getvalue() == "ERROR: failed to find missingOp\n"
+
+
+def _load_display(stdout: str, titled: bool) -> Any:
+    """Return the structured document printed after an optional title line."""
+    text = plain(stdout)
+    if titled:
+        text = text.split("\n", 1)[1]
+    body = text.strip()
+    if body.startswith("{") or body.startswith("["):
+        return json.loads(body)
+    return yaml.safe_load(body)
+
+
+@pytest.mark.parametrize(
+    ["command", "args", "titled"],
+    [
+        pytest.param("show", [PET2_YAML, "listPets"], False, id="show"),
+        pytest.param("parameters", [PET2_YAML, "listPets"], True, id="parameters"),
+        pytest.param("request", [BODY_YAML, "firstStandard"], True, id="request"),
+        pytest.param("response", [BODY_YAML, "multiType"], True, id="response"),
+    ],
+)
+@pytest.mark.usefixtures("cli_terminal_width_env")
+def test_output_format_json_yaml_option(command: str, args: list[str], titled: bool) -> None:
+    runner = CliRunner()
+    help_result = runner.invoke(operations_app, [command, "--help"], terminal_width=1000)
+    default = runner.invoke(operations_app, [command, *args], terminal_width=1000)
+    yaml_result = runner.invoke(operations_app, [command, *args, "--format", "YaMl"], terminal_width=1000)
+    json_result = runner.invoke(operations_app, [command, *args, "--format", "JsOn"], terminal_width=1000)
+    rejected = runner.invoke(operations_app, [command, *args, "--format", "table"], terminal_width=1000)
+
+    assert help_result.exit_code == 0
+    help_text = plain(help_result.stdout)
+    assert "--format" in help_text
+    assert "json|yaml" in help_text
+    assert "Style for output" in help_text
+    assert "[default: yaml]" in help_text
+
+    assert default.exit_code == 0
+    assert yaml_result.exit_code == 0
+    assert json_result.exit_code == 0
+    yaml_text = plain(yaml_result.stdout)
+    json_text = plain(json_result.stdout)
+    assert plain(default.stdout) == yaml_text
+    assert json_text != yaml_text
+    assert _load_display(yaml_text, titled) == _load_display(json_text, titled)
+
+    assert rejected.exit_code == 2
+    error = plain(f"{rejected.stdout}{rejected.stderr}")
+    assert "Invalid value for '--format'" in error
+    assert "json" in error
+    assert "yaml" in error

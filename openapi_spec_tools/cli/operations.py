@@ -3,12 +3,13 @@
 from typing import Annotated
 
 import typer
-import yaml
 from rich_objects import console_factory
+from rich_objects import display
 
 from openapi_spec_tools.cli.arguments import ExpansionOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
+from openapi_spec_tools.cli.arguments import OutputFormatJsonYamlOption
 from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
@@ -65,6 +66,7 @@ def operation_list(
 def operation_show(
     filename: OpenApiFilenameArgument,
     operation_name: OperationNameArgument,
+    out_fmt: OutputFormatJsonYamlOption = "yaml",
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
@@ -83,8 +85,7 @@ def operation_show(
         inner["params"] = path_params
     inner[method] = operation
 
-    console = console_factory()
-    console.print(yaml.dump({path: inner}, indent=len(INDENT)))
+    display({path: inner}, fmt=out_fmt, indent=len(INDENT))
     return
 
 
@@ -123,6 +124,7 @@ def operations_parameters(
     filename: OpenApiFilenameArgument,
     operation_name: OperationNameArgument,
     expansion: ExpansionOption = "none",
+    out_fmt: OutputFormatJsonYamlOption = "yaml",
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
@@ -145,11 +147,8 @@ def operations_parameters(
 
     components = spec.get(OasField.COMPONENTS, {})
     params = [perform_expansion(expansion, item, components, None) for item in params]
-
-    title = f"Found {operation_name} parameters:"
-    text = INDENT + yaml.dump(params, indent=len(INDENT)).replace("\n", "\n" + INDENT)
-    console.print(title)
-    console.print(text)
+    console.print(f"Found {operation_name} parameters:")
+    display(params, fmt=out_fmt, indent=len(INDENT), console=console)
     return
 
 
@@ -159,6 +158,7 @@ def operation_request_body(
     operation_name: OperationNameArgument,
     expansion: ExpansionOption = "none",
     content_type: ContentTypeOption = None,
+    out_fmt: OutputFormatJsonYamlOption = "yaml",
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
@@ -194,10 +194,9 @@ def operation_request_body(
 
     required = "required " if body.get(OasField.REQUIRED, False) else ""
     title = f"Found {operation_name} {required}request-body ({content_type}):"
-    text = INDENT + yaml.dump(found, indent=len(INDENT)).replace("\n", "\n" + INDENT)
     console = console_factory()
     console.print(title)
-    console.print(text)
+    display(found, fmt=out_fmt, indent=len(INDENT), console=console)
     return
 
 
@@ -215,6 +214,7 @@ def operation_response_body(
             help="Specific response code. Unspecified looks for first 2xx response",
         ),
     ] = None,
+    out_fmt: OutputFormatJsonYamlOption = "yaml",
     log_level: LogLevelOption = "info",
 ) -> None:
     init_logging(log_level)
@@ -268,8 +268,7 @@ def operation_response_body(
     found_schema = perform_expansion(expansion, found_schema, components, None)
 
     title = f"Found {operation_name} {found_code} response{found_type}:"
-    text = INDENT + yaml.dump(found_schema, indent=len(INDENT)).replace("\n", "\n" + INDENT)
     console = console_factory()
     console.print(title)
-    console.print(text)
+    display(found_schema, fmt=out_fmt, indent=len(INDENT), console=console)
     return
