@@ -793,6 +793,30 @@ def test_parent_lineage_indexes_repeated_names() -> None:
     assert ["data", "relationships", "variant", "data2"] == variant[X_PARENT_VARS]
 
 
+def test_op_body_formation_nested_body_name() -> None:
+    # A property named body must not share the payload variable, or stitching never finishes.
+    uut = BaseGenerator(oas={}, package_name=PKG)
+    body_params = {
+        "data.attributes.body.background_color": {
+            X_PARENTS: ["data", "attributes", "body"],
+            X_FIELD: "background_color",
+        },
+        "data.attributes.body.text.color": {
+            X_PARENTS: ["data", "attributes", "body", "text"],
+            X_FIELD: "color",
+        },
+    }
+    text = uut.op_body_formation(body_params)
+    assert "body1 = {}" in text
+    assert 'body1["background_color"] = data_attributes_body_background_color' in text
+    assert 'text["color"] = data_attributes_body_text_color' in text
+    assert 'body1["text"] = text' in text
+    assert 'attributes["body"] = body1' in text
+    assert 'body["data"] = data' in text
+    assert text.find('body1["text"] = text') < text.find('attributes["body"] = body1')
+    assert text.find('attributes["body"] = body1') < text.find('body["data"] = data')
+
+
 def test_op_body_formation_repeated_parents() -> None:
     uut = BaseGenerator(oas=open_oas(asset_filename("cyclic_body.yaml")), package_name=PKG)
     op = uut.operations["createSubscription"]

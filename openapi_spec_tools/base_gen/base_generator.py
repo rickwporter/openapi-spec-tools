@@ -595,9 +595,13 @@ class BaseGenerator:
         ``x-parents`` is the JSON key at each level. ``x-parent-vars`` is the variable that
         holds that object. A repeated name is indexed, so ``[data, attributes, profile, data]``
         is stored as ``[data, attributes, profile, data1]`` and ``data1`` still writes ``data``.
+        The payload variable ``body`` is reserved the same way, so a nested object named
+        ``body`` is stored as ``body1``.
         """
         assigned: dict[tuple[str, ...], str] = {}
-        used: set[str] = set()
+        # ``op_body_formation`` always names the payload ``body``. Reserving that name keeps a
+        # nested object with the same name from sharing the payload's stitch-graph node.
+        used: set[str] = {self.variable_name("body")}
         for prop_data in body_params.values():
             parents = tuple(prop_data.get(OasField.X_PARENTS) or [])
             if not parents:
