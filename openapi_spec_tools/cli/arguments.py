@@ -29,7 +29,7 @@ class ExpansionType(str, Enum):
     FLATTEN = "flatten"
 
 
-# NOTE: the preferred solution would be to use OutputFormat.JSON.value in JsonOrYaml, but 
+# NOTE: the preferred solution would be to use OutputFormat.JSON.value in JsonOrYaml, but
 #       that causes downstream reportInvalidTypeForm issues.
 JsonOrYaml = Literal["json", "yaml"]
 
