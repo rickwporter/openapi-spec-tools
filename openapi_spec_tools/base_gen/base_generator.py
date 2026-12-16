@@ -795,8 +795,11 @@ class BaseGenerator:
             value = quoted(str(v)) if enum_type == "str" else maybe_quoted(v)
             declarations.append(f"{item_name} = {value}")
 
+        # class name(bool, Enum) is not acceptable, so just leave out the type
+        enum_args = f"{enum_type}, Enum" if enum_type and enum_type != "bool" else "Enum"
+
         # NOTE: the noqa is due to potentially same definition ahead of multiple functions
-        return f"class {name}({enum_type}, Enum):  # noqa: F811{SEP1}{SEP1.join(declarations)}{NL * 2}"
+        return f"class {name}({enum_args}):  # noqa: F811{SEP1}{SEP1.join(declarations)}{NL * 2}"
 
     def enum_definitions(
         self,
