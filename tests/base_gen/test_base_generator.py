@@ -955,6 +955,11 @@ class Version(str, Enum):  # noqa: F811
     VALUE_EMPTY = ""
 
 """
+BOOL_ENUM = """\
+class NewBug(Enum):  # noqa: F811
+    VALUE_TRUE = True
+
+"""
 
 SIMPLE_PARAM = {
     TYPE: "string",
@@ -1007,6 +1012,7 @@ def test_update_enum(prop: dict[str, Any], expected: dict[str, Any]) -> None:
             LEADING_NUMBER_ENUM,
             id="leading-number",
         ),
+        pytest.param("NewBug", "bool", [True], BOOL_ENUM, id="bool"),
     ]
 )
 def test_enum_declaration(name, enum_type, values, expected):
