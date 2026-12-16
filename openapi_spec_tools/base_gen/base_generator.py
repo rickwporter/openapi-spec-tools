@@ -579,10 +579,58 @@ class BaseGenerator:
             return ""
         return f', content_type="{content_type}"'
 
+    def _fresh_variable_name(self, base: str, used: set[str]) -> str:
+        """Return ``base``, or ``base`` plus an index when that variable is taken."""
+        candidate = base
+        index = 0
+        while self.variable_name(candidate) in used:
+            index += 1
+            candidate = f"{base}{index}"
+        used.add(self.variable_name(candidate))
+        return candidate
+
+    def parent_lineage(self, body_params: dict[str, Any]) -> None:
+        """Record each property's parent variables on the property.
+
+        ``x-parents`` is the JSON key at each level. ``x-parent-vars`` is the variable that
+        holds that object. A repeated name is indexed, so ``[data, attributes, profile, data]``
+        is stored as ``[data, attributes, profile, data1]`` and ``data1`` still writes ``data``.
+        """
+        assigned: dict[tuple[str, ...], str] = {}
+        used: set[str] = set()
+        for prop_data in body_params.values():
+            parents = tuple(prop_data.get(OasField.X_PARENTS) or [])
+            if not parents:
+                continue
+
+            variables: list[str] = []
+            for index, name in enumerate(parents):
+                path = parents[: index + 1]
+                var = assigned.get(path)
+                if var is None:
+                    var = self._fresh_variable_name(str(name), used)
+                    assigned[path] = var
+                variables.append(var)
+            prop_data[OasField.X_PARENT_VARS.value] = variables
+
     def op_body_formation(self, body_params: dict[str, Any]) -> str:
-        """Create body parameter and poulates it when there are body paramters."""
+        """Create body parameter and populates it when there are body parameters."""
         if not body_params:
             return ""
+
+        self.parent_lineage(body_params)
+        # parent variable -> [(child variable, json key), ...]
+        depends: dict[str, list[tuple[str, str]]] = {}
+        for prop_data in body_params.values():
+            parents = prop_data.get(OasField.X_PARENTS) or []
+            variables = prop_data.get(OasField.X_PARENT_VARS) or []
+            prev = "body"
+            for json_key, var in zip(parents, variables, strict=True):
+                items = depends.setdefault(prev, [])
+                child = (var, str(json_key))
+                if child not in items:
+                    items.append(child)
+                prev = var
 
         # initialize all "parent" objects
         lines = ["body = {}"]
@@ -590,22 +638,19 @@ class BaseGenerator:
         forced_single = set()
         # The body schema itself is a list of one complex item.
         body_forced_single = False
-        lineage = []
         for prop_data in body_params.values():
-            parents = prop_data.get(OasField.X_PARENTS, [])
-            if parents and parents not in lineage:
-                lineage.append(parents)
+            variables = prop_data.get(OasField.X_PARENT_VARS) or []
 
             if prop_data.get(OasField.X_SINGLE):
-                if parents:
-                    forced_single.add(parents[-1])
+                if variables:
+                    forced_single.add(variables[-1])
                 else:
                     body_forced_single = True
 
-            for parent in parents:
-                if parent not in found:
-                    lines.append(f"{self.variable_name(parent)} = {{}}")
-                    found.add(parent)
+            for var in variables:
+                if var not in found:
+                    lines.append(f"{self.variable_name(var)} = {{}}")
+                    found.add(var)
 
         for prop_name, prop_data in body_params.items():
             var_name = self.variable_name(prop_name)
@@ -620,9 +665,9 @@ class BaseGenerator:
 
             obj_name = "body"
             field = prop_data.get(OasField.X_FIELD) or prop_name
-            parents = prop_data.get(OasField.X_PARENTS)
-            if parents:
-                obj_name = self.variable_name(parents[-1])
+            variables = prop_data.get(OasField.X_PARENT_VARS) or []
+            if variables:
+                obj_name = self.variable_name(variables[-1])
             if prop_data.get(OasField.REQUIRED):
                 lines.append(f'{obj_name}["{field}"] = {var_name}')
             else:
@@ -631,30 +676,21 @@ class BaseGenerator:
                     lines.append(f'    _l.logger().warning("{dep_msg}")')
                 lines.append(f'    {obj_name}["{field}"] = {var_name}')
 
-        if lineage:
+        if depends:
             lines.append('# stitch together the sub-objects')
-            depends = {}  # name to set of items
-            for parents in lineage:
-                prev = "body"
-                for curr in parents:
-                    items = depends.setdefault(prev, [])
-                    if curr not in items:
-                        items.append(curr)
-                    prev = curr
-
             while depends:
                 # this walks the tree backwards, so sub-objects get populated before
                 # being checked if there's data in them
                 removal = set()
                 for parent, dependents in depends.items():
                     # look for a parent whose's dependents don't have any dependents
-                    if all(d not in depends for d in dependents):
-                        for child in dependents:
-                            rval = self.variable_name(child)
-                            if child in forced_single:
+                    if all(var not in depends for var, _json_key in dependents):
+                        for var, json_key in dependents:
+                            rval = self.variable_name(var)
+                            if var in forced_single:
                                 rval = f"[{rval}]  # convert to list"
-                            lines.append(f'if {self.variable_name(child)}:')
-                            lines.append(f'    {self.variable_name(parent)}["{child}"] = {rval}')
+                            lines.append(f'if {self.variable_name(var)}:')
+                            lines.append(f'    {self.variable_name(parent)}["{json_key}"] = {rval}')
                         removal.add(parent)
 
                 # remove items that were processed

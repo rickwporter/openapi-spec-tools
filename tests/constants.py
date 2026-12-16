@@ -50,6 +50,7 @@ X_DEPRECATED = OasField.X_DEPRECATED.value
 X_ENUM = OasField.X_ENUM.value
 X_FIELD = OasField.X_FIELD.value
 X_METHOD = OasField.X_METHOD.value
+X_PARENT_VARS = OasField.X_PARENT_VARS.value
 X_PARENTS = OasField.X_PARENTS.value
 X_PATH = OasField.X_PATH.value
 X_PATH_PARAMS = OasField.X_PATH_PARAMS.value
