@@ -26,7 +26,7 @@ wheel: ## Build the wheel package that is installable
 install: ## Install the package
 	uv sync
 
-all: install gen lint ## Perform a full cycle
+all: suggest layout-update gen lint install ## Perform a full cycle
 	$(uv_run) figma --help
 
 clean: cli-clean ## Remove build artifacts
