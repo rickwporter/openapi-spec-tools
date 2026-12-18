@@ -158,8 +158,6 @@ teams:
         pagination:
             itemStart: after
             pageSize: page_size
-    -   name: webhooks
-        operationId: getTeamWebhooks
 webhooks:
     description: Manage webhooks
     operations:
