@@ -498,6 +498,24 @@ def test_parse_with_hardcoded(name, expected) -> None:
             "sna",
             {
                 OPS: [
+                    {NAME: "foo", OP_ID: "op1", "hiddenOperation": True},
+                    {NAME: "bar", OP_ID: "op2", "hiddenOperation": False},
+                ],
+            },
+            LayoutNode(
+                command="sna",
+                identifier="sna",
+                children=[
+                    LayoutNode(command="foo", description="", identifier="op1", hidden_op=True),
+                    LayoutNode(command="bar", description="", identifier="op2"),
+                ],
+            ),
+            id="hidden-op",
+        ),
+        pytest.param(
+            "sna",
+            {
+                OPS: [
                     {NAME: "foo", SUB_ID: "sub1"}, {NAME: "bar", SUB_ID: "sub2"}
                 ],
             },
@@ -846,6 +864,7 @@ def test_layout_node_to_dict():
                 identifier="more_ops",
                 bugs=["mosquito", "spider"],
                 hidden_fields=["peekaboo"],
+                hidden_op=True,
                 summary_fields=["brief", "short"],
                 allowed_fields=["a", "b", "c"],
                 display_columns=["west", "east"]
@@ -879,6 +898,7 @@ def test_layout_node_to_dict():
                     "name": "child3",
                     "operationId": "more_ops",
                     "bugIds": ["mosquito", "spider"],
+                    "hiddenOperation": True,
                     "allowedFields": ["a", "b", "c"],
                     "hiddenFields": ["peekaboo"],
                     "summaryFields": ["brief", "short"],

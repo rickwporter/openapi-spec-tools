@@ -62,6 +62,9 @@ def test_app_definition():
     uut = CliGenerator(package_name="cli_package", oas=oas)
     text = uut.app_definition(tree)
     assert 'app = typer.Typer(no_args_is_help=True, help="Pet management application")' in text
+    tree.hidden_op = True
+    hidden_text = uut.app_definition(tree)
+    assert 'app = typer.Typer(no_args_is_help=True, hidden=True, help="Pet management application")' in hidden_text
     for name, command in {
         "pets": "pet",
         "owners": "owners",
@@ -743,6 +746,19 @@ def test_function_definition_paged():
         in text
     )
     assert 'data = _r.depaginate(page_info, url, headers=headers, params=params, timeout=_api_timeout)' in text
+
+
+def test_function_hidden_op():
+    oas = open_oas(asset_filename("pet2.yaml"))
+    tree = file_to_tree(asset_filename("layout_pets.yaml"))
+    item = tree.find("list")
+    item.hidden_op = True
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+    text = uut.function_definition(item)
+
+    assert '@app.command("list", hidden=True, short_help="List all pets")' in text
+    assert 'def list_pets(' in text
+    assert "_l.get_logger().warning" not in text
 
 
 def test_function_deprecated():

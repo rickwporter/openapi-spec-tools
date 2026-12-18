@@ -126,6 +126,7 @@ def parse_layout_operation(data: dict[str, Any], identifier: str, command: str, 
     """Convert a leaf node into a LayoutNode."""
     summary_fields = field_to_list(item, OperationField.SUMMARY_FIELDS)
     hidden_fields = field_to_list(item, OperationField.HIDDEN_FIELDS)
+    hidden_op = bool(item.get(OperationField.HIDDEN_OP, False))
     allowed_fields = field_to_list(item, OperationField.ALLOWED_FIELDS)
     columns = field_to_list(item, OperationField.COLUMNS)
     pagination = parse_pagination(item.get(OperationField.PAGINATION))
@@ -142,6 +143,7 @@ def parse_layout_operation(data: dict[str, Any], identifier: str, command: str, 
         bugs=bugs,
         summary_fields=summary_fields,
         hidden_fields=hidden_fields,
+        hidden_op=hidden_op,
         allowed_fields=allowed_fields,
         display_columns=columns,
         extra=extra,
@@ -428,35 +430,42 @@ def reference_to_dict(reference: ReferenceSubcommand) -> dict[str, Any]:
     }
 
 
+def _operation_data(child: LayoutNode) -> dict[str, Any]:
+    """Convert one child node into a layout operation mapping."""
+    flavor = OperationField.OP_ID.value if not child.children else OperationField.SUB_ID.value
+    op_data = {
+        OperationField.NAME.value: child.command,
+    }
+    if not child.reference:
+        op_data[flavor] = child.identifier
+    if child.ignore:
+        op_data[OperationField.IGNORE.value] = True
+    if child.bugs:
+        op_data[CommandField.BUG_IDS.value] = child.bugs
+    if child.allowed_fields:
+        op_data[OperationField.ALLOWED_FIELDS.value] = child.allowed_fields
+    if child.hidden_op:
+        op_data[OperationField.HIDDEN_OP.value] = True
+    if child.hidden_fields:
+        op_data[OperationField.HIDDEN_FIELDS.value] = child.hidden_fields
+    if child.summary_fields:
+        op_data[OperationField.SUMMARY_FIELDS.value] = child.summary_fields
+    if child.display_columns:
+        op_data[OperationField.COLUMNS.value] = child.display_columns
+    if child.pagination:
+        op_data[OperationField.PAGINATION.value] = pagination_to_dict(child.pagination)
+    if child.reference:
+        op_data[OperationField.REFERENCE.value] = reference_to_dict(child.reference)
+    if child.hardcoded:
+        op_data[OperationField.HARDCODED.value] = dict(sorted(child.hardcoded.items()))
+    return op_data
+
+
 def layout_node_to_dict(node: LayoutNode) -> dict[str, Any]:
     """Convert LayoutNode to a dictionary for output."""
     operations = []
     for child in sorted(node.children, key=lambda x: x.command):
-        flavor = OperationField.OP_ID.value if not child.children else OperationField.SUB_ID.value
-        op_data = {
-            OperationField.NAME.value: child.command,
-        }
-        if not child.reference:
-            op_data[flavor] = child.identifier
-        if child.ignore:
-            op_data[OperationField.IGNORE.value] = True
-        if child.bugs:
-            op_data[CommandField.BUG_IDS.value] = child.bugs
-        if child.allowed_fields:
-            op_data[OperationField.ALLOWED_FIELDS.value] = child.allowed_fields
-        if child.hidden_fields:
-            op_data[OperationField.HIDDEN_FIELDS.value] = child.hidden_fields
-        if child.summary_fields:
-            op_data[OperationField.SUMMARY_FIELDS.value] = child.summary_fields
-        if child.display_columns:
-            op_data[OperationField.COLUMNS.value] = child.display_columns
-        if child.pagination:
-            op_data[OperationField.PAGINATION.value] = pagination_to_dict(child.pagination)
-        if child.reference:
-            op_data[OperationField.REFERENCE.value] = reference_to_dict(child.reference)
-        if child.hardcoded:
-            op_data[OperationField.HARDCODED.value] = dict(sorted(child.hardcoded.items()))
-        operations.append(op_data)
+        operations.append(_operation_data(child))
 
     result = {
         node.identifier: {
