@@ -518,3 +518,43 @@ def find_unreferenced(
         if op_id not in referenced and (include_deprecated or not operation_is_deprecated(op_data))
     }
 
+
+def remove_deprecated(node: LayoutNode, oas: dict[str, Any]) -> tuple[LayoutNode, list[str]]:
+    """Remove nodes whose OpenAPI operation is deprecated.
+
+    A leaf is removed when its identifier is an operation with ``deprecated: true`` or a set
+    ``x-deprecated`` value. Command groups left without children are removed. The root is kept.
+    Operations missing from the specification stay in the layout.
+
+    Returns the updated tree and the removed operation ids, in tree order.
+    """
+    operations = map_operations(oas.get(OasField.PATHS))
+    removed: list[str] = []
+
+    def _prune(current: LayoutNode) -> LayoutNode:
+        """Return ``current`` without deprecated operations or empty command groups."""
+        kept: list[LayoutNode] = []
+        for child in current.children:
+            if child.children:
+                pruned = _prune(child)
+                if pruned.children:
+                    kept.append(pruned)
+                continue
+
+            if child.reference:
+                kept.append(child)
+                continue
+
+            op_data = operations.get(child.identifier)
+            if op_data and operation_is_deprecated(op_data):
+                removed.append(child.identifier)
+                continue
+
+            kept.append(child)
+
+        if kept == current.children:
+            return current
+        return current.model_copy(update={"children": kept})
+
+    return _prune(node), removed
+

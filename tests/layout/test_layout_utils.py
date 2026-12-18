@@ -22,6 +22,7 @@ from openapi_spec_tools.layout.utils import parse_layout_command
 from openapi_spec_tools.layout.utils import parse_pagination
 from openapi_spec_tools.layout.utils import parse_to_tree
 from openapi_spec_tools.layout.utils import path_to_parts
+from openapi_spec_tools.layout.utils import remove_deprecated
 from openapi_spec_tools.layout.utils import subcommand_extra_properties
 from openapi_spec_tools.layout.utils import subcommand_missing_properties
 from openapi_spec_tools.layout.utils import subcommand_order
@@ -970,3 +971,118 @@ def test_find_unreferenced_deprecated():
         "listOwners",
         "deleteOwners",
     }
+
+
+def test_remove_deprecated_unchanged():
+    child = LayoutNode(command="list", identifier="listPets")
+    group = LayoutNode(command="pets", identifier="pets", description="Pets", children=[child])
+    node = LayoutNode(command="main", identifier="main", children=[group])
+    oas = {PATHS: {"/pets": {"get": {OP_ID: "listPets"}}}}
+
+    updated, removed = remove_deprecated(node, oas)
+
+    assert updated is node
+    assert removed == []
+    assert group.children == [child]
+
+
+def test_remove_deprecated():
+    list_pets = LayoutNode(
+        command="list",
+        identifier="listPets",
+        pagination=PaginationNames(page_size="limit"),
+    )
+    node = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Manage pets",
+        children=[
+            list_pets,
+            LayoutNode(command="delete", identifier="deletePets", ignore=True, bugs=["bug-1"]),
+            LayoutNode(command="gone", identifier="notInSpec"),
+            LayoutNode(command="empty", identifier="unused"),
+            LayoutNode(command="ext", identifier="deletePets", reference=ReferenceSubcommand(package="other.pkg")),
+            LayoutNode(
+                command="pets",
+                identifier="deletePets",
+                description="Pets",
+                children=[
+                    LayoutNode(command="show", identifier="showPet"),
+                    LayoutNode(command="old", identifier="oldPet"),
+                ],
+            ),
+            LayoutNode(
+                command="legacy",
+                identifier="legacy",
+                description="Old commands",
+                children=[
+                    LayoutNode(command="get", identifier="getLegacy"),
+                    LayoutNode(command="create", identifier="createLegacy"),
+                    LayoutNode(
+                        command="archive",
+                        identifier="archive",
+                        children=[LayoutNode(command="also", identifier="alsoOld")],
+                    ),
+                ],
+            ),
+            LayoutNode(
+                command="owners",
+                identifier="owners",
+                children=[LayoutNode(command="list", identifier="listOwners")],
+            ),
+        ],
+    )
+    original_ids = [child.identifier for child in node.children]
+    oas = {
+        PATHS: {
+            "/pets": {
+                "get": {OP_ID: "listPets"},
+                "delete": {OP_ID: "deletePets", DEPRECATED: True},
+            },
+            "/pets/{petId}": {
+                "get": {OP_ID: "showPet"},
+                "delete": {OP_ID: "oldPet", X_DEPRECATED: "1.2.3"},
+            },
+            "/legacy": {
+                "get": {OP_ID: "getLegacy", DEPRECATED: True},
+                "post": {OP_ID: "createLegacy", X_DEPRECATED: "2.0"},
+                "delete": {OP_ID: "alsoOld", DEPRECATED: True},
+            },
+            "/owners": {
+                "get": {OP_ID: "listOwners", X_DEPRECATED: ""},
+            },
+        },
+    }
+
+    updated, removed = remove_deprecated(node, oas)
+
+    assert removed == ["deletePets", "oldPet", "getLegacy", "createLegacy", "alsoOld"]
+    assert updated is not node
+    assert updated.description == "Manage pets"
+    assert [child.identifier for child in node.children] == original_ids
+    assert [child.command for child in updated.children] == ["list", "gone", "empty", "ext", "pets", "owners"]
+    assert updated.children[0].pagination.page_size == "limit"
+    assert updated.find("pets").description == "Pets"
+    assert [child.identifier for child in updated.find("pets").children] == ["showPet"]
+    assert updated.find("legacy") is None
+    assert updated.find("archive") is None
+    assert [child.identifier for child in updated.find("owners").children] == ["listOwners"]
+    assert updated.find("ext").reference.package == "other.pkg"
+
+
+def test_remove_deprecated_clears_root_children():
+    node = LayoutNode(
+        command="main",
+        identifier="main",
+        description="Manage pets",
+        children=[LayoutNode(command="delete", identifier="deletePets")],
+    )
+    oas = {PATHS: {"/pets": {"delete": {OP_ID: "deletePets", DEPRECATED: True}}}}
+
+    updated, removed = remove_deprecated(node, oas)
+
+    assert removed == ["deletePets"]
+    assert updated.children == []
+    assert updated.description == "Manage pets"
+    assert updated is not node
+    assert node.children

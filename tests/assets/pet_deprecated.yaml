@@ -1,0 +1,42 @@
+openapi: "3.0.0"
+info:
+  title: Pets
+  version: "1"
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      responses:
+        "200":
+          description: ok
+    delete:
+      operationId: deletePets
+      deprecated: true
+      responses:
+        "204":
+          description: gone
+  /legacy:
+    get:
+      operationId: getLegacy
+      x-deprecated: 1.2.3
+      responses:
+        "200":
+          description: old
+    post:
+      operationId: createLegacy
+      deprecated: true
+      responses:
+        "201":
+          description: created
+  /owners:
+    get:
+      operationId: listOwners
+      responses:
+        "200":
+          description: owners
+    delete:
+      operationId: deleteOwners
+      x-deprecated: ""
+      responses:
+        "204":
+          description: gone
