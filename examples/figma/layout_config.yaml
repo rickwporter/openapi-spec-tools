@@ -1,0 +1,5 @@
+prefixes:
+- /v1
+- /v2
+item_start_params: after
+page_size_params: page_size

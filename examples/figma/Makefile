@@ -7,6 +7,7 @@ help: ## This message
 
 
 LAYOUT_FILE := layout.yaml
+LAYOUT_CONFIG := layout_config.yaml
 SUGGESTED_FILE := suggested.yaml
 OPENAPI_SPEC := openapi.yaml
 PROJECT_DIRECTORY := .
@@ -25,7 +26,7 @@ wheel: ## Build the wheel package that is installable
 install: ## Install the package
 	uv sync
 
-all: install gen lint ## Perform a full cycle
+all: suggest layout-update gen lint install ## Perform a full cycle
 	$(uv_run) figma --help
 
 clean: cli-clean ## Remove build artifacts
@@ -39,10 +40,10 @@ layout-lint:  ## Check the layout file format
 	$(uv_run) layout check $(LAYOUT_FILE)
 
 suggest: ## Generates the suggested layout for OAS
-	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE)
+	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --config $(LAYOUT_CONFIG)
 
 layout-update: ## Suggest using updates to the hand tailored spec
-	$(uv_run) layout suggest $(OPENAPI_SPEC) $(LAYOUT_FILE) --update
+	$(uv_run) layout copy-ops $(SUGGESTED_FILE) $(LAYOUT_FILE)
 
 gen: cli-regen ## Regenerates CLI code
 
