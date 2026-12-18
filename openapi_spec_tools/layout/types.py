@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any
-from typing import Optional
 
 from pydantic import BaseModel
 from pydantic import Field
@@ -127,7 +126,7 @@ class LayoutNode(BaseModel):
     bugs: list[str] = Field(default_factory=list)
     summary_fields: list[str] = Field(default_factory=list)
     extra: dict[str, Any] = Field(default_factory=dict)
-    children: list["LayoutNode"] = Field(default_factory=list)
+    children: list[LayoutNode] = Field(default_factory=list)
     pagination: PaginationNames | None = None
     reference: ReferenceSubcommand | None = None
     hidden_fields: list[str] = Field(default_factory=list)
@@ -173,28 +172,28 @@ class LayoutNode(BaseModel):
 
         return all(c.skip_generation() for c in self.children)
 
-    def subcommands(self, include_all: bool = False) -> list["LayoutNode"]:
+    def subcommands(self, include_all: bool = False) -> list[LayoutNode]:
         """List of LayoutNodes that have children."""
         return [
             n for n in self.children
             if n.children and not n.reference and (include_all or not n.skip_generation())
         ]
 
-    def operations(self, include_all: bool = False) -> list["LayoutNode"]:
+    def operations(self, include_all: bool = False) -> list[LayoutNode]:
         """List of LayoutNodes without any children."""
         return [
             n for n in self.children
             if not n.children and not n.reference and (include_all or not n.skip_generation())
         ]
 
-    def references(self, include_all: bool = False) -> list["LayoutNode"]:
+    def references(self, include_all: bool = False) -> list[LayoutNode]:
         """List of LayoutNodes with manual configuration."""
         return [
             n for n in self.children
             if n.reference and (include_all or not n.skip_generation())
         ]
 
-    def find(self, *args) -> Optional["LayoutNode"]:
+    def find(self, *args) -> LayoutNode | None:
         """Search for the provided commands."""
         if not args:
             return None
