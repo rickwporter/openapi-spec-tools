@@ -149,6 +149,7 @@ def test_node_display(node, args, expected):
                 'extra': {},
                 'hardcoded': {},
                 'hidden_fields': [],
+                'hidden_op': False,
                 'identifier': 'foo',
                 'ignore': None,
                 'pagination': None,

@@ -142,8 +142,11 @@ from {self.package_name} import _requests as _r
 
     def app_definition(self, node: LayoutNode) -> str:
         """Get the main typer application/start point, and "overhead" of dealing with children."""
+        hidden = ""
+        if node.hidden_op:
+            hidden = ", hidden=True"
         result = f"""
-app = typer.Typer(no_args_is_help=True, help="{simple_escape(node.description)}")
+app = typer.Typer(no_args_is_help=True{hidden}, help="{simple_escape(node.description)}")
 """
         for child in node.subcommands():
             result += f"""\
@@ -468,6 +471,8 @@ if __name__ == "__main__":
             command_args.append("hidden=True")
             message = f"{node.identifier} is deprecated and should not be used."
             deprecation_warning = SEP1 + f'_l.get_logger().warning("{message}")'
+        elif node.hidden_op:
+            command_args.append("hidden=True")
 
         func_name = self.function_name(node.identifier)
         func_args = []

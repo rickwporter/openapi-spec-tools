@@ -32,6 +32,7 @@ class OperationField(str, Enum):
     NAME = "name"
     BUG_IDS = "bugIds"
     HIDDEN_FIELDS = "hiddenFields"
+    HIDDEN_OP = "hiddenOperation"
     OP_ID = "operationId"
     SUB_ID = "subcommandId"
     SUMMARY_FIELDS = "summaryFields"
@@ -130,6 +131,7 @@ class LayoutNode(BaseModel):
     pagination: PaginationNames | None = None
     reference: ReferenceSubcommand | None = None
     hidden_fields: list[str] = Field(default_factory=list)
+    hidden_op: bool = False
     allowed_fields: list[str] = Field(default_factory=list)
     display_columns: list[str] = Field(default_factory=list)
     ignore: bool | None = None
