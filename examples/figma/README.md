@@ -61,5 +61,6 @@ The CLI is generated based on a layout file. For this project, an initial sugges
 
 * `openapi.yaml` - Figma OpenAPI spec
 * `suggested.yaml` - initial layout suggestions based solely on OpenAPI spec
+* `layout_config.yaml` - hints to give the layout suggestions better data
 * `layout.yaml` - edited layout that provides structure to CLI generation tool and references to the OpenAPI spec 
 * `figma_cil/` - directory with the generated code
