@@ -105,6 +105,22 @@ layout copy-ops suggested.yaml layout.yaml --out-file updated.yaml
 | `--start` | Command where the tree walk starts. Defaults to `main`. The same start is used for both files. |
 | `--indent` | Spaces used to indent each level. Defaults to 4. |
 
+## Removing Deprecated Operations
+
+`layout remove-deprecated` removes layout nodes whose OpenAPI operation is deprecated. An operation is deprecated when the specification sets `deprecated: true` or a non-empty `x-deprecated` value. Command groups that no longer contain any nodes are removed. Operations that are missing from the specification stay in the layout.
+
+```terminal
+layout remove-deprecated layout.yaml openapi.yaml --out-file updated.yaml
+```
+
+| Argument | Description |
+| --- | --- |
+| layout file | Layout file to update. |
+| OpenAPI file | OpenAPI specification that marks deprecated operations. |
+| `--out-file` | File to write. When omitted, the layout file is updated. |
+| `--start` | Command where the tree walk starts. Defaults to `main`. |
+| `--indent` | Spaces used to indent each level. Defaults to 4. |
+
 ## Layout Format
 
 A layout file is JSON or YAML. The suffix selects the format on read and write: `.json` is JSON, and any other name (including `.yaml`, `.yml`, and no extension) is YAML.

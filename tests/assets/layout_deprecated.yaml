@@ -1,0 +1,27 @@
+main:
+  description: Manage pets
+  operations:
+    - name: list
+      operationId: listPets
+      summaryFields:
+        - name
+    - name: delete
+      operationId: deletePets
+    - name: legacy
+      subcommandId: legacy
+    - name: owners
+      subcommandId: owners
+legacy:
+  description: Old commands
+  operations:
+    - name: get
+      operationId: getLegacy
+    - name: create
+      operationId: createLegacy
+owners:
+  description: Keepers
+  operations:
+    - name: list
+      operationId: listOwners
+    - name: delete
+      operationId: deleteOwners

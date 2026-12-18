@@ -40,6 +40,7 @@ from openapi_spec_tools.layout import merge
 from openapi_spec_tools.layout import missing_operation_ids
 from openapi_spec_tools.layout import operation_duplicates
 from openapi_spec_tools.layout import operation_order
+from openapi_spec_tools.layout import remove_deprecated
 from openapi_spec_tools.layout import subcommand_extra_properties
 from openapi_spec_tools.layout import subcommand_missing_properties
 from openapi_spec_tools.layout import subcommand_order
@@ -393,6 +394,38 @@ def layout_copy_properties(
     out_file = out_file or dest_file
     write_layout_tree(out_file, result, indent)
     print(f"Wrote {out_file}")
+    return
+
+
+@app.command("remove-deprecated", short_help="Remove deprecated operations from a layout")
+def layout_remove_deprecated(
+    filename: LayoutFilenameArgument,
+    openapi_file: OpenApiFilenameArgument,
+    out_file: OutFileOption = None,
+    start: StartPointOption = DEFAULT_START,
+    indent: IndentOption = 4,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """Remove layout nodes whose OpenAPI operation is deprecated.
+
+    An operation is deprecated when the spec sets ``deprecated: true`` or a non-empty
+    ``x-deprecated`` value. Command groups that no longer contain any nodes are removed.
+    Operations that are not in the spec are left in place.
+    """
+    logger = init_logging(log_level)
+    node = layout_tree_with_error_handling(filename, start=start)
+    oas = open_oas_with_error_handling(openapi_file)
+    updated, removed = remove_deprecated(node, oas)
+    if not removed:
+        typer.echo("No deprecated operations found")
+        return
+
+    for op_id in removed:
+        logger.debug(f"Removed deprecated operation {op_id}")
+
+    out_file = out_file or filename
+    write_layout_tree(out_file, updated, indent)
+    typer.echo(f"Removed {len(removed)} deprecated operations from {out_file}")
     return
 
 

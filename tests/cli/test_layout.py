@@ -15,6 +15,7 @@ from openapi_spec_tools.cli.layout import layout_copy_properties
 from openapi_spec_tools.cli.layout import layout_format
 from openapi_spec_tools.cli.layout import layout_missing
 from openapi_spec_tools.cli.layout import layout_operations
+from openapi_spec_tools.cli.layout import layout_remove_deprecated
 from openapi_spec_tools.cli.layout import layout_suggest
 from openapi_spec_tools.cli.layout import layout_tree
 from tests.helpers import StringIo
@@ -829,6 +830,97 @@ def test_layout_missing_deprecated():
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         layout_missing(layout_file.as_posix(), oas_file.as_posix(), include_deprecated=True)
         assert MISSING_DEPRECATED_INCLUDED == mock_stdout.getvalue()
+
+
+def test_layout_remove_deprecated_none():
+    directory = TemporaryDirectory()
+    layout_file = Path(directory.name) / "layout.yaml"
+    oas_file = Path(directory.name) / "oas.yaml"
+    updated_file = Path(directory.name) / "updated.yaml"
+    layout_file.write_text(
+        "main:\n"
+        "  description: Manage pets\n"
+        "  operations:\n"
+        "  - name: list\n"
+        "    operationId: listPets\n",
+        encoding="utf-8",
+    )
+    oas_file.write_text(
+        "openapi: '3.0.0'\n"
+        "info:\n"
+        "  title: Pets\n"
+        "  version: '1'\n"
+        "paths:\n"
+        "  /pets:\n"
+        "    get:\n"
+        "      operationId: listPets\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          description: ok\n"
+        "    delete:\n"
+        "      operationId: deletePets\n"
+        "      deprecated: true\n"
+        "      responses:\n"
+        "        '204':\n"
+        "          description: gone\n",
+        encoding="utf-8",
+    )
+    original = layout_file.read_text(encoding="utf-8")
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_remove_deprecated(
+            layout_file.as_posix(),
+            oas_file.as_posix(),
+            out_file=updated_file.as_posix(),
+        )
+
+    assert "No deprecated operations found" in mock_stdout.getvalue()
+    assert not updated_file.exists()
+    assert layout_file.read_text(encoding="utf-8") == original
+
+
+def test_layout_remove_deprecated_writes():
+    directory = TemporaryDirectory()
+    layout_file = asset_filename("layout_deprecated.yaml")
+    oas_file = asset_filename("pet_deprecated.yaml")
+    updated_file = Path(directory.name) / "updated.yaml"
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_remove_deprecated(
+            layout_file,
+            oas_file,
+            out_file=updated_file.as_posix(),
+            indent=2,
+        )
+
+    assert f"Removed 3 deprecated operations from {updated_file.as_posix()}" in mock_stdout.getvalue()
+    assert "deletePets" in Path(layout_file).read_text(encoding="utf-8")
+    data = yaml.safe_load(updated_file.read_text(encoding="utf-8"))
+    assert [op["name"] for op in data["main"]["operations"]] == ["list", "owners"]
+    assert data["main"]["operations"][0]["operationId"] == "listPets"
+    assert data["main"]["operations"][0]["summaryFields"] == ["name"]
+    assert data["main"]["operations"][1]["subcommandId"] == "owners"
+    assert "legacy" not in data
+    assert {op["operationId"] for op in data["owners"]["operations"]} == {"listOwners", "deleteOwners"}
+    assert data["owners"]["description"] == "Keepers"
+
+
+def test_layout_remove_deprecated_in_place():
+    directory = TemporaryDirectory()
+    layout_file = Path(directory.name) / "layout.yaml"
+    layout_file.write_text(
+        Path(asset_filename("layout_deprecated.yaml")).read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        layout_remove_deprecated(layout_file.as_posix(), asset_filename("pet_deprecated.yaml"))
+
+    assert f"Removed 3 deprecated operations from {layout_file.as_posix()}" in mock_stdout.getvalue()
+    data = yaml.safe_load(layout_file.read_text(encoding="utf-8"))
+    assert "legacy" not in data
+    assert {op.get("operationId") for op in data["main"]["operations"]} == {"listPets", None}
+    assert {op["operationId"] for op in data["owners"]["operations"]} == {"listOwners", "deleteOwners"}
 
 
 def test_layout_format():

@@ -21,6 +21,7 @@ from .utils import open_layout
 from .utils import operation_duplicates
 from .utils import operation_order
 from .utils import path_to_parts
+from .utils import remove_deprecated
 from .utils import subcommand_extra_properties
 from .utils import subcommand_missing_properties
 from .utils import subcommand_order
