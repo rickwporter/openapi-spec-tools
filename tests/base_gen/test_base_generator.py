@@ -86,6 +86,7 @@ def test_config():
         default_log_level="error",
         raw_body=True,
         no_arg_help=True,
+        hide_deprecated=True,
     )
     uut = BaseGenerator(
         {},
@@ -94,6 +95,7 @@ def test_config():
         default_log_level="debug",
         raw_body=False,
         no_arg_help=False,
+        hide_deprecated=False,
     )
     assert uut.package_name == PKG
     assert uut.max_help_length == 3
@@ -102,13 +104,16 @@ def test_config():
     assert ErrorHandling.DEFER == uut.error_handling
     assert uut.raw_body is False
     assert uut.no_arg_help is False
+    assert uut.hide_deprecated is False
     assert [] == uut.errors
     defaults = BaseGenerator({}, package_name=PKG)
     assert defaults.raw_body is True
     assert defaults.no_arg_help is True
+    assert defaults.hide_deprecated is True
 
-    configured_help = GeneratorConfig(package_name=PKG, no_arg_help=False)
+    configured_help = GeneratorConfig(package_name=PKG, no_arg_help=False, hide_deprecated=False)
     assert BaseGenerator({}, config=configured_help).no_arg_help is False
+    assert BaseGenerator({}, config=configured_help).hide_deprecated is False
 
     configured = GeneratorConfig(package_name=PKG, error_handling=ErrorHandling.IGNORE)
     uut = BaseGenerator({}, config=configured)

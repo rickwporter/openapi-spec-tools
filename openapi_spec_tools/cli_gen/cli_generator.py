@@ -463,15 +463,16 @@ if __name__ == "__main__":
         deprecation_warning = ""
         deprecated = op.get(OasField.DEPRECATED, False)
         x_deprecated = op.get(OasField.X_DEPRECATED, None)
+        is_hidden = False
         if x_deprecated:
-            command_args.append("hidden=True")
+            is_hidden = self.hide_deprecated
             message = f"{node.identifier} was deprecated in {x_deprecated}, and should not be used."
             deprecation_warning = SEP1 + f'_l.get_logger().warning("{message}")'
         elif deprecated:
-            command_args.append("hidden=True")
+            is_hidden = self.hide_deprecated
             message = f"{node.identifier} is deprecated and should not be used."
             deprecation_warning = SEP1 + f'_l.get_logger().warning("{message}")'
-        elif node.hidden_op:
+        if node.hidden_op or is_hidden:
             command_args.append("hidden=True")
 
         func_name = self.function_name(node.identifier)

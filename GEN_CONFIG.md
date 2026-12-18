@@ -39,6 +39,7 @@ Here are the configuration options, and a general idea of their scope.
 | `default_timeout` | Request timeout, in seconds, used when the environment variable is unset. |
 | `error_handling` | How to handle generation errors such as duplicate arguments. `ignore` logs the error and continues. `defer` records the errors and continues. `immediate` raises when the error is found. Defaults to `defer`. |
 | `no_arg_help` | When true, generated CLI commands with a required path argument include `no_args_is_help=True`. Defaults to true. |
+| `hide_deprecated` | When true, deprecated operations are generated as hidden commands. Defaults to true. |
 
 ## Example
 
