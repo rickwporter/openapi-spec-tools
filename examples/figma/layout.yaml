@@ -94,6 +94,9 @@ files:
         subcommandId: files_variables
     -   name: versions
         operationId: getFileVersions
+        pagination:
+            itemStart: after
+            pageSize: page_size
 files_comments:
     description: Manage files comments
     operations:
@@ -140,12 +143,21 @@ teams:
     operations:
     -   name: component-sets
         operationId: getTeamComponentSets
+        pagination:
+            itemStart: after
+            pageSize: page_size
     -   name: components
         operationId: getTeamComponents
+        pagination:
+            itemStart: after
+            pageSize: page_size
     -   name: projects
         operationId: getTeamProjects
     -   name: styles
         operationId: getTeamStyles
+        pagination:
+            itemStart: after
+            pageSize: page_size
     -   name: webhooks
         operationId: getTeamWebhooks
 webhooks:
