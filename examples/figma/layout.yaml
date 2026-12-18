@@ -3,6 +3,8 @@ main:
     operations:
     -   name: activity-logs
         operationId: getActivityLogs
+    -   name: ai-usage
+        subcommandId: ai_usage
     -   name: analytics
         subcommandId: analytics
     -   name: component-sets
@@ -11,12 +13,18 @@ main:
         operationId: getComponent
     -   name: dev-resources
         subcommandId: dev_resources
+    -   name: developer-logs
+        operationId: getDeveloperLogs
     -   name: files
         subcommandId: files
+    -   name: folders
+        subcommandId: folders
     -   name: images
         operationId: getImages
     -   name: me
         operationId: getMe
+    -   name: oembed
+        operationId: getOEmbed
     -   name: payments
         operationId: getPayments
     -   name: projects
@@ -27,6 +35,11 @@ main:
         subcommandId: teams
     -   name: webhooks
         subcommandId: webhooks
+ai_usage:
+    description: Manage ai-usage
+    operations:
+    -   name: daily
+        operationId: getAiUsageDaily
 analytics:
     description: Manage analytics
     operations:
@@ -80,6 +93,8 @@ files:
         operationId: getFileComponents
     -   name: dev-resources
         subcommandId: files_dev_resources
+    -   name: duplicate
+        operationId: postFileDuplicate
     -   name: images
         operationId: getImageFills
     -   name: meta
@@ -133,6 +148,15 @@ files_variables:
         operationId: getLocalVariables
     -   name: published
         operationId: getPublishedVariables
+folders:
+    description: Manage folders
+    operations:
+    -   name: files
+        operationId: getFolderFiles
+    -   name: folders
+        operationId: getFolderFolders
+    -   name: meta
+        operationId: getFolderMeta
 projects:
     description: Manage projects
     operations:
@@ -151,13 +175,28 @@ teams:
         pagination:
             itemStart: after
             pageSize: page_size
+    -   name: create
+        operationId: postTeam
+    -   name: folders
+        subcommandId: teams_folders
+    -   name: invites
+        operationId: postTeamInvites
     -   name: projects
         operationId: getTeamProjects
+    -   name: show
+        operationId: getTeam
     -   name: styles
         operationId: getTeamStyles
         pagination:
             itemStart: after
             pageSize: page_size
+teams_folders:
+    description: Manage teams folders
+    operations:
+    -   name: create
+        operationId: postTeamFolder
+    -   name: show
+        operationId: getTeamFolders
 webhooks:
     description: Manage webhooks
     operations:
