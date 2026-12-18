@@ -66,10 +66,10 @@ class OpaqueApiGenerator(ApiGenerator):
         x_deprecated = op.get(OasField.X_DEPRECATED, None)
         if x_deprecated:
             message = f"{node.identifier} was deprecated in {x_deprecated}, and should not be used."
-            deprecation_warning = SEP1 + f'_l.logger().warning("{message}")'
+            deprecation_warning = SEP1 + f'_l.get_logger().warning("{message}")'
         elif deprecated:
             message = f"{node.identifier} is deprecated and should not be used."
-            deprecation_warning = SEP1 + f'_l.logger().warning("{message}")'
+            deprecation_warning = SEP1 + f'_l.get_logger().warning("{message}")'
 
         func_name = self.function_name(node.identifier)
         func_args = []

@@ -562,9 +562,9 @@ class BaseGenerator:
             x_deprecated = param.get(OasField.X_DEPRECATED, None)
             dep_warning = ""
             if x_deprecated:
-                dep_warning = f'_l.logger().warning("{option} was deprecated in {x_deprecated}"){SEP2}'
+                dep_warning = f'_l.get_logger().warning("{option} was deprecated in {x_deprecated}"){SEP2}'
             elif deprecated:
-                dep_warning = f'_l.logger().warning("{option} is deprecated"){SEP2}'
+                dep_warning = f'_l.get_logger().warning("{option} is deprecated"){SEP2}'
             if param.get(OasField.REQUIRED, False):
                 result += f'{SEP1}params[{quoted(param_name)}] = {var_name}'
             else:
@@ -677,7 +677,7 @@ class BaseGenerator:
             else:
                 lines.append(f'if {var_name} is not None:')
                 if dep_msg:
-                    lines.append(f'    _l.logger().warning("{dep_msg}")')
+                    lines.append(f'    _l.get_logger().warning("{dep_msg}")')
                 lines.append(f'    {obj_name}["{field}"] = {var_name}')
 
         if depends:

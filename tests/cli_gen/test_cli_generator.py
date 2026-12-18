@@ -759,7 +759,7 @@ def test_function_deprecated():
     assert '_log_level: _a.LogLevelOption' in text
 
     # check the warning log
-    assert '_l.logger().warning("snafooCheck is deprecated and should not be used.")' in text
+    assert '_l.get_logger().warning("snafooCheck is deprecated and should not be used.")' in text
 
 
 def test_function_x_deprecated():
@@ -776,7 +776,7 @@ def test_function_x_deprecated():
     assert '_log_level: _a.LogLevelOption' in text
 
     # check the warning log
-    assert '_l.logger().warning("snafooDelete was deprecated in 3.2.1, and should not be used.")' in text
+    assert '_l.get_logger().warning("snafooDelete was deprecated in 3.2.1, and should not be used.")' in text
 
 
 def test_function_header_params():

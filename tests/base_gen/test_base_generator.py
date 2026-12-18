@@ -416,10 +416,10 @@ def test_op_param_formation():
         params["page-size"] = page_size
     params["anotherQparam"] = another_qparam
     if more is not None:
-        _l.logger().warning("--more is deprecated")
+        _l.get_logger().warning("--more is deprecated")
         params["more"] = more
     if day_value is not None:
-        _l.logger().warning("--day-value was deprecated in last-release")
+        _l.get_logger().warning("--day-value was deprecated in last-release")
         params["dayValue"] = day_value
     if str_list_prop is not None:
         params["strListProp"] = str_list_prop
@@ -670,7 +670,7 @@ def test_op_body_formation_ref():
     assert 'body["id"]' not in text  # ignore read-only
     assert 'body["name"] = name' in text  # required
     assert 'if another_value is not None:' in text  # not required, so check if not None
-    assert '_l.logger().warning("--another-value is deprecated and should not be used")' in text
+    assert '_l.get_logger().warning("--another-value is deprecated and should not be used")' in text
     assert 'body["anotherValue"] = another_value' in text  # check prop vs variable name
     assert 'if bogus is not None:' not in text
     assert 'if flavor is not None:' in text
@@ -683,7 +683,7 @@ def test_op_body_formation_ref():
     assert 'body["listVarious"] = list_various' in text
     assert 'body["format"] = format_' in text
     assert 'if gone is not None:' in text
-    assert '_l.logger().warning("--gone was deprecated in 5.6 and should not be used")' in text
+    assert '_l.get_logger().warning("--gone was deprecated in 5.6 and should not be used")' in text
     assert 'body["gone"] = gone' in text
     assert 'if best_day is not None' in text
     assert 'body["bestDay"] = best_day' in text
