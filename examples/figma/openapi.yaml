@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: Figma API
-  version: 0.36.0
+  version: 0.47.0
   description: |-
-    This is the OpenAPI specification for the [Figma REST API](https://www.figma.com/developers/api).
+    This is the OpenAPI specification for the [Figma REST API](https://developers.figma.com/docs/rest-api/).
 
     Note: we are releasing the OpenAPI specification as a beta given the large surface area and complexity of the REST API. If you notice any inaccuracies with the specification, please [file an issue](https://github.com/figma/rest-api-spec/issues).
   termsOfService: https://www.figma.com/developer-terms/
@@ -13,78 +13,103 @@ servers:
   - url: https://api.figma.com
 externalDocs:
   description: Figma REST API Documentation
-  url: https://www.figma.com/developers/api
+  url: https://developers.figma.com/docs/rest-api/
 tags:
   - name: Files
     description: Get file JSON, images, and other file-related content.
     externalDocs:
       description: File endpoints documentation
-      url: https://www.figma.com/developers/api#files
+      url: https://developers.figma.com/docs/rest-api/file-endpoints/
   - name: Comments
     description: Interact with file comments.
     externalDocs:
       description: Comment endpoints documentation
-      url: https://www.figma.com/developers/api#comments
+      url: https://developers.figma.com/docs/rest-api/comments-endpoints/
   - name: Comment Reactions
     description: Interact with reactions to file comments.
     externalDocs:
       description: Comment endpoints documentation
-      url: https://www.figma.com/developers/api#comments
+      url: https://developers.figma.com/docs/rest-api/comments-endpoints/
   - name: Projects
     description: Get information about projects and files in teams.
     externalDocs:
       description: Project endpoints documentation
-      url: https://www.figma.com/developers/api#projects
+      url: https://developers.figma.com/docs/rest-api/projects-endpoints/
+  - name: Teams
+    description: Create and manage teams.
+    externalDocs:
+      description: Team endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/teams-endpoints/
+  - name: Folders
+    description: Get information about folders, subfolders, and files in teams.
+    externalDocs:
+      description: Folder endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/folders-endpoints/
   - name: Users
     description: Get information about the currently authenticated user.
     externalDocs:
       description: User endpoints documentation
-      url: https://www.figma.com/developers/api#users
+      url: https://developers.figma.com/docs/rest-api/users-endpoints/
   - name: Components
     description: Get information about published components.
     externalDocs:
-      description: Component and style endpoints documentation
-      url: https://www.figma.com/developers/api#library-items
+      description: Component endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/component-endpoints/
   - name: Component Sets
     description: Get information about published component sets.
     externalDocs:
-      description: Component and style endpoints documentation
-      url: https://www.figma.com/developers/api#library-items
+      description: Component endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/component-endpoints/
   - name: Styles
     description: Get information about published styles.
     externalDocs:
-      description: Component and style endpoints documentation
-      url: https://www.figma.com/developers/api#library-items
+      description: Component endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/component-endpoints/
   - name: Webhooks
     description: Interact with team webhooks as a team admin.
     externalDocs:
       description: Webhook endpoints documentation
-      url: https://www.figma.com/developers/api#webhooks_v2
+      url: https://developers.figma.com/docs/rest-api/webhooks-endpoints/
   - name: Activity Logs
     description: Get activity logs as an organization admin.
     externalDocs:
       description: Activity log endpoints documentation
-      url: https://www.figma.com/developers/api#activity_logs
+      url: https://developers.figma.com/docs/rest-api/activity-logs-endpoints/
+  - name: Developer Logs
+    description: Get developer logs for REST API and MCP server requests in an organization.
+    externalDocs:
+      description: Developer log endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/developer-logs-endpoints/
+  - name: AI Usage
+    description: Get per-user, per-day AI credit usage for a plan.
+    externalDocs:
+      description: AI usage endpoints documentation
+      url: https://developers.figma.com/docs/rest-api/ai-usage-endpoints/
   - name: Payments
     description: Get purchase information for your Community resources.
     externalDocs:
       description: Payment endpoints documentation
-      url: https://www.figma.com/developers/api#payments
+      url: https://developers.figma.com/docs/rest-api/payments-endpoints/
   - name: Variables
     description: Interact with variables in an Enterprise organization.
     externalDocs:
       description: Variables endpoints documentation
-      url: https://www.figma.com/developers/api#variables
+      url: https://developers.figma.com/docs/rest-api/variables-endpoints/
   - name: Dev Resources
     description: Interact with dev resources in Figma Dev Mode.
     externalDocs:
       description: Dev resource endpoints documentation
-      url: https://www.figma.com/developers/api#dev-resources
+      url: https://developers.figma.com/docs/rest-api/dev-resources-endpoints/
   - name: Library Analytics
     description: Get analytics data for your published libraries.
     externalDocs:
       description: Library analytics endpoints documentation
-      url: https://www.figma.com/developers/api#library-analytics
+      url: https://developers.figma.com/docs/rest-api/library-analytics-endpoints/
+  - name: oEmbed
+    description: Get oEmbed data for Figma files and published Makes.
+    externalDocs:
+      description: oEmbed endpoint documentation
+      url: https://developers.figma.com/docs/rest-api/oembed-endpoints/
 paths:
   /v1/files/{file_key}:
     get:
@@ -93,6 +118,7 @@ paths:
       summary: Get file JSON
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_content:read
             - files:read
@@ -178,6 +204,7 @@ paths:
       summary: Get file JSON for specific nodes
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_content:read
             - files:read
@@ -261,6 +288,7 @@ paths:
       summary: Render images of file nodes
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_content:read
             - files:read
@@ -385,6 +413,7 @@ paths:
       summary: Get image fills
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_content:read
             - files:read
@@ -422,6 +451,7 @@ paths:
       summary: Get file metadata
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_metadata:read
             - files:read
@@ -449,23 +479,222 @@ paths:
           $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v1/files/{file_key}/duplicate:
+    post:
+      tags:
+        - Files
+      summary: Duplicate a file
+      security:
+        - OAuth2:
+            - file_duplicate:write
+      description: |-
+        Duplicates a main file or branch into the specified folder as a new standalone file. The source file and destination folder must belong to the Enterprise plan associated with the private OAuth app. The authenticated user must be able to export the source file, edit the destination folder, and create files of the source editor type.
+
+        The copy uses the source's latest saved checkpoint and may not include recent unsaved changes. This endpoint is available only to Enterprise plans.
+      operationId: postFileDuplicate
+      parameters:
+        - name: file_key
+          in: path
+          description: The key of the main file or branch to duplicate.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: The destination for the duplicated file.
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                folder_id:
+                  type: string
+                  description: The ID of the folder to create the duplicated file in.
+              required:
+                - folder_id
+      responses:
+        "200":
+          $ref: "#/components/responses/PostFileDuplicateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+          description: The request body is invalid (for example, `folder_id` is missing or
+            isn't a string), or this type of file can't be duplicated.
+        "401":
+          $ref: "#/components/responses/PostFileDuplicateErrorResponse"
+          description: The request is not authenticated.
+        "403":
+          $ref: "#/components/responses/PostFileDuplicateErrorResponse"
+          description: The token, OAuth app, or user does not have permission to duplicate
+            this file into the destination folder.
+        "404":
+          $ref: "#/components/responses/PostFileDuplicateErrorResponse"
+          description: The source file or destination folder was not found, or the
+            endpoint is not enabled.
+        "429":
+          $ref: "#/components/responses/PostFileDuplicateErrorResponse"
+          description: The request was throttled or rate limited. Please wait before
+            attempting the request again.
+        "500":
+          $ref: "#/components/responses/PostFileDuplicateErrorResponse"
+          description: An internal server error occurred.
+  /v1/teams:
+    post:
+      tags:
+        - Teams
+      summary: Create a team
+      security:
+        - OAuth2:
+            - teams:write
+      description: Creates a team in the Enterprise plan associated with a private
+        OAuth app. The app uses the authenticated user's permissions, and that
+        user becomes the team owner. The request is subject to the same
+        team-creation controls and permissions as team creation in Figma.
+      operationId: postTeam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTeamRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/TeamResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrMessage"
+          description: The request parameters are invalid.
+        "401":
+          $ref: "#/components/responses/UnauthorizedErrorResponseWithErrMessage"
+          description: The access token is missing or incorrect.
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+          description: The caller does not have permission to create the team.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+          description: The request was rate-limited.
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+          description: An internal server error occurred.
+  /v1/teams/{team_id}:
+    get:
+      tags:
+        - Teams
+      summary: Get a team
+      security:
+        - PlanAccessToken: []
+        - OAuth2:
+            - teams:read
+      description: Returns metadata for a team the caller can access. Private OAuth
+        apps can use this endpoint for Professional, Organization, and
+        Enterprise plans. Plan access tokens can use it for Organization and
+        Enterprise plans.
+      operationId: getTeam
+      parameters:
+        - name: team_id
+          in: path
+          description: The ID of the team.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/TeamResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedErrorResponseWithErrMessage"
+          description: The access token is missing or incorrect.
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+          description: The caller does not have permission to access the team.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+          description: The request was rate-limited.
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+          description: An internal server error occurred.
+  /v1/teams/{team_id}/invites:
+    post:
+      tags:
+        - Teams
+      summary: Invite users to a team
+      security:
+        - OAuth2:
+            - team_members:write
+      description: |-
+        Invites users to a team with the requested role. This endpoint is available only to private OAuth apps associated with an Enterprise plan, and the team must belong to that plan. The authenticated user must be allowed to grant the requested role on the team.
+
+        Each email address is processed independently. Per-address failures are returned in `errors` with HTTP 200, even if `invites` is empty. Always check `errors` to determine which addresses could not be invited.
+
+        Existing team members keep their current role when it is higher than the requested role.
+      operationId: postTeamInvites
+      parameters:
+        - name: team_id
+          in: path
+          description: The ID of the team to invite users to.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: The users to invite and the team role to grant them.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteTeamMembersRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/InviteTeamMembersResponse"
+        "400":
+          description: Bad request. The response may be JSON or HTML.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+                  - type: object
+                    properties:
+                      status:
+                        type: number
+                        enum:
+                          - 400
+            text/html:
+              schema:
+                type: string
+        "401":
+          $ref: "#/components/responses/PostTeamInvitesErrorResponse"
+        "403":
+          $ref: "#/components/responses/PostTeamInvitesErrorResponse"
+        "404":
+          $ref: "#/components/responses/PostTeamInvitesErrorResponse"
+        "413":
+          description: Request body too large.
+          content:
+            text/html:
+              schema:
+                type: string
+        "429":
+          $ref: "#/components/responses/PostTeamInvitesErrorResponse"
+        "500":
+          $ref: "#/components/responses/PostTeamInvitesErrorResponse"
   /v1/teams/{team_id}/projects:
     get:
       tags:
         - Projects
-      summary: Get projects in a team
+      summary: "[Deprecated] Get projects in a team"
+      deprecated: true
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - projects:read
             - files:read
-      description: "You can use this endpoint to get a list of all the Projects within
-        the specified team. This will only return projects visible to the
-        authenticated user or owner of the developer token. Note: it is not
-        currently possible to programmatically obtain the team id of a user just
-        from a token. To obtain a team id, navigate to a team page of a team you
-        are a part of. The team id will be present in the URL after the word
-        team and before your team name."
+      description: 'Deprecated in favor of [Get top-level folders in a
+        team](https://developers.figma.com/docs/rest-api/folders-endpoints/).
+        You can use this endpoint to get a list of the top-level Projects (now
+        called "folders") within the specified team. This will only return
+        projects visible to the authenticated user or owner of the developer
+        token. Note: it is not currently possible to programmatically obtain the
+        team id of a user just from a token. To obtain a team id, navigate to a
+        team page of a team you are a part of. The team id will be present in
+        the URL after the word team and before your team name.'
       operationId: getTeamProjects
       parameters:
         - name: team_id
@@ -485,17 +714,55 @@ paths:
           $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v1/projects/{project_id}/meta:
+    get:
+      tags:
+        - Projects
+      summary: "[Deprecated] Get project metadata"
+      deprecated: true
+      security:
+        - PersonalAccessToken: []
+        - PlanAccessToken: []
+        - OAuth2:
+            - project_metadata:read
+      description: Deprecated in favor of [Get folder
+        metadata](https://developers.figma.com/docs/rest-api/folders-endpoints/).
+        Get metadata for a project (now called a "folder").
+      operationId: getProjectMeta
+      parameters:
+        - name: project_id
+          in: path
+          description: ID of the project to get metadata for.
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/GetProjectMetaResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
   /v1/projects/{project_id}/files:
     get:
       tags:
         - Projects
-      summary: Get files in a project
+      summary: "[Deprecated] Get files in a project"
+      deprecated: true
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - projects:read
             - files:read
-      description: Get a list of all the Files within the specified project.
+      description: Deprecated in favor of [Get files in a
+        folder](https://developers.figma.com/docs/rest-api/folders-endpoints/).
+        Get a list of all the Files within the specified project (now called a
+        "folder").
       operationId: getProjectFiles
       parameters:
         - name: project_id
@@ -522,6 +789,192 @@ paths:
           $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v1/teams/{team_id}/folders:
+    post:
+      tags:
+        - Folders
+      summary: Create a folder
+      security:
+        - OAuth2:
+            - folders:write
+      description: Creates a top-level folder in a team. The team must belong to the
+        Enterprise plan associated with the private OAuth app, and the
+        authenticated user must be allowed to create a folder in the team.
+      operationId: postTeamFolder
+      parameters:
+        - name: team_id
+          in: path
+          description: The ID of the team in which to create the folder.
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFolderRequest"
+      responses:
+        "200":
+          $ref: "#/components/responses/CreateFolderResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrMessage"
+          description: The request parameters are invalid.
+        "401":
+          $ref: "#/components/responses/UnauthorizedErrorResponseWithErrMessage"
+          description: The access token is missing or incorrect.
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+          description: The caller does not have permission to create the folder.
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+          description: The requested resource was not found.
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+          description: The request was rate-limited.
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+          description: An internal server error occurred.
+  /v2/teams/{team_id}/folders:
+    get:
+      tags:
+        - Folders
+      summary: Get top-level folders in a team
+      security:
+        - PersonalAccessToken: []
+        - PlanAccessToken: []
+        - OAuth2:
+            - folders:read
+      description: Get a list of the top-level folders (previously called "projects")
+        within the specified team. Subfolders can be traversed with the GET
+        /v2/folders/{folder_id}/folders endpoint. It is not possible to
+        programmatically obtain team IDs. To obtain a team ID, navigate to the
+        team page in the Figma file browser. The team ID is present in the URL
+        after the word team. For example, in
+        `https://www.figma.com/files/181033233908053158/team/1535685101263221741`,
+        the team ID is `1535685101263221741`.
+      operationId: getTeamFolders
+      parameters:
+        - name: team_id
+          in: path
+          description: ID of the team to list folders from
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/GetTeamFoldersResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v2/folders/{folder_id}/folders:
+    get:
+      tags:
+        - Folders
+      summary: Get subfolders in a folder
+      security:
+        - PersonalAccessToken: []
+        - PlanAccessToken: []
+        - OAuth2:
+            - folders:read
+      description: Get a list of the direct subfolders within the specified folder.
+      operationId: getFolderFolders
+      parameters:
+        - name: folder_id
+          in: path
+          description: ID of the parent folder to list subfolders from
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/GetFolderFoldersResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v2/folders/{folder_id}/files:
+    get:
+      tags:
+        - Folders
+      summary: Get files in a folder
+      security:
+        - PersonalAccessToken: []
+        - PlanAccessToken: []
+        - OAuth2:
+            - folders:read
+      description: Get a list of the files directly within the specified folder.
+      operationId: getFolderFiles
+      parameters:
+        - name: folder_id
+          in: path
+          description: ID of the folder to list files from
+          required: true
+          schema:
+            type: string
+        - name: branch_data
+          in: query
+          description: Returns branch metadata in the response for each main file with a
+            branch inside the folder.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          $ref: "#/components/responses/GetFolderFilesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
+  /v2/folders/{folder_id}/meta:
+    get:
+      tags:
+        - Folders
+      summary: Get folder metadata
+      security:
+        - PlanAccessToken: []
+        - OAuth2:
+            - folder_metadata:read
+      description: Get metadata for a folder (name, thumbnail, file count, timestamps)
+        without enumerating its files.
+      operationId: getFolderMeta
+      parameters:
+        - name: folder_id
+          in: path
+          description: ID of the folder to get metadata for
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/GetFolderMetaResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrMessage"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrMessage"
   /v1/files/{file_key}/versions:
     get:
       tags:
@@ -529,6 +982,7 @@ paths:
       summary: Get versions of a file
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_versions:read
             - files:read
@@ -585,6 +1039,7 @@ paths:
       summary: Get comments in a file
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_comments:read
             - files:read
@@ -718,6 +1173,7 @@ paths:
       summary: Get reactions for a comment
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_comments:read
             - files:read
@@ -875,6 +1331,7 @@ paths:
       summary: Get team components
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - team_library_content:read
             - files:read
@@ -928,6 +1385,7 @@ paths:
       summary: Get file components
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_content:read
             - files:read
@@ -961,6 +1419,7 @@ paths:
       summary: Get component
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_assets:read
             - files:read
@@ -993,6 +1452,7 @@ paths:
       summary: Get team component sets
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - team_library_content:read
             - files:read
@@ -1045,6 +1505,7 @@ paths:
       summary: Get file component sets
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_content:read
             - files:read
@@ -1078,6 +1539,7 @@ paths:
       summary: Get component set
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_assets:read
             - files:read
@@ -1110,6 +1572,7 @@ paths:
       summary: Get team styles
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - team_library_content:read
             - files:read
@@ -1162,6 +1625,7 @@ paths:
       summary: Get file styles
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_content:read
             - files:read
@@ -1195,6 +1659,7 @@ paths:
       summary: Get style
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_assets:read
             - files:read
@@ -1227,6 +1692,7 @@ paths:
       summary: Get webhooks by context or plan
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:read
       description: Returns a list of webhooks corresponding to the context or plan
@@ -1279,6 +1745,7 @@ paths:
       summary: Create a webhook
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:write
       description: Create a new webhook which will call the specified endpoint when
@@ -1553,6 +2020,7 @@ paths:
       summary: Get a webhook
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:read
             - files:read
@@ -1584,6 +2052,7 @@ paths:
       summary: Update a webhook
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:write
       description: Update a webhook by ID.
@@ -1644,6 +2113,7 @@ paths:
       summary: Delete a webhook
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:write
       description: Deletes the specified webhook. This operation cannot be reversed.
@@ -1676,6 +2146,7 @@ paths:
       deprecated: true
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:read
             - files:read
@@ -1706,6 +2177,7 @@ paths:
       summary: Get webhook requests
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - webhooks:read
             - files:read
@@ -1738,6 +2210,7 @@ paths:
         - Activity Logs
       summary: Get activity logs
       security:
+        - PlanAccessToken: []
         - OrgOAuth2:
             - org:activity_log_read
       description: Returns a list of activity log events
@@ -1780,6 +2253,146 @@ paths:
       responses:
         "200":
           $ref: "#/components/responses/GetActivityLogsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "401":
+          $ref: "#/components/responses/UnauthorizedErrorResponseWithErrorBoolean"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrorBoolean"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrorBoolean"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrorBoolean"
+  /v1/developer_logs:
+    post:
+      tags:
+        - Developer Logs
+      summary: Get developer logs
+      security:
+        - PlanAccessToken: []
+      description: Returns a list of developer log entries for REST API and MCP server
+        requests made within the organization. This endpoint requires a plan
+        access token with the `org:developer_log_read` scope.
+      operationId: getDeveloperLogs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token_type:
+                  type: string
+                  description: Filter by the type of token used for authentication.
+                  enum:
+                    - plan_access_token
+                    - developer_token
+                    - oauth_token
+                token:
+                  type: string
+                  description: Filter by token value(s). Multiple values can be separated by
+                    commas.
+                token_name:
+                  type: string
+                  description: Filter by token name prefix(es). Multiple values can be separated
+                    by commas.
+                user_email:
+                  type: string
+                  description: Filter by user email prefix(es). Multiple values can be separated
+                    by commas.
+                ip_address:
+                  type: string
+                  description: Filter by IP address prefix(es). Multiple values can be separated
+                    by commas.
+                event_source:
+                  type: string
+                  description: Filter by event source.
+                  enum:
+                    - rest_api
+                    - mcp_server
+                date_range:
+                  type: string
+                  description: Filter by date range.
+                  enum:
+                    - last_24h
+                    - last_7d
+                    - last_30d
+                  default: last_30d
+                limit:
+                  type: integer
+                  description: Maximum number of entries to return.
+                  minimum: 1
+                  maximum: 100
+                  default: 25
+                cursor:
+                  type: string
+                  description: A cursor returned from a previous request, used for pagination.
+      responses:
+        "200":
+          $ref: "#/components/responses/PostDeveloperLogsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "401":
+          $ref: "#/components/responses/UnauthorizedErrorResponseWithErrorBoolean"
+        "403":
+          $ref: "#/components/responses/ForbiddenErrorResponseWithErrorBoolean"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrorBoolean"
+        "500":
+          $ref: "#/components/responses/InternalServerErrorResponseWithErrorBoolean"
+  /v1/ai_usage/daily:
+    get:
+      tags:
+        - AI Usage
+      summary: Get daily AI credit usage
+      security:
+        - PlanAccessToken: []
+      description: Returns per-user, per-day AI credit usage for the plan associated
+        with the calling token. This endpoint requires a plan access token with
+        the `org:ai_metering_usage_read` scope.
+      operationId: getAiUsageDaily
+      parameters:
+        - name: start_date
+          description: The first day to include, inclusive, as a `YYYY-MM-DD` calendar
+            date (UTC). Required. Must be on or after `2025-12-01` and no more
+            than 366 days before the current UTC day.
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: end_date
+          description: The last day to include, inclusive, as a `YYYY-MM-DD` calendar date
+            (UTC). Required. Must be on or after `start_date` and the current
+            UTC day or earlier.
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: user_email
+          description: Restrict the results to a single Figma user, identified by email.
+            When omitted, rows for every user in the plan with usage in the
+            range are returned. An email that matches no Figma user returns a
+            400.
+          in: query
+          schema:
+            type: string
+        - name: limit
+          description: Maximum number of rows to return. This param defaults to 1000 if
+            unspecified, and may not exceed 1000.
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+        - name: cursor
+          description: An opaque cursor returned from a previous request, used for
+            pagination.
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/GetAiUsageDailyResponse"
         "400":
           $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
         "401":
@@ -1974,6 +2587,7 @@ paths:
           - Variable names must be unique within a collection and cannot contain certain special characters such as `.{}`
         - **variableModeValues**: For setting a variable value under a specific mode.
           - When setting aliases, a variable cannot be aliased to itself or form an alias cycle
+          - Color variables can use a composed color value with `color` and `opacity` fields. At least one field must be a variable alias.
 
         Temporary ids can be used to reference an object later in the same POST request body. They can be used at create time in the `id` property of variable collections, modes, variables, and in the `initialModeId` property of variable collections. They are scoped to a single request body, and must be unique within the body. The mapping of temporary ids to real ids is returned in the response.
 
@@ -2048,6 +2662,7 @@ paths:
       summary: Get dev resources
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_dev_resources:read
       description: Get dev resources in a file
@@ -2090,6 +2705,7 @@ paths:
       summary: Create dev resources
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_dev_resources:write
       description: |-
@@ -2154,6 +2770,7 @@ paths:
       summary: Update dev resources
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_dev_resources:write
       description: |-
@@ -2210,6 +2827,7 @@ paths:
       summary: Delete dev resource
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - file_dev_resources:write
       description: Delete a dev resource from a file
@@ -2248,6 +2866,7 @@ paths:
       summary: Get library analytics component action data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics component actions data broken
@@ -2309,6 +2928,7 @@ paths:
       summary: Get library analytics component usage data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics component usage data broken
@@ -2356,6 +2976,7 @@ paths:
       summary: Get library analytics style action data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics style actions data broken down
@@ -2417,6 +3038,7 @@ paths:
       summary: Get library analytics style usage data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics style usage data broken down by
@@ -2464,6 +3086,7 @@ paths:
       summary: Get library analytics variable action data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics variable actions data broken
@@ -2525,6 +3148,7 @@ paths:
       summary: Get library analytics variable usage data.
       security:
         - PersonalAccessToken: []
+        - PlanAccessToken: []
         - OAuth2:
             - library_analytics:read
       description: Returns a list of library analytics variable usage data broken down
@@ -2565,9 +3189,60 @@ paths:
           $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrorBoolean"
         "500":
           $ref: "#/components/responses/InternalServerErrorResponseWithErrorBoolean"
+  /v1/oembed:
+    get:
+      tags:
+        - oEmbed
+      summary: Get oEmbed data
+      description: Returns oEmbed data for a Figma file or published Make site URL,
+        following the [oEmbed specification](https://oembed.com/).
+      security:
+        - PersonalAccessToken: []
+        - OAuth2:
+            - file_metadata:read
+      operationId: getOEmbed
+      parameters:
+        - name: url
+          in: query
+          description: The URL of the Figma file or published Make site to retrieve oEmbed
+            data for.
+          required: true
+          schema:
+            type: string
+        - name: maxwidth
+          in: query
+          description: Maximum width of the embed in pixels. Defaults to 800. The response
+            width will be adjusted to maintain a 16:9 aspect ratio with
+            maxheight.
+          schema:
+            type: integer
+            default: 800
+        - name: maxheight
+          in: query
+          description: Maximum height of the embed in pixels. Defaults to 450. The
+            response height will be adjusted to maintain a 16:9 aspect ratio
+            with maxwidth.
+          schema:
+            type: integer
+            default: 450
+      responses:
+        "200":
+          $ref: "#/components/responses/GetOEmbedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequestErrorResponseWithErrorBoolean"
+        "404":
+          $ref: "#/components/responses/NotFoundErrorResponseWithErrMessage"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsErrorResponseWithErrMessage"
+        "501":
+          $ref: "#/components/responses/NotImplementedErrorResponseWithErrMessage"
 components:
   securitySchemes:
     PersonalAccessToken:
+      type: apiKey
+      name: X-Figma-Token
+      in: header
+    PlanAccessToken:
       type: apiKey
       name: X-Figma-Token
       in: header
@@ -2583,6 +3258,8 @@ components:
             file_comments:read: Read the comments for files.
             file_comments:write: Post and delete comments and comment reactions in files.
             file_content:read: Read the contents of files, such as nodes and the editor type.
+            file_duplicate:write: Duplicate files into folders. Available only to private
+              OAuth apps in an Enterprise plan.
             file_dev_resources:read: Read dev resources in files.
             file_dev_resources:write: Write to dev resources in files.
             file_metadata:read: Read metadata of files.
@@ -2596,8 +3273,20 @@ components:
             library_analytics:read: Read library analytics data.
             library_assets:read: Read data of individual published components and styles.
             library_content:read: Read published components and styles of files.
+            project_metadata:read: Read metadata of projects.
             projects:read: List projects and files in projects.
+            folder_metadata:read: Read metadata of folders.
+            folders:read: List folders and files in folders.
+            folders:write: Create folders. Available only to private OAuth apps in an
+              Enterprise plan.
             team_library_content:read: Read published components and styles of teams.
+            team_members:write: Invite members to teams. Available only to private OAuth
+              apps in an Enterprise plan.
+            teams:read: Read team metadata. Available to private OAuth apps in Professional,
+              Organization, and Enterprise plans, and to plan access tokens in
+              Organization and Enterprise plans.
+            teams:write: Create teams. Available only to private OAuth apps in an Enterprise
+              plan.
             webhooks:read: Read metadata of webhooks.
             webhooks:write: Create and manage webhooks.
     OrgOAuth2:
@@ -5363,6 +6052,14 @@ components:
                 - STRIKETHROUGH
                 - UNDERLINE
               default: NONE
+            fontVariantPosition:
+              type: string
+              description: Whether the text is formatted as superscript or subscript.
+              enum:
+                - NORMAL
+                - SUPER
+                - SUB
+              default: NORMAL
             textAutoResize:
               type: string
               description: Dimensions along which text will auto resize, default is that the
@@ -5470,6 +6167,7 @@ components:
         - INSTANCE_SWAP
         - TEXT
         - VARIANT
+        - SLOT
     InstanceSwapPreferredValue:
       type: object
       description: Instance swap preferred value.
@@ -5486,6 +6184,50 @@ components:
       required:
         - type
         - key
+    SlotSettings:
+      type: object
+      description: Slot-specific configuration for a SLOT component property.
+      properties:
+        stretchChildOnInsert:
+          type: boolean
+          description: Whether layers inserted into the slot fill its counter axis.
+        displayEmptyByDefault:
+          type: boolean
+          description: Whether an empty slot is shown by default.
+        minChildren:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Minimum number of children allowed in the slot. null means no
+            minimum.
+        maxChildren:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Maximum number of children allowed in the slot. null means no
+            maximum.
+        allowPreferredValuesOnly:
+          type: boolean
+          description: Whether slot contents are limited to preferred values.
+    SlotContentId:
+      type: object
+      description: Identifier for the content of a slot component property.
+      properties:
+        guid:
+          type: object
+          description: Identifier for the slot content.
+          properties:
+            sessionID:
+              type: integer
+            localID:
+              type: integer
+          required:
+            - sessionID
+            - localID
+      required:
+        - guid
     ComponentPropertyDefinition:
       type: object
       description: A property of a component.
@@ -5497,6 +6239,7 @@ components:
           oneOf:
             - type: boolean
             - type: string
+            - $ref: "#/components/schemas/SlotContentId"
           description: Initial value of this property for instances.
         variantOptions:
           type: array
@@ -5509,7 +6252,10 @@ components:
           items:
             $ref: "#/components/schemas/InstanceSwapPreferredValue"
           description: Preferred values for this property. Only applicable if type is
-            `INSTANCE_SWAP`.
+            `INSTANCE_SWAP` or `SLOT`.
+        slotSettings:
+          $ref: "#/components/schemas/SlotSettings"
+          description: Settings for a SLOT property.
       required:
         - type
         - defaultValue
@@ -5524,13 +6270,14 @@ components:
           oneOf:
             - type: boolean
             - type: string
+            - $ref: "#/components/schemas/SlotContentId"
           description: Value of the property for this component instance.
         preferredValues:
           type: array
           items:
             $ref: "#/components/schemas/InstanceSwapPreferredValue"
           description: Preferred values for this property. Only applicable if type is
-            `INSTANCE_SWAP`.
+            `INSTANCE_SWAP` or `SLOT`.
         boundVariables:
           type: object
           description: The variables bound to a particular field on this component property
@@ -6746,6 +7493,62 @@ components:
         - label
         - description
         - user
+    CreateFolderRequest:
+      type: object
+      description: Properties for the folder to create.
+      properties:
+        name:
+          type: string
+          description: The name of the folder.
+        sharing_audience_control:
+          type: string
+          description: The audience that can access the folder. Workspace audiences
+            require the specified team to belong to a workspace.
+          enum:
+            - plan_view
+            - plan_edit
+            - invite_only
+            - workspace_view
+            - workspace_edit
+      required:
+        - name
+        - sharing_audience_control
+      additionalProperties: false
+    Folder:
+      type: object
+      description: A Folder (previously called a "Project") is a collection of files
+        and subfolders. Folders can be nested; a folder's parent is identified
+        by `parent_folder_id`.
+      properties:
+        id:
+          type: string
+          description: The ID of the folder.
+        name:
+          type: string
+          description: The name of the folder.
+        parent_folder_id:
+          type:
+            - string
+            - "null"
+          description: The ID of the folder's parent folder, or null if the folder is a
+            top-level folder in the team.
+        sharing_audience_control:
+          type: string
+          description: The audience that can access the folder.
+          enum:
+            - plan_view
+            - plan_edit
+            - invite_only
+            - workspace_view
+            - workspace_edit
+        created_at:
+          type: string
+          format: date-time
+          description: The time at which the folder was created.
+      required:
+        - id
+        - name
+        - parent_folder_id
     WebhookV2:
       type: object
       description: A description of an HTTP webhook (from Figma back to your application)
@@ -7516,6 +8319,235 @@ components:
         - action
         - entity
         - context
+    DeveloperLogAction:
+      type: object
+      description: The API endpoint or tool that was called.
+      properties:
+        event_name:
+          type: string
+          description: The route path (for REST API requests) or tool name (for MCP server
+            calls).
+        event_source:
+          type: string
+          description: The source of the event.
+          enum:
+            - rest_api
+            - mcp_server
+      required:
+        - event_name
+        - event_source
+    DeveloperLogActor:
+      type: object
+      description: The token used and associated user for the request.
+      properties:
+        user_id:
+          type:
+            - string
+            - "null"
+          description: The ID of the user who made the request; null for requests made
+            with plan access tokens, as there is no associated user.
+        user_name:
+          type:
+            - string
+            - "null"
+          description: The name of the user who made the request; null for requests made
+            with plan access tokens, as there is no associated user.
+        user_email:
+          type:
+            - string
+            - "null"
+          description: The email of the user who made the request; null for requests made
+            with plan access tokens, as there is no associated user.
+        token_name:
+          type: string
+          description: The name of the token, or the OAuth app name for OAuth tokens.
+        token_type:
+          type: string
+          description: The type of token used for authentication.
+          enum:
+            - developer_token
+            - plan_access_token
+            - oauth_token
+      required:
+        - token_name
+        - token_type
+    DeveloperLogResource:
+      type: object
+      description: The resource accessed by the request.
+      properties:
+        id_or_key:
+          type:
+            - string
+            - "null"
+          description: The ID or key of the resource. For files this is the file key; for
+            teams and projects this is the numeric ID. Null for requests without
+            an associated resources (e.g. activity logs).
+        name:
+          type:
+            - string
+            - "null"
+          description: The name of the resource; null for requests without an associated
+            resource (e.g. activity logs).
+        type:
+          type:
+            - string
+            - "null"
+          description: The type of resource; null for requests without an associated
+            resource (e.g. activity logs).
+          enum:
+            - file
+            - team
+            - project
+            - null
+        org_id:
+          type: string
+          description: The ID of the organization associated with the request (e.g. that
+            owns the resource).
+      required:
+        - org_id
+    DeveloperLogContext:
+      type: object
+      description: Context about the request.
+      properties:
+        ip_address:
+          type: string
+          description: The IP address of the client that made the request.
+        city:
+          type:
+            - string
+            - "null"
+          description: The city of the client, if available.
+        country_region:
+          type:
+            - string
+            - "null"
+          description: The region of the client, if available.
+        country:
+          type:
+            - string
+            - "null"
+          description: The country of the client, if available.
+      required:
+        - ip_address
+    DeveloperLog:
+      type: object
+      description: A log entry from the Developer Log, representing a REST API or MCP
+        server request.
+      properties:
+        uuid:
+          type: string
+          description: The unique identifier of the log entry.
+        timestamp:
+          type: string
+          description: The ISO 8601 timestamp of when the request was made.
+        action:
+          $ref: "#/components/schemas/DeveloperLogAction"
+        actor:
+          $ref: "#/components/schemas/DeveloperLogActor"
+        resource:
+          $ref: "#/components/schemas/DeveloperLogResource"
+        context:
+          $ref: "#/components/schemas/DeveloperLogContext"
+      required:
+        - uuid
+        - timestamp
+        - action
+        - actor
+        - resource
+        - context
+    AiUsageDailyRow:
+      type: object
+      description: A single per-user, per-day AI credit usage aggregate for the plan.
+      properties:
+        plan_id:
+          type: string
+          description: The id of the plan the usage belongs to.
+        user_id:
+          type: string
+          description: The id of the Figma user that consumed the credits.
+        user_email:
+          type:
+            - string
+            - "null"
+          description: The email of the Figma user that consumed the credits, or `null`
+            when the user's email could not be resolved (e.g. a deleted user).
+        day:
+          type: string
+          description: The calendar date (UTC) of the aggregated usage, in `YYYY-MM-DD`
+            format.
+        editor_type:
+          type: string
+          description: The editor the AI action was associated with. `not_applicable` when
+            the underlying AI action had no associated file.
+          enum:
+            - design
+            - figjam
+            - slides
+            - sites
+            - buzz
+            - make
+            - not_applicable
+        seat_credits_sum:
+          type: integer
+          description: The sum of seat-level (per-user-allocated) credits consumed for
+            this day, user, and editor type.
+        plan_credits_sum:
+          type: integer
+          description: The sum of plan-level (shared pool) credits consumed for this day,
+            user, and editor type.
+        workspace_id:
+          type:
+            - string
+            - "null"
+          description: The id of the workspace the usage was attributed to, or `null` when
+            the usage had no associated workspace.
+        workspace_name:
+          type:
+            - string
+            - "null"
+          description: The name of the workspace the usage was attributed to, or `null`
+            when the usage had no associated workspace.
+        team_id:
+          type:
+            - string
+            - "null"
+          description: The id of the team the usage was attributed to, or `null` when the
+            usage had no associated team.
+        team_name:
+          type:
+            - string
+            - "null"
+          description: The name of the team the usage was attributed to, or `null` when
+            the usage had no associated team.
+        license_group_id:
+          type:
+            - string
+            - "null"
+          description: The id of the license group the usage was attributed to, or `null`
+            when the usage had no associated license group.
+        license_group_name:
+          type:
+            - string
+            - "null"
+          description: The name of the license group the usage was attributed to, or
+            `null` when the usage had no associated license group.
+        metering_period_start:
+          type: string
+          description: The start of the plan-scoped metering period this usage belongs to,
+            as an RFC 3339 UTC timestamp (e.g. `2026-05-01T00:00:00Z`).
+        metering_period_end:
+          type: string
+          description: The end of the plan-scoped metering period this usage belongs to,
+            as an RFC 3339 UTC timestamp (e.g. `2026-06-01T00:00:00Z`).
+      required:
+        - plan_id
+        - user_id
+        - day
+        - editor_type
+        - seat_credits_sum
+        - plan_credits_sum
+        - metering_period_start
+        - metering_period_end
     PaymentStatus:
       type: object
       description: An object describing the user's payment status.
@@ -7583,6 +8615,7 @@ components:
         - EFFECT_FLOAT
         - EFFECT_COLOR
         - OPACITY
+        - COLOR_OPACITY
         - FONT_FAMILY
         - FONT_STYLE
         - FONT_WEIGHT
@@ -7607,12 +8640,15 @@ components:
         - `STROKE_FLOAT`
         - `EFFECT_FLOAT`
         - `OPACITY`
+        - `COLOR_OPACITY`
         - `FONT_WEIGHT`
         - `FONT_SIZE`
         - `LINE_HEIGHT`
         - `LETTER_SPACING`
         - `PARAGRAPH_SPACING`
         - `PARAGRAPH_INDENT`
+
+        `OPACITY` corresponds to layer opacity, while `COLOR_OPACITY` corresponds to the opacity channel of a color.
 
         Valid scopes for `STRING` variables:
         - `ALL_SCOPES`
@@ -7757,6 +8793,7 @@ components:
               - type: string
               - $ref: "#/components/schemas/RGBA"
               - $ref: "#/components/schemas/VariableAlias"
+              - $ref: "#/components/schemas/VariableComposedColor"
         remote:
           type: boolean
           description: Whether this variable is remote.
@@ -8161,7 +9198,33 @@ components:
         - $ref: "#/components/schemas/RGB"
         - $ref: "#/components/schemas/RGBA"
         - $ref: "#/components/schemas/VariableAlias"
+        - $ref: "#/components/schemas/VariableComposedColor"
         - type: "null"
+    VariableComposedColor:
+      description: A color with an independently authored opacity.
+      oneOf:
+        - type: object
+          properties:
+            color:
+              oneOf:
+                - $ref: "#/components/schemas/RGB"
+                - $ref: "#/components/schemas/RGBA"
+            opacity:
+              $ref: "#/components/schemas/VariableAlias"
+          required:
+            - color
+            - opacity
+        - type: object
+          properties:
+            color:
+              $ref: "#/components/schemas/VariableAlias"
+            opacity:
+              oneOf:
+                - type: number
+                - $ref: "#/components/schemas/VariableAlias"
+          required:
+            - color
+            - opacity
     DevResource:
       type: object
       description: A dev resource in a file
@@ -8585,6 +9648,128 @@ components:
         - owner
         - editor
         - viewer
+    CreateTeamRequest:
+      type: object
+      description: Properties for the team to create.
+      properties:
+        name:
+          type: string
+          description: The name of the team.
+        description:
+          type:
+            - string
+            - "null"
+          description: A description of the team.
+        sharing_audience_control:
+          type: string
+          description: The audience that can discover and join the team. Workspace
+            audiences require a workspace_id.
+          enum:
+            - org_view
+            - org_edit
+            - invite_only
+            - workspace_view
+            - workspace_edit
+        org_discoverability:
+          type:
+            - string
+            - "null"
+          description: Whether organization members can discover an invite-only team.
+            Required for invite_only and not accepted for other audiences.
+          enum:
+            - hidden
+            - discoverable
+            - null
+        workspace_id:
+          type:
+            - string
+            - "null"
+          description: The workspace in which to create the team. Required for workspace
+            audiences.
+      required:
+        - name
+        - sharing_audience_control
+      additionalProperties: false
+    InviteTeamMembersRequest:
+      type: object
+      description: Members to invite to a team and the role to assign them.
+      properties:
+        emails:
+          type: array
+          minItems: 1
+          maxItems: 99
+          items:
+            type: string
+            format: email
+          description: The email addresses to invite.
+        role:
+          type: string
+          enum:
+            - viewer
+            - editor
+            - admin
+          description: The role to grant each invited member. Existing roles are never
+            downgraded.
+      required:
+        - emails
+        - role
+      additionalProperties: false
+    Team:
+      type: object
+      description: A Figma team.
+      properties:
+        id:
+          type: string
+          description: The unique identifier of the team.
+        name:
+          type: string
+          description: The name of the team.
+        description:
+          type:
+            - string
+            - "null"
+          description: A description of the team.
+        sharing_audience_control:
+          type: string
+          description: The audience that can discover and join the team.
+          enum:
+            - org_view
+            - org_edit
+            - invite_only
+            - workspace_view
+            - workspace_edit
+        org_discoverability:
+          type:
+            - string
+            - "null"
+          description: Whether organization members can discover an invite-only team.
+          enum:
+            - hidden
+            - discoverable
+            - null
+        workspace_id:
+          type:
+            - string
+            - "null"
+          description: The workspace containing the team.
+        owner_user_id:
+          type:
+            - string
+            - "null"
+          description: The ID of the user who owns the team.
+        created_at:
+          type: string
+          format: date-time
+          description: The time at which the team was created.
+      required:
+        - id
+        - name
+        - description
+        - sharing_audience_control
+        - org_discoverability
+        - workspace_id
+        - owner_user_id
+        - created_at
   responses:
     GetFileResponse:
       description: Response from the GET /v1/files/{file_key} endpoint.
@@ -8816,55 +10001,105 @@ components:
           schema:
             type: object
             properties:
+              file:
+                type: object
+                description: The file metadata.
+                properties:
+                  name:
+                    type: string
+                    description: The name of the file.
+                  folder_name:
+                    type: string
+                    description: The name of the project containing the file.
+                  last_touched_at:
+                    type: string
+                    format: date-time
+                    description: The UTC ISO 8601 time at which the file content was last modified.
+                  creator:
+                    description: The user who created the file.
+                    $ref: "#/components/schemas/User"
+                  last_touched_by:
+                    description: The user who last modified the file contents.
+                    $ref: "#/components/schemas/User"
+                  thumbnail_url:
+                    type: string
+                    description: A URL to a thumbnail image of the file.
+                  editorType:
+                    type: string
+                    enum:
+                      - figma
+                      - figjam
+                      - slides
+                      - buzz
+                      - sites
+                      - make
+                    description: The type of editor associated with this file.
+                  role:
+                    $ref: "#/components/schemas/Role"
+                    description: The role of the user making the API request in relation to the
+                      file.
+                  link_access:
+                    $ref: "#/components/schemas/LinkAccess"
+                    description: Access policy for users who have the link to the file.
+                  url:
+                    type: string
+                    description: The URL of the file.
+                  version:
+                    type: string
+                    description: The version number of the file. This number is incremented when a
+                      file is modified and can be used to check if the file has
+                      changed between requests.
+                required:
+                  - name
+                  - last_touched_at
+                  - creator
+                  - editorType
+            required:
+              - file
+    PostFileDuplicateResponse:
+      description: Response from the POST /v1/files/{file_key}/duplicate endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              file_key:
+                type: string
+                description: The key of the newly created standalone file.
               name:
                 type: string
-                description: The name of the file.
-              folder_name:
+                description: The name of the duplicated file.
+              folder_id:
                 type: string
-                description: The name of the project containing the file.
-              last_touched_at:
-                type: string
-                format: date-time
-                description: The UTC ISO 8601 time at which the file content was last modified.
-              creator:
-                description: The user who created the file.
-                $ref: "#/components/schemas/User"
-              last_touched_by:
-                description: The user who last modified the file contents.
-                $ref: "#/components/schemas/User"
-              thumbnail_url:
-                type: string
-                description: A URL to a thumbnail image of the file.
-              editorType:
+                description: The ID of the folder containing the duplicated file.
+              editor_type:
                 type: string
                 enum:
                   - figma
                   - figjam
                   - slides
                   - buzz
-                  - sites
                   - make
-                description: The type of editor associated with this file.
-              role:
-                $ref: "#/components/schemas/Role"
-                description: The role of the user making the API request in relation to the
-                  file.
-              link_access:
-                $ref: "#/components/schemas/LinkAccess"
-                description: Access policy for users who have the link to the file.
-              url:
+                description: The type of editor associated with the duplicated file.
+              created_at:
                 type: string
-                description: The URL of the file.
-              version:
-                type: string
-                description: The version number of the file. This number is incremented when a
-                  file is modified and can be used to check if the file has
-                  changed between requests.
+                format: date-time
+                description: The UTC ISO 8601 time at which the duplicated file was created.
             required:
+              - file_key
               - name
-              - last_touched_at
-              - creator
-              - editorType
+              - folder_id
+              - editor_type
+              - created_at
+    PostFileDuplicateErrorResponse:
+      description: The request failed. The error payload depends on where the request
+        failed.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrMessage"
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
     GetTeamProjectsResponse:
       description: Response from the GET /v1/teams/{team_id}/projects endpoint.
       content:
@@ -8883,6 +10118,43 @@ components:
             required:
               - name
               - projects
+    GetProjectMetaResponse:
+      description: Response from the GET /v1/projects/{project_id}/meta endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                description: The unique identifier of the project.
+              name:
+                type: string
+                description: The name of the project.
+              thumbnail_url:
+                type:
+                  - string
+                  - "null"
+                description: A URL to a thumbnail image of the project. May be null if the
+                  project has no files.
+              file_count:
+                type: integer
+                description: The number of files in the project.
+              updated_at:
+                type: string
+                format: date-time
+                description: The UTC ISO 8601 time at which the project was last updated.
+              created_at:
+                type: string
+                format: date-time
+                description: The UTC ISO 8601 time at which the project was created.
+            required:
+              - id
+              - name
+              - thumbnail_url
+              - file_count
+              - updated_at
+              - created_at
     GetProjectFilesResponse:
       description: Response from the GET /v1/projects/{project_id}/files endpoint.
       content:
@@ -8912,6 +10184,166 @@ components:
                       type: string
                       format: date-time
                       description: The UTC ISO 8601 time at which the file was last modified.
+                  required:
+                    - key
+                    - name
+                    - last_modified
+            required:
+              - name
+              - files
+    CreateFolderResponse:
+      description: Response containing the created Folder resource.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/Folder"
+              - type: object
+                properties:
+                  sharing_audience_control:
+                    type: string
+                    description: The audience that can access the folder.
+                    enum:
+                      - plan_view
+                      - plan_edit
+                      - invite_only
+                      - workspace_view
+                      - workspace_edit
+                  created_at:
+                    type: string
+                    format: date-time
+                    description: The time at which the folder was created.
+                required:
+                  - sharing_audience_control
+                  - created_at
+    GetTeamFoldersResponse:
+      description: Response from the GET /v2/teams/{team_id}/folders endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                description: The team's name.
+              folders:
+                type: array
+                description: An array of the team's top-level folders. Each folder's
+                  `parent_folder_id` is null.
+                items:
+                  $ref: "#/components/schemas/Folder"
+            required:
+              - name
+              - folders
+    GetFolderFoldersResponse:
+      description: Response from the GET /v2/folders/{folder_id}/folders endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                description: The parent folder's name.
+              folders:
+                type: array
+                description: An array of the folder's direct subfolders. Each subfolder's
+                  `parent_folder_id` equals the requested folder's ID.
+                items:
+                  $ref: "#/components/schemas/Folder"
+            required:
+              - name
+              - folders
+    GetFolderMetaResponse:
+      description: Response from the GET /v2/folders/{folder_id}/meta endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              id:
+                type: string
+                description: The ID of the folder.
+              name:
+                type: string
+                description: The name of the folder.
+              thumbnail_url:
+                type:
+                  - string
+                  - "null"
+                description: A URL to a thumbnail image of the folder. Null if the folder has no
+                  files.
+              file_count:
+                type: integer
+                description: The number of files in the folder.
+              updated_at:
+                type: string
+                format: date-time
+                description: The UTC ISO 8601 time at which the folder was last updated.
+              created_at:
+                type: string
+                format: date-time
+                description: The UTC ISO 8601 time at which the folder was created.
+            required:
+              - id
+              - name
+              - thumbnail_url
+              - file_count
+              - updated_at
+              - created_at
+    GetFolderFilesResponse:
+      description: Response from the GET /v2/folders/{folder_id}/files endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                description: The folder's name.
+              files:
+                type: array
+                description: An array of the files directly in the folder.
+                items:
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                      description: The file's key.
+                    name:
+                      type: string
+                      description: The file's name.
+                    thumbnail_url:
+                      type: string
+                      description: The file's thumbnail URL.
+                    last_modified:
+                      type: string
+                      format: date-time
+                      description: The UTC ISO 8601 time at which the file was last modified.
+                    branches:
+                      type: array
+                      description: Present only when `branch_data` is true and the file has branches.
+                        An array of the file's branches.
+                      items:
+                        type: object
+                        properties:
+                          key:
+                            type: string
+                            description: The branch's file key.
+                          name:
+                            type: string
+                            description: The branch's name.
+                          thumbnail_url:
+                            type: string
+                            description: The branch's thumbnail URL.
+                          last_modified:
+                            type: string
+                            format: date-time
+                            description: The UTC ISO 8601 time at which the branch was last modified.
+                        required:
+                          - key
+                          - name
+                          - last_modified
                   required:
                     - key
                     - name
@@ -9407,6 +10839,73 @@ components:
                   next_page:
                     type: boolean
                     description: Whether there is a next page of events
+    PostDeveloperLogsResponse:
+      description: Response from the POST /v1/developer_logs endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: number
+                enum:
+                  - 200
+                description: The response status code.
+              error:
+                type: boolean
+                enum:
+                  - false
+                description: For successful requests, this value is always `false`.
+              meta:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    description: An array of developer log entries sorted by timestamp in descending
+                      order.
+                    items:
+                      $ref: "#/components/schemas/DeveloperLog"
+                  cursor:
+                    type:
+                      - string
+                      - "null"
+                    description: A cursor for pagination. Pass this value as the `cursor` parameter
+                      in the next request to retrieve the next page of results.
+                      `null` when there are no more results.
+                  has_more:
+                    type: boolean
+                    description: Whether there are more results available after this page.
+                required:
+                  - items
+                  - has_more
+            required:
+              - status
+              - error
+              - meta
+    GetAiUsageDailyResponse:
+      description: Response from the GET /v1/ai_usage/daily endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              rows:
+                type: array
+                description: Per-user, per-day AI credit usage aggregates, ordered by `day`,
+                  then user, then `editor_type`.
+                items:
+                  $ref: "#/components/schemas/AiUsageDailyRow"
+              next_cursor:
+                type: string
+                description: An opaque cursor to pass as the `cursor` query parameter to fetch
+                  the next page. Empty when there are no more pages.
+              has_next_page:
+                type: boolean
+                description: Whether there is a next page of results to fetch.
+            required:
+              - rows
+              - next_cursor
+              - has_next_page
     GetPaymentsResponse:
       description: Response from the GET /v1/payments endpoint.
       content:
@@ -9775,6 +11274,75 @@ components:
             required:
               - rows
               - next_page
+    GetOEmbedResponse:
+      description: Response from the GET /v1/oembed endpoint.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              version:
+                type: string
+                description: The oEmbed specification version. Always "1.0".
+              type:
+                type: string
+                description: The oEmbed response type. Always "rich".
+              title:
+                type: string
+                description: The title of the Figma file or published Make site.
+              key:
+                type: string
+                description: The key of the Figma file. Not present for published Makes
+              url:
+                type: string
+                description: The canonical URL of the resource.
+              provider_name:
+                type: string
+                description: The name of the content provider. Always "Figma" or "Make".
+              provider_url:
+                type: string
+                description: The URL of the content provider's website. Always
+                  "https://www.figma.com".
+              cache_age:
+                type: integer
+                description: Suggested cache lifetime for this response in seconds. Always 3600.
+              width:
+                type: integer
+                description: Width of the embed in pixels.
+              height:
+                type: integer
+                description: Height of the embed in pixels.
+              html:
+                type: string
+                description: The HTML for embedding the file. Contains an iframe pointing to the
+                  Figma embed URL.
+              is_published_site:
+                type: boolean
+                description: Only present and "true" when the resource is a published Make.
+              folder_name:
+                type: string
+                description: The name of the folder containing the file, if the file resides in
+                  a folder.
+              thumbnail_url:
+                type: string
+                description: URL of a thumbnail image for the file.
+              thumbnail_width:
+                type: integer
+                description: Width of the thumbnail image in pixels.
+              thumbnail_height:
+                type: integer
+                description: Height of the thumbnail image in pixels.
+            required:
+              - version
+              - type
+              - title
+              - url
+              - provider_name
+              - provider_url
+              - cache_age
+              - width
+              - height
+              - html
     BadRequestErrorResponseWithErrMessage:
       description: Bad request. Parameters are invalid or malformed. Please check the
         input formats. This error can also happen if the requested resources are
@@ -9820,6 +11388,22 @@ components:
           schema:
             allOf:
               - $ref: "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
+              - type: object
+                properties:
+                  status:
+                    type: number
+                    description: Status code
+                    enum:
+                      - 401
+                required:
+                  - status
+    UnauthorizedErrorResponseWithErrMessage:
+      description: Token is missing or incorrect.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrMessage"
               - type: object
                 properties:
                   status:
@@ -9931,6 +11515,23 @@ components:
                       - 429
                 required:
                   - status
+    NotImplementedErrorResponseWithErrMessage:
+      description: The server does not support the functionality required to fulfill
+        the request.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrMessage"
+              - type: object
+                properties:
+                  status:
+                    type: number
+                    description: Status code
+                    enum:
+                      - 501
+                required:
+                  - status
     InternalServerErrorResponseWithErrMessage:
       description: An internal server error occurred.
       content:
@@ -9963,3 +11564,78 @@ components:
                       - 500
                 required:
                   - status
+    TeamResponse:
+      description: Response containing a Team resource.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Team"
+    InviteTeamMembersResponse:
+      description: Response from the POST /v1/teams/{team_id}/invites endpoint.
+        Per-address failures return HTTP 200. Always inspect `errors`; `invites`
+        may be empty.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              invites:
+                type: array
+                description: The email addresses that were invited, including users already on
+                  the team, whose role is kept or raised. An invitation can
+                  still require approval from an organization admin before the
+                  user joins the team.
+                items:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                      format: email
+                      description: The normalized email address that was invited.
+                    role:
+                      type: string
+                      description: The requested team role. Existing roles are never downgraded, so a
+                        user already on the team can have a higher role.
+                      enum:
+                        - viewer
+                        - editor
+                        - admin
+                  required:
+                    - email
+                    - role
+              errors:
+                type: array
+                description: The email addresses that could not be invited. The other addresses
+                  in the request are still processed.
+                items:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                      format: email
+                      description: The normalized email address that could not be invited.
+                    error:
+                      type: string
+                      description: A human-readable explanation of the failure.
+                  required:
+                    - email
+                    - error
+            required:
+              - invites
+              - errors
+          example:
+            invites:
+              - email: alex@example.com
+                role: editor
+            errors:
+              - email: sam@example.com
+                error: Unable to invite this email address.
+    PostTeamInvitesErrorResponse:
+      description: Error response from the POST /v1/teams/{team_id}/invites endpoint.
+        The error payload depends on where the request failed.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrMessage"
+              - $ref: "#/components/schemas/ErrorResponsePayloadWithErrorBoolean"
