@@ -170,6 +170,7 @@ def parse_layout_command(data: dict[str, Any], identifier: str, command: str, it
             # recursively go through this
             subcommand = parse_layout_command(data, sub_id, op_name, data.get(sub_id, {}))
             subcommand.bugs.extend(field_to_list(op_data, CommandField.BUG_IDS))
+            subcommand.hidden_op = bool(op_data.get(OperationField.HIDDEN_OP, False))
             children.append(subcommand)
             continue
 

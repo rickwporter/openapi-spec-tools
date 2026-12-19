@@ -186,7 +186,7 @@ Optional:
 * `pagination` - properties used to define strategy for retrieving lists of items (see below)
 * `summaryFields` - used to display just the listed fields with a `--details` (or `-v`) flag to display all the fields
 * `hiddenFields` - used to always remove the listed fields
-* `hiddenOperation` - when true, the generated command is hidden from help
+* `hiddenOperation` - hide this command. A parent command is also hidden when every command under it is hidden.
 * `allowedFields` - used to only show the listed fields
 * `columns` - used to specify order and columns display in the table. Use `*` to denote all other columns.
 
