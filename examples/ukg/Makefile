@@ -34,10 +34,7 @@ all: install gen lint ## Install, regenerate, and lint
 	$(uv_run) ukg commands
 
 clean: cli-clean ## Remove build artifacts and generated code
-	rm -rf __pycache__
-	rm -rf .ruff_cache
-	rm -rf dist
-	rm -rf *.egg-info
+	rm -rf __pycache__ .ruff_cache dist *.egg-info
 
 ###########
 ##@ CLI generation

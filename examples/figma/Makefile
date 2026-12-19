@@ -31,9 +31,7 @@ all: suggest layout-update gen lint install ## Perform a full cycle
 	$(uv_run) figma --help
 
 clean: cli-clean ## Remove build artifacts
-	rm -rf __pycache__
-	rm -rf .ruff_cache
-	rm -rf dist
+	rm -rf __pycache__ .ruff_cache dist
 
 ###########
 ##@ Code generation

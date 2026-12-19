@@ -28,9 +28,7 @@ all: install gen lint cov ## Perform a full cycle
 	$(uv_run) pets --help
 
 clean: ## Remove build artifacts
-	rm -rf __pycache__
-	rm -rf .ruff_cache
-	rm -rf dist
+	rm -rf __pycache__ .ruff_cache dist
 
 ###########
 ##@ CLI generation
