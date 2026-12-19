@@ -33,9 +33,7 @@ install: ## Install the package
 all: install regen lint ## Perform a full cycle
 
 clean: ## Remove build artifacts
-	rm -rf __pycache__
-	rm -rf .ruff_cache
-	rm -rf dist
+	rm -rf __pycache__ .ruff_cache dist
 
 ###########
 ##@ Code generation
