@@ -777,6 +777,12 @@ def test_function_deprecated():
     # check the warning log
     assert '_l.get_logger().warning("snafooCheck is deprecated and should not be used.")' in text
 
+    uut.hide_deprecated = False
+    visible = uut.function_definition(item)
+    assert '@app.command("sna", short_help="Check on how messed up things are")' in visible
+    assert "hidden=True" not in visible
+    assert '_l.get_logger().warning("snafooCheck is deprecated and should not be used.")' in visible
+
 
 def test_function_x_deprecated():
     oas = open_oas(asset_filename("misc3.yaml"))

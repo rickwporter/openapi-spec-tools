@@ -1,0 +1,4 @@
+# this avoid putting this on the command line each time
+package_name: figma_cli
+# do this while 'folders' are first replacing 'projects'
+hide_deprecated: False

@@ -45,6 +45,7 @@ class GeneratorConfig(BaseModel):
     error_handling: ErrorHandling | None = None
     raw_body: bool | None = None
     no_arg_help: bool | None = None
+    hide_deprecated: bool | None = None
 
     @classmethod
     def from_yaml(cls, filename: str | Path, strict: bool = True) -> GeneratorConfig:
