@@ -500,6 +500,7 @@ def test_parse_with_hardcoded(name, expected) -> None:
                 OPS: [
                     {NAME: "foo", OP_ID: "op1", "hiddenOperation": True},
                     {NAME: "bar", OP_ID: "op2", "hiddenOperation": False},
+                    {NAME: "group", SUB_ID: "sub1", "hiddenOperation": True},
                 ],
             },
             LayoutNode(
@@ -508,6 +509,13 @@ def test_parse_with_hardcoded(name, expected) -> None:
                 children=[
                     LayoutNode(command="foo", description="", identifier="op1", hidden_op=True),
                     LayoutNode(command="bar", description="", identifier="op2"),
+                    LayoutNode(
+                        command="group",
+                        identifier="sub1",
+                        description="sub-command desc",
+                        hidden_op=True,
+                        children=[LayoutNode(command="dazed", identifier="confused")],
+                    ),
                 ],
             ),
             id="hidden-op",

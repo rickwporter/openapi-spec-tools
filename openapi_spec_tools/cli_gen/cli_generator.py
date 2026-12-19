@@ -18,6 +18,7 @@ from openapi_spec_tools.base_gen import to_snake_case
 from openapi_spec_tools.cli_gen._tree import TreeField
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout import LayoutNode
 
 logger = get_logger(__name__)
@@ -140,11 +141,33 @@ from {self.package_name} import _requests as _r
         # NOTE: use sorted to avoid issue if user has used unsorted sub-commands
         return NL.join(sorted(imports)) + NL
 
+    def command_hidden(self, node: LayoutNode) -> bool:
+        """Return whether the generated command for ``node`` is hidden.
+
+        ``hidden_op`` hides the command. When ``hide_deprecated`` is true, a deprecated
+        operation is also hidden. A parent is hidden when every generated child command is hidden.
+        """
+        if node.hidden_op or node.skip_generation():
+            return True
+
+        if not node.children:
+            op_data = self.operations.get(node.identifier) or {}
+            return self.hide_deprecated and operation_is_deprecated(op_data)
+
+        for child in node.children:
+            if not self.command_hidden(child):
+                return False
+
+        return True
+
+
     def app_definition(self, node: LayoutNode) -> str:
-        """Get the main typer application/start point, and "overhead" of dealing with children."""
-        hidden = ""
-        if node.hidden_op:
-            hidden = ", hidden=True"
+        """Get the main typer application/start point, and "overhead" of dealing with children.
+
+        A parent command is hidden when ``hidden_op`` is set, or when every child
+        command is hidden.
+        """
+        hidden = ", hidden=True" if self.command_hidden(node) else ""
         result = f"""
 app = typer.Typer(no_args_is_help=True{hidden}, help="{simple_escape(node.description)}")
 """
