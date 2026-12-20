@@ -96,6 +96,126 @@ J = LayoutNode(
         ),
     ]
 )
+K = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(command='show', identifier='SHOW'),
+        LayoutNode(
+            command='hooks',
+            identifier='hooks',
+            children=[LayoutNode(command='create', identifier='HOOK')],
+        ),
+    ]
+)
+L = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(
+            command='v1',
+            identifier='v1',
+            children=[LayoutNode(command='show', identifier='SHOW')],
+        ),
+        LayoutNode(
+            command='v2',
+            identifier='v2',
+            children=[
+                LayoutNode(
+                    command='folders',
+                    identifier='v2_folders',
+                    children=[
+                        LayoutNode(command='list', identifier='FOLDER'),
+                        LayoutNode(command='meta', identifier='FOLDER_META'),
+                    ],
+                ),
+                LayoutNode(
+                    command='hooks',
+                    identifier='v2_hooks',
+                    children=[LayoutNode(command='create', identifier='HOOK')],
+                ),
+            ],
+        ),
+    ]
+)
+M = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(
+            command='hooks',
+            identifier='hooks',
+            children=[LayoutNode(command='create', identifier='HOOK')],
+        ),
+        LayoutNode(command='show', identifier='SHOW'),
+        LayoutNode(
+            command='v2',
+            identifier='v2',
+            children=[
+                LayoutNode(
+                    command='folders',
+                    identifier='v2_folders',
+                    children=[
+                        LayoutNode(command='list', identifier='FOLDER'),
+                        LayoutNode(command='meta', identifier='FOLDER_META'),
+                    ],
+                ),
+            ],
+        ),
+    ]
+)
+N = LayoutNode(command='solo', identifier='SOLO')
+P = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(
+            command='v2',
+            identifier='v2',
+            children=[LayoutNode(command='keep', identifier='KEEP')],
+        ),
+    ],
+)
+Q = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(
+            command='wrap',
+            identifier='wrap',
+            children=[LayoutNode(command='keep', identifier='KEEP')],
+        ),
+        LayoutNode(
+            command='v2',
+            identifier='v2',
+            children=[
+                LayoutNode(
+                    command='extra',
+                    identifier='v2_extra',
+                    children=[LayoutNode(command='new', identifier='NEW')],
+                ),
+            ],
+        ),
+    ],
+)
+R = LayoutNode(
+    command='main',
+    identifier='main',
+    children=[
+        LayoutNode(
+            command='v2',
+            identifier='v2',
+            children=[
+                LayoutNode(
+                    command='extra',
+                    identifier='v2_extra',
+                    children=[LayoutNode(command='new', identifier='NEW')],
+                ),
+                LayoutNode(command='keep', identifier='KEEP'),
+            ],
+        ),
+    ],
+)
 
 
 @pytest.mark.parametrize(
@@ -120,6 +240,14 @@ def test_find_peers(node: LayoutNode, op_id: str, expected: list[str]) -> None:
         pytest.param(D, E, E, id="nested"),
         pytest.param(F, G, H, id="props"),
         pytest.param(A, J, J, id="multi-children"),
+        pytest.param(K, L, M, id="unmatched-root"),
+        pytest.param(
+            LayoutNode(command='main', identifier='main', children=[LayoutNode(command='a', identifier='A')]),
+            N,
+            LayoutNode(command='main', identifier='main', children=[N]),
+            id="root-operation",
+        ),
+        pytest.param(P, Q, R, id="existing-root-child"),
     ]
 )
 def test_merge(original: LayoutNode, updates: LayoutNode, expected: LayoutNode) -> None:
