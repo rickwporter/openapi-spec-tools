@@ -1,5 +1,6 @@
 """Base generator which is the base class for API and CLI generoators."""
 from .base_generator import BaseGenerator
+from .base_project import BaseProject
 from .config import ErrorHandling
 from .config import GeneratorConfig
 from .constants import COLLECTIONS
