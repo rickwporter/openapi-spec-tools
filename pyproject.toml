@@ -33,6 +33,7 @@ dependencies = [
     "pydantic>=2.14.3,<3",
     "rich-objects>=0.4.0",
     "gitpython>=3.2.1",
+    "tomlkit>=0.13.3",
 ]
 
 [project.urls]
@@ -58,7 +59,6 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.16.10",
     "coverage>=7.16.2",
-    "tomlkit>=0.13.3,<0.14",
 ]
 
 [tool.uv]
