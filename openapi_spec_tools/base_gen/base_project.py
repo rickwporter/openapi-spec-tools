@@ -200,8 +200,6 @@ def makefile_path(project_dir: str | Path, filename: str | Path | None, default:
         return default
 
     path = Path(filename)
-    if not path.is_absolute():
-        path = Path(project_dir) / path
     try:
         return path.resolve().relative_to(Path(project_dir).resolve()).as_posix()
     except ValueError:
