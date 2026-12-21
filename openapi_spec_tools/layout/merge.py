@@ -159,6 +159,36 @@ def copy_node_properties(properties: list[str], source: LayoutNode, destination:
     return result
 
 
+def _missing_subtree(node: LayoutNode, existing: set[str | None]) -> LayoutNode | None:
+    """Copy node, keeping only leaves that are not already present."""
+    copied = deepcopy(node)
+    if not copied.children:
+        if copied.identifier in existing:
+            return None
+        return copied
+
+    children = []
+    for child in copied.children:
+        kept = _missing_subtree(child, existing)
+        if kept is not None:
+            children.append(kept)
+    if not children:
+        return None
+    copied.children = children
+    return copied
+
+
+def _add_under_root(destination: LayoutNode, node: LayoutNode) -> None:
+    """Add the missing parts of node under the destination root."""
+    missing = _missing_subtree(node, set(operations_to_node(destination)))
+    for child in destination.children:
+        if child.identifier == missing.identifier:
+            child.children = sorted(child.children + missing.children, key=lambda item: item.command)
+            return
+
+    destination.children = _insert_child(destination.children, missing)
+
+
 def merge(original: LayoutNode, suggested: LayoutNode) -> LayoutNode:
     """Merge data from suggested into original."""
     updated = deepcopy(original)
@@ -174,6 +204,8 @@ def merge(original: LayoutNode, suggested: LayoutNode) -> LayoutNode:
         remove_id = op_id
         while remove_id:
             parent = up_parents.get(remove_id)
+            if parent is None:
+                break
             parent.children = [child for child in parent.children if child.identifier != remove_id]
             remove_id = None if parent.children else parent.identifier
 
@@ -181,6 +213,9 @@ def merge(original: LayoutNode, suggested: LayoutNode) -> LayoutNode:
     to_add = [op_id for op_id, sugg_op in sugg_ops.items() if op_id not in up_ops and not sugg_op.children]
     for op_id in to_add:
         add_id = op_id
+        up_ops = operations_to_node(updated)
+        up_parents = operations_to_parent(updated)
+
         # walk back up the parent tree until we find something
         while add_id:
             # find the peers in the suggested, so we can try to find similar in the updated
@@ -197,7 +232,16 @@ def merge(original: LayoutNode, suggested: LayoutNode) -> LayoutNode:
                     added = True
                     break
 
-            # stop the walk if something was added, otherwise get the parent
-            add_id = None if added else sugg_parents.get(add_id).identifier
+            if added:
+                # we added this, so move onto the next operation that needs to be added
+                break
+
+            # the suggested root has no parent, so unmatched commands go under the original root
+            parent = sugg_parents.get(add_id)
+            if parent is None or parent.identifier == suggested.identifier:
+                _add_under_root(updated, sugg_op)
+                add_id = None
+            else:
+                add_id = parent.identifier
 
     return updated
