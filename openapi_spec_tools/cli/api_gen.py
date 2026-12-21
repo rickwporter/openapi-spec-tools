@@ -6,6 +6,7 @@ from typing import Annotated
 
 import typer
 
+from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.api_gen import FlatApiGenerator
 from openapi_spec_tools.api_gen import OpaqueApiGenerator
 from openapi_spec_tools.api_gen import PropertyApiGenerator
@@ -16,10 +17,12 @@ from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import PackageNameOption
 from openapi_spec_tools.cli.arguments import PathPrefixOption
+from openapi_spec_tools.cli.arguments import ProjectDirectoryOption
 from openapi_spec_tools.cli.arguments import StartPointOption
 from openapi_spec_tools.cli.arguments import StrictGeneratorConfigOption
 from openapi_spec_tools.cli.utils import check_errors
 from openapi_spec_tools.cli.utils import gen_config_from_file
+from openapi_spec_tools.cli.utils import generate_project_files_with_error_handling
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
@@ -51,6 +54,7 @@ def generate_api(
     package_name: PackageNameOption = None,
     config_file: ConfigFileOption = None,
     strict: StrictGeneratorConfigOption = True,
+    project_dir: ProjectDirectoryOption = None,
     code_dir: CodeDirectoryOption = None,
     prefixes: PathPrefixOption = None,
     layout_file: LayoutFilenameOption = None,
@@ -62,6 +66,7 @@ def generate_api(
 
     The body-type only applies to functions with a request body. It determines the granularity of
     the function arguments, and the amount of work done to form the body.
+    Use `--project-dir` to place the package under a project directory.
     """
     init_logging(log_level)
 
@@ -86,7 +91,11 @@ def generate_api(
     else:
         generator = OpaqueApiGenerator(**kwargs)
 
-    code_dir = code_dir or generator.package_name
+    if project_dir:
+        os.makedirs(project_dir, exist_ok=True)
+        code_dir = code_dir or os.path.join(project_dir, generator.package_name.replace("-", "_"))
+    else:
+        code_dir = code_dir or generator.package_name.replace("-", "_")
     os.makedirs(code_dir, exist_ok=True)
 
     # copy over the basic infrastructure
@@ -96,6 +105,42 @@ def generate_api(
     check_errors(generator)
 
     typer.echo("Generated API files")
+
+
+@app.command("project-files", short_help="Generate API project files")
+def generate_api_project_files(
+    openapi_file: OpenApiFilenameArgument,
+    package_name: PackageNameOption = None,
+    project_dir: ProjectDirectoryOption = None,
+    code_dir: CodeDirectoryOption = None,
+    body_type: Annotated[BodyType, typer.Option(help="Request body handling for API functions")] = BodyType.FLAT,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """Write the API project files, then generate `uv.lock`.
+
+    Generation fails when any of those files already exist.
+    The files are `pyproject.toml`, `README.md`, `Makefile`, `layout_config.yaml`,
+    `gen_config.yaml`, and `uv.lock`.
+    Use `--project-dir` to choose the project directory. The default is the current directory.
+    """
+    init_logging(log_level)
+
+    if not package_name:
+        typer.echo("Must specify package_name with --package.")
+        raise typer.Exit(1)
+
+    files_dir = project_dir or os.getcwd()
+    code_dir = code_dir or os.path.join(files_dir, package_name.replace("-", "_"))
+    generate_project_files_with_error_handling(
+        ApiProject(
+            package_name,
+            files_dir,
+            code_dir=code_dir,
+            openapi_file=openapi_file,
+            body_type=body_type.value,
+        )
+    )
+    typer.echo("Generated project files")
 
 
 if __name__ == "__main__":
