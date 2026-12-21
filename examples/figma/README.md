@@ -60,7 +60,12 @@ The `Makefile` is used to provide a means of running several different tools. It
 The CLI is generated based on a layout file. For this project, an initial suggested file is included. But, that was hand-edited to be the layout file used for CLI generation.
 
 * `openapi.yaml` - Figma OpenAPI spec
-* `suggested.yaml` - initial layout suggestions based solely on OpenAPI spec
 * `layout_config.yaml` - hints to give the layout suggestions better data
+    * `prefixes` - avoids extra layers of code/commands with `v1` and `v2`
+    * `items_start_params` and `page_size_params` identify query parameters for controlling pagination
+* `suggested.yaml` - initial layout suggestions based on the OpenAPI spec, and `layout_config.yaml`
 * `layout.yaml` - edited layout that provides structure to CLI generation tool and references to the OpenAPI spec 
+* `gen_config.yaml` - provide additional inputs to CLI code generator
+    * `package_name` - determines Python package name
+    * `hide_deprecated` - tells CLI generator to show the deprecated command (e.g. `projects`)
 * `figma_cil/` - directory with the generated code
