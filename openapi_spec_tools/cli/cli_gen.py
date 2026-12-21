@@ -84,8 +84,9 @@ def generate_cli(
 ) -> None:
     """Generate CLI code based on the provided parameters.
 
-    Use either `--project-dir` to set both relative code and test directories, or
-    set the paths specifically using `--code-dir` and `--test-dir`.
+    The project directory defaults to the current directory. Use `--project-dir`
+    to choose another directory. `--code-dir` and `--test-dir` override the
+    default code and test locations.
     """
     init_logging(log_level)
 
@@ -109,22 +110,9 @@ def generate_cli(
 
     generator = CliGenerator(package_name=package_name, oas=oas, config=config)
 
-    if project_dir:
-        code_dir = code_dir or os.path.join(project_dir, generator.package_name.replace("-", "_"))
-        test_dir = test_dir or os.path.join(project_dir, "tests")
-    else:
-        if not code_dir:
-            typer.echo(
-                "Must provide code directory using either `--project-dir` (which uses package"
-                " name), or `--code-dir`"
-            )
-            raise typer.Exit(1)
-        if not test_dir and include_tests:
-            typer.echo(
-                "Must provide test directory using either `--project-dir` (which uses "
-                "tests sub-directory), or `--tests-dir`"
-            )
-            raise typer.Exit(1)
+    files_dir = project_dir or os.getcwd()
+    code_dir = code_dir or os.path.join(files_dir, generator.package_name.replace("-", "_"))
+    test_dir = test_dir or os.path.join(files_dir, "tests")
 
     os.makedirs(code_dir, exist_ok=True)
 

@@ -431,7 +431,6 @@ class BaseProject(ABC):
             f"GEN_CONFIG := {gen_config}",
             f"SUGGESTED_FILE := {DEFAULT_SUGGESTED_FILE}",
             f"OPENAPI_SPEC := {openapi_spec}",
-            "PROJECT_DIRECTORY := .",
             f"CODE_DIRECTORY := {code_directory}",
             f"PREFIX_ARGS := {prefix_args}".rstrip(),
             *self.makefile_variables(),

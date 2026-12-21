@@ -63,7 +63,7 @@ class CliProject(BaseProject):
         lines = [
             "cli-gen: layout-lint ## Generate CLI code",
             "\t$(UV_RUN) cli-gen generate $(OPENAPI_SPEC) "
-            "--layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY)"
+            "--layout-file $(LAYOUT_FILE)"
             f"{tests_arg} --config $(GEN_CONFIG)",
             "",
             "cli-clean: ## Remove generated code",

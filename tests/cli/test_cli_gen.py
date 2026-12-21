@@ -221,52 +221,41 @@ def test_cli_generate_success_no_layout():
     assert test_files == found
 
 
-@pytest.mark.parametrize(
-    ["code_dir", "test_dir", "include_tests", "error"],
-    [
-        pytest.param(
-            None,
-            "foo",
-            False,
-            (
-                "Must provide code directory using either `--project-dir` (which "
-                "uses package name), or `--code-dir`\n"
-            ),
-            id="no-code",
-        ),
-        pytest.param(
-            "sna",
-            None,
-            True,
-            (
-                "Must provide test directory using either `--project-dir` (which uses "
-                "tests sub-directory), or `--tests-dir`\n"
-            ),
-            id="no-test",
-        ),
-    ]
-)
-def test_cli_generate_location_errors(code_dir, test_dir, include_tests, error):
+def test_cli_generate_defaults_to_cwd(temp_working_dir):
     layout_file = asset_filename("layout_pets.yaml")
     oas_file = asset_filename("pet2.yaml")
     pkg_name = "my_cli_pkg"
 
-    with (
-        mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout,
-        pytest.raises(typer.Exit) as context,
-
-    ):
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         generate_cli(
             oas_file,
             pkg_name,
             layout_file=layout_file,
-            code_dir=code_dir,
-            test_dir=test_dir,
-            include_tests=include_tests,
         )
-        ex = context.value
-        assert ex.exit_code == 1
-        assert error == mock_stdout.getvalue()
+        assert "Generated files\n" == mock_stdout.getvalue()
+
+    assert (Path(temp_working_dir) / pkg_name / "main.py").exists()
+    assert (Path(temp_working_dir) / "tests" / "test_main.py").exists()
+
+
+def test_cli_generate_code_dir_overrides_default(temp_working_dir):
+    layout_file = asset_filename("layout_pets.yaml")
+    oas_file = asset_filename("pet2.yaml")
+    pkg_name = "my_cli_pkg"
+    code_dir = Path(temp_working_dir) / "src" / pkg_name
+
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        generate_cli(
+            oas_file,
+            pkg_name,
+            layout_file=layout_file,
+            code_dir=code_dir.as_posix(),
+        )
+        assert "Generated files\n" == mock_stdout.getvalue()
+
+    assert (code_dir / "main.py").exists()
+    assert not (Path(temp_working_dir) / pkg_name).exists()
+    assert (Path(temp_working_dir) / "tests" / "test_main.py").exists()
 
 
 def test_cli_generate_failure():

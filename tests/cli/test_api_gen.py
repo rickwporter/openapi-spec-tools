@@ -340,6 +340,23 @@ def test_api_generate_project_dir(temp_working_dir):
     assert not (project_dir / "pyproject.toml").exists()
 
 
+def test_api_generate_code_dir_overrides_default(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    pkg_name = "my_api_pkg"
+    code_dir = Path(temp_working_dir) / "src" / pkg_name
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        generate_api(
+            oas_file,
+            pkg_name,
+            code_dir=code_dir.as_posix(),
+        )
+        assert "Generated API files\n" == mock_stdout.getvalue()
+
+    assert (code_dir / "pets.py").exists()
+    assert not (Path(temp_working_dir) / pkg_name).exists()
+
+
 def test_api_generate_project_files(temp_working_dir):
     oas_file = asset_filename("pet2.yaml")
     pkg_name = "my_api_pkg"

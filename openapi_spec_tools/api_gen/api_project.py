@@ -62,7 +62,7 @@ class ApiProject(BaseProject):
         return [
             "api-gen: layout-lint ## Generate API code",
             "\t$(UV_RUN) api-gen generate $(OPENAPI_SPEC) "
-            "--layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) "
+            "--layout-file $(LAYOUT_FILE) "
             "--body-type $(BODY_TYPE) --config $(GEN_CONFIG)",
             "",
             "api-clean: ## Remove generated code",

@@ -39,7 +39,12 @@ CodeDirectoryOption = Annotated[
 ]
 ProjectDirectoryOption = Annotated[
     str | None,
-    typer.Option("--project-dir", metavar=DIRECTORY, show_default=False, help="Project directory name"),
+    typer.Option(
+        "--project-dir",
+        metavar=DIRECTORY,
+        show_default=False,
+        help="Project directory (defaults to current directory)",
+    ),
 ]
 ConfigFileOption = Annotated[
     str | None,
