@@ -10,7 +10,6 @@ LAYOUT_FILE := layout.yaml
 LAYOUT_CONFIG := layout_config.yaml
 SUGGESTED_FILE := suggested.yaml
 OPENAPI_SPEC := close.json
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := close_cli
 CODE_DIR := src/$(PACKAGE_NAME)
 
@@ -50,7 +49,7 @@ rm-gen:
 gen: cli-regen ## Regenerates CLI code
 
 cli-gen: layout-lint ## Generate CLI code
-	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --code-dir $(CODE_DIR) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests
+	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --code-dir $(CODE_DIR) --layout-file $(LAYOUT_FILE) --no-tests
 
 cli-clean: ## Remove generated code
 	cd $(CODE_DIR) && find . ! -name '__init__.py' -delete

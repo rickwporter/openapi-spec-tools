@@ -9,7 +9,6 @@ help: ## This message
 LAYOUT_FILE := layout.yaml
 OPENAPI_SPEC := api.github.com.yaml
 TRIMMED_SPEC := trimmed.yaml
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := github_gen_cli
 
 uv_run ?= uv run
@@ -42,7 +41,7 @@ trim: ## Creates the skinny OpenAPI spec
 gen: cli-regen ## Regenerates CLI code
 
 cli-gen: layout-lint trim ## Generate CLI code
-	$(uv_run) cli-gen generate $(TRIMMED_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests
+	$(uv_run) cli-gen generate $(TRIMMED_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --no-tests
 
 cli-clean: ## Remove generated code
 	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete

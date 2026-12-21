@@ -54,6 +54,8 @@ def test_render_makefile(temp_working_dir):
     assert "regen: api-regen" in text
     assert "api-regen:" in text
     assert "api-gen generate $(OPENAPI_SPEC)" in text
+    assert "--project-dir" not in text
+    assert "PROJECT_DIRECTORY" not in text
     assert "--body-type $(BODY_TYPE)" in text
     assert "PACKAGE_NAME" not in text
     assert "--package" not in text

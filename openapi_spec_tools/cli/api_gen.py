@@ -66,7 +66,8 @@ def generate_api(
 
     The body-type only applies to functions with a request body. It determines the granularity of
     the function arguments, and the amount of work done to form the body.
-    Use `--project-dir` to place the package under a project directory.
+    The project directory defaults to the current directory. Use `--project-dir`
+    to choose another directory. `--code-dir` overrides the default code location.
     """
     init_logging(log_level)
 
@@ -91,11 +92,10 @@ def generate_api(
     else:
         generator = OpaqueApiGenerator(**kwargs)
 
+    files_dir = project_dir or os.getcwd()
     if project_dir:
         os.makedirs(project_dir, exist_ok=True)
-        code_dir = code_dir or os.path.join(project_dir, generator.package_name.replace("-", "_"))
-    else:
-        code_dir = code_dir or generator.package_name.replace("-", "_")
+    code_dir = code_dir or os.path.join(files_dir, generator.package_name.replace("-", "_"))
     os.makedirs(code_dir, exist_ok=True)
 
     # copy over the basic infrastructure

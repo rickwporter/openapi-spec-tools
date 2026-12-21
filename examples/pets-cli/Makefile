@@ -8,7 +8,6 @@ help: ## This message
 LAYOUT_FILE := layout.yaml
 SUGGESTED_FILE := suggested.yaml
 OPENAPI_SPEC := pet.yaml
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := pets_cli
 
 TEST_TARGET ?= tests
@@ -41,7 +40,7 @@ layout-suggest: ## Create suggested layout file
 	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --prefix /pets
 
 cli-gen: layout-suggest layout-lint ## Generate CLI code
-	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY)
+	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE)
 
 missing: ## Print the OAS operations not in the layout
 	$(uv_run) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)

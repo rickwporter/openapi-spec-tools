@@ -9,7 +9,6 @@ LAYOUT_FILE := layout.yaml
 SUGGESTED_FILE := suggested.yaml
 LAYOUT_CONFIG := layout_config.yaml
 OPENAPI_SPEC := openapi.yaml
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := mango_cli
 
 uv_run ?= uv run
@@ -41,7 +40,7 @@ layout-suggest: ## Create suggested layout file
 	$(uv_run) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --config $(LAYOUT_CONFIG)
 
 cli-gen: layout-lint ## Generate CLI code
-	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests
+	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --no-tests
 
 missing: ## Print the OAS operations not in the layout
 	$(uv_run) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)

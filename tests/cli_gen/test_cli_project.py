@@ -112,6 +112,8 @@ def test_render_makefile_with_tests(temp_working_dir):
     assert "regen: cli-regen" in text
     assert "cli-regen:" in text
     assert "cli-gen generate" in text
+    assert "--project-dir" not in text
+    assert "PROJECT_DIRECTORY" not in text
     assert "--no-tests" not in text
     assert "rm -rf tests/" in text
     assert "$(UV_RUN) pets_cli --help" in text
