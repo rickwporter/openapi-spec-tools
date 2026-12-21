@@ -584,6 +584,8 @@ def test_cli_generate_project_files(include_tests):
     assert 'my_cli_pkg = "my_cli_pkg.main:app"' in text
     assert ("pytest" in text) == include_tests
     makefile_text = makefile.read_text(encoding="utf-8")
+    assert "LAYOUT_FILE := layout.yaml" in makefile_text
+    assert "GEN_CONFIG := gen_config.yaml" in makefile_text
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "cli-regen:" in makefile_text

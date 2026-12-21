@@ -8,6 +8,8 @@ import pytest
 from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.base_gen.base_project import DEFAULT_GEN_CONFIG
 from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_CONFIG
+from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_FILE
+from openapi_spec_tools.base_gen.base_project import DEFAULT_OPENAPI_SPEC
 from openapi_spec_tools.base_gen.base_project import GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import LAYOUT_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import LOCK_NAME
@@ -355,6 +357,14 @@ def test_generate_existing_files(temp_working_dir):
     assert not (project_dir / DEFAULT_GEN_CONFIG).exists()
 
 
+def test_default_files(temp_working_dir):
+    project = CliProject("pets_cli", temp_working_dir)
+
+    assert DEFAULT_OPENAPI_SPEC == project.openapi_file
+    assert DEFAULT_LAYOUT_FILE == project.layout_file
+    assert DEFAULT_GEN_CONFIG == project.config_file
+
+
 def test_default_config_files(temp_working_dir):
     project = CliProject("pets_cli", temp_working_dir)
     layout_path = project.write_layout_config()
@@ -394,6 +404,7 @@ def test_makefile_path(temp_working_dir):
     nested.write_text("openapi: 3.0.0\n", encoding="utf-8")
 
     assert "layout.yaml" == makefile_path(project, None, "layout.yaml")
+    assert "layout.yaml" == makefile_path(project, "layout.yaml", "layout.yaml")
     assert "specs/openapi.yaml" == makefile_path(project, nested, "openapi.yaml")
     outside = Path("/elsewhere/openapi.yaml")
     assert outside.as_posix() == makefile_path(project, outside, "openapi.yaml")

@@ -16,6 +16,7 @@ PYPROJECT_NAME = "pyproject.toml"
 LOCK_NAME = "uv.lock"
 MAKEFILE_NAME = "Makefile"
 README_NAME = "README.md"
+DEFAULT_OPENAPI_SPEC = "openapi.yaml"
 DEFAULT_LAYOUT_FILE = "layout.yaml"
 DEFAULT_LAYOUT_CONFIG = "layout_config.yaml"
 DEFAULT_GEN_CONFIG = "gen_config.yaml"
@@ -199,6 +200,8 @@ def makefile_path(project_dir: str | Path, filename: str | Path | None, default:
         return default
 
     path = Path(filename)
+    if not path.is_absolute():
+        path = Path(project_dir) / path
     try:
         return path.resolve().relative_to(Path(project_dir).resolve()).as_posix()
     except ValueError:
@@ -247,9 +250,9 @@ class BaseProject(ABC):
         code = Path(code_dir) if code_dir else self.project_dir / package_name
         self.code_dir = code.with_name(code.name.replace("-", "_"))
         self.module_name = self.code_dir.name
-        self.openapi_file = openapi_file or "openapi.yaml"
-        self.layout_file = layout_file
-        self.config_file = config_file
+        self.openapi_file = openapi_file or DEFAULT_OPENAPI_SPEC
+        self.layout_file = layout_file or DEFAULT_LAYOUT_FILE
+        self.config_file = config_file or DEFAULT_GEN_CONFIG
         self.prefixes = prefixes
         self.include_tests = include_tests
 
