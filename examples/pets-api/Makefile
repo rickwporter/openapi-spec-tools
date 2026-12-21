@@ -32,7 +32,7 @@ gen: api-regen ## Regenerate API code
 api-regen: api-clean api-gen ## Regenerate the API code
 
 api-gen: ## Generate ALI code
-	$(uv_run) api-gen $(OPENAPI_SPEC) --package $(PACKAGE_NAME)
+	$(uv_run) api-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME)
 
 api-clean: ## Remove generated code
 	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete
