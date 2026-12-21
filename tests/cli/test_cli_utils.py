@@ -6,12 +6,14 @@ from unittest import mock
 import pytest
 import typer
 
+from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.base_gen import BaseGenerator
 from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.utils import check_errors
 from openapi_spec_tools.cli.utils import console_factory
 from openapi_spec_tools.cli.utils import gen_config_from_file
+from openapi_spec_tools.cli.utils import generate_project_files_with_error_handling
 from openapi_spec_tools.cli.utils import layout_config_from_file
 from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_layout_with_error_handling
@@ -242,6 +244,42 @@ def test_check_errors_exits() -> None:
     output = mock_stdout.getvalue()
     assert "ERROR: Duplicate arguments for listPets: name\n" in output
     assert "ERROR: Duplicate arguments for listVets: name\n" in output
+
+
+def test_generate_project_files_with_error_handling(temp_working_dir):
+    def fake_run(*_args, **kwargs):
+        Path(kwargs["cwd"], "uv.lock").write_text("locked\n", encoding="utf-8")
+        result = mock.Mock()
+        result.returncode = 0
+        result.stdout = ""
+        result.stderr = ""
+        return result
+
+    project = ApiProject(
+        "pets_api",
+        temp_working_dir,
+        code_dir=str(Path(temp_working_dir) / "pets_api"),
+        openapi_file="pet.yaml",
+    )
+    with mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=fake_run):
+        generate_project_files_with_error_handling(project)
+
+    assert (Path(temp_working_dir) / "pyproject.toml").exists()
+    assert (Path(temp_working_dir) / "uv.lock").exists()
+    assert (Path(temp_working_dir) / "Makefile").exists()
+    assert (Path(temp_working_dir) / "README.md").exists()
+
+
+def test_generate_project_files_with_error_handling_failure(temp_working_dir):
+    with (
+        mock.patch.object(ApiProject, "generate", side_effect=RuntimeError("boom")),
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        generate_project_files_with_error_handling(ApiProject("pets_api", temp_working_dir))
+
+    assert 1 == err.value.exit_code
+    assert "ERROR: boom\n" == mock_stdout.getvalue()
 
 
 def test_console_factory() -> None:

@@ -86,12 +86,16 @@ See the examples in `examples/` for some more complete works.
 
 The CLI generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
 
+Use `cli-gen project-files` to quickly bootstrap your CLI project. More details are in [CLI_GEN.md](CLI_GEN.md). 
+
 
 ## API Generation
 
 The `api-gen` tool allows users to generate API code using the OpenAPI spec. The generated Python code provides type hints and helpful comments, but does no real checking of the arguments and/or return values. The return values are typically dictionaries instead of a data class, such as the models provided in the standard OpenAPI generator.
 
 The API generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+
+Use `api-gen project-files` to quickly bootstrap your API project. `api-gen project-files --help` shows the options. It is very similar to the CLI generation [Getting Started](CLI_GEN.md#getting-started).
 
 ## Contributing
 

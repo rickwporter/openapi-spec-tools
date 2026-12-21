@@ -37,6 +37,10 @@ CodeDirectoryOption = Annotated[
     str | None,
     typer.Option("--code-dir", metavar=DIRECTORY, show_default=False, help="Directory for code -- overrides default")
 ]
+ProjectDirectoryOption = Annotated[
+    str | None,
+    typer.Option("--project-dir", metavar=DIRECTORY, show_default=False, help="Project directory name"),
+]
 ConfigFileOption = Annotated[
     str | None,
     typer.Option("--config", metavar=FILENAME, show_default=False, help="Generator configuration file")

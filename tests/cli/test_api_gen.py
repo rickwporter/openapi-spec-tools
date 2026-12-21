@@ -8,6 +8,7 @@ import typer
 import yaml
 
 from openapi_spec_tools.cli.api_gen import generate_api
+from openapi_spec_tools.cli.api_gen import generate_api_project_files
 from tests.cli.helpers import DUPLICATE_ERRORS
 from tests.cli.helpers import read_text
 from tests.helpers import StringIo
@@ -311,4 +312,145 @@ def test_api_generate_failure_no_package_name():
         ex = context.value
         assert ex.exit_code == 1
         assert message == mock_stdout.getvalue()
+
+
+def _fake_uv_lock(*_args, **kwargs):
+    Path(kwargs["cwd"], "uv.lock").write_text("locked\n", encoding="utf-8")
+    result = mock.Mock()
+    result.returncode = 0
+    result.stdout = ""
+    result.stderr = ""
+    return result
+
+
+def test_api_generate_project_dir(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    pkg_name = "my_api_pkg"
+    project_dir = Path(temp_working_dir) / "proj"
+
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        generate_api(
+            oas_file,
+            pkg_name,
+            project_dir=project_dir.as_posix(),
+        )
+        assert "Generated API files\n" == mock_stdout.getvalue()
+
+    assert (project_dir / pkg_name / "pets.py").exists()
+    assert not (project_dir / "pyproject.toml").exists()
+
+
+def test_api_generate_project_files(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    pkg_name = "my_api_pkg"
+    project_dir = Path(temp_working_dir) / "proj"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_api_project_files(
+            oas_file,
+            pkg_name,
+            project_dir=project_dir.as_posix(),
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    pyproject = project_dir / "pyproject.toml"
+    makefile = project_dir / "Makefile"
+    readme = project_dir / "README.md"
+    assert pyproject.exists()
+    assert (project_dir / "uv.lock").exists()
+    assert makefile.exists()
+    assert readme.exists()
+    assert (project_dir / "layout_config.yaml").exists()
+    assert (project_dir / "gen_config.yaml").exists()
+    assert "package_name: my_api_pkg" in (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert "PACKAGE_NAME" not in makefile.read_text(encoding="utf-8")
+    assert "# my_api_pkg" in readme.read_text(encoding="utf-8")
+    text = pyproject.read_text(encoding="utf-8")
+    assert 'name = "my_api_pkg"' in text
+    assert "[project.scripts]" not in text
+    assert "typer" not in text
+    makefile_text = makefile.read_text(encoding="utf-8")
+    assert "suggest:" in makefile_text
+    assert "update:" in makefile_text
+    assert "api-regen:" in makefile_text
+
+
+def test_api_generate_project_files_uses_cwd(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    pkg_name = "my_api_pkg"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_api_project_files(
+            oas_file,
+            pkg_name,
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    assert (Path(temp_working_dir) / "pyproject.toml").exists()
+    assert (Path(temp_working_dir) / "uv.lock").exists()
+    assert (Path(temp_working_dir) / "Makefile").exists()
+    assert (Path(temp_working_dir) / "README.md").exists()
+
+
+def test_api_generate_project_files_lock_failure(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    result = mock.Mock()
+    result.returncode = 1
+    result.stdout = ""
+    result.stderr = "unable to lock"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", return_value=result),
+        pytest.raises(typer.Exit) as err,
+    ):
+        generate_api_project_files(
+            oas_file,
+            "my_api_pkg",
+        )
+
+    assert 1 == err.value.exit_code
+    assert "ERROR: unable to lock\n" == mock_stdout.getvalue()
+    assert (Path(temp_working_dir) / "pyproject.toml").exists()
+
+
+def test_api_generate_project_files_existing(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    makefile = Path(temp_working_dir) / "Makefile"
+    makefile.write_text("keep\n", encoding="utf-8")
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        generate_api_project_files(
+            oas_file,
+            "my_api_pkg",
+        )
+
+    assert 1 == err.value.exit_code
+    assert "ERROR: project files already exist: Makefile\n" == mock_stdout.getvalue()
+    assert makefile.read_text(encoding="utf-8") == "keep\n"
+    assert not (Path(temp_working_dir) / "pyproject.toml").exists()
+
+
+def test_api_project_files_failure_no_package_name():
+    oas_file = asset_filename("pet2.yaml")
+    message = "Must specify package_name with --package.\n"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as context,
+    ):
+        generate_api_project_files(oas_file)
+
+    assert context.value.exit_code == 1
+    assert message == mock_stdout.getvalue()
+
 

@@ -14,6 +14,7 @@ from rich.console import Console
 from yaml.parser import ParserError
 
 from openapi_spec_tools.base_gen import BaseGenerator
+from openapi_spec_tools.base_gen import BaseProject
 from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.core import LOG_CLASS
@@ -68,6 +69,15 @@ def check_errors(generator: BaseGenerator) -> None:
     for message in generator.errors:
         typer.echo(f"ERROR: {message}")
     raise typer.Exit(1)
+
+
+def generate_project_files_with_error_handling(project: BaseProject) -> None:
+    """Write project files, printing a concise error and exiting on failure."""
+    try:
+        project.generate()
+    except Exception as ex:  # noqa: BLE001
+        typer.echo(f"ERROR: {ex}")
+        raise typer.Exit(1) from ex
 
 
 def open_oas_with_error_handling(filename: str) -> Any:
