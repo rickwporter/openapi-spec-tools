@@ -9,7 +9,6 @@ LAYOUT_FILE := layout.yaml
 LAYOUT_CONFIG := layout_config.yaml
 SUGGESTED_FILE := suggested.yaml
 OPENAPI_SPEC := ld-openapi.json
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := launchdarkly_cli
 
 UV_RUN ?= uv run
@@ -41,7 +40,7 @@ layout-suggest: ## Create suggested layout file
 	$(UV_RUN) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --config $(LAYOUT_CONFIG)
 
 cli-gen: layout-suggest layout-lint ## Generate CLI code
-	$(UV_RUN) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests
+	$(UV_RUN) cli-gen generate $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --layout-file $(LAYOUT_FILE) --no-tests
 
 missing: ## Print the OAS operations not in the layout
 	$(UV_RUN) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)

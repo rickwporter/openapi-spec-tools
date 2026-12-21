@@ -12,7 +12,6 @@ GEN_CONFIG := gen_config.yaml
 LAYOUT_CONFIG := layout_config.yaml
 OPENAPI_SPEC := ct.yaml
 PACKAGE_NAME := cloudtruth_gen_cli
-PROJECT_DIRECTORY := .
 PATH_PREFIX := /api/v1
 
 TEST_TARGET ?= tests
@@ -42,7 +41,7 @@ layout-lint:  ## Check the layout file format
 gen: cli-regen ## Regenerat CLI code
 
 cli-gen: layout-lint suggest update ## Generate CLI code
-	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --layout-file $(LAYOUT_FILE) --project-dir $(PROJECT_DIRECTORY) --no-tests --config $(GEN_CONFIG)
+	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --layout-file $(LAYOUT_FILE) --no-tests --config $(GEN_CONFIG)
 
 missing: ## Print the OAS operations not in the layout
 	$(uv_run) layout missing $(LAYOUT_FILE) $(OPENAPI_SPEC)

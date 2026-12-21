@@ -11,7 +11,6 @@ LAYOUT_CONFIG := layout_config.yaml
 GEN_CONFIG := gen_config.yaml
 SUGGESTED_FILE := suggested.yaml
 OPENAPI_SPEC := openapi.yaml
-PROJECT_DIRECTORY := .
 PACKAGE_NAME := figma_cli
 
 uv_run ?= uv run
@@ -47,7 +46,7 @@ layout-update: ## Suggest using updates to the hand tailored spec
 gen: cli-regen ## Regenerates CLI code
 
 cli-gen: layout-lint ## Generate CLI code
-	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --layout-file $(LAYOUT_FILE) --config $(GEN_CONFIG) --project-dir $(PROJECT_DIRECTORY) --no-tests
+	$(uv_run) cli-gen generate $(OPENAPI_SPEC) --layout-file $(LAYOUT_FILE) --config $(GEN_CONFIG) --no-tests
 
 cli-clean: ## Remove generated code
 	cd $(PACKAGE_NAME) && find . ! -name '__init__.py' -delete
