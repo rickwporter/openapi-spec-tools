@@ -99,6 +99,10 @@ def test_render_makefile_with_tests(temp_working_dir):
     assert "--config $(LAYOUT_CONFIG)" in text
     assert "wildcard $(LAYOUT_CONFIG)" not in text
     assert "##@ Layout" in text
+    assert "tree-suggest:" in text
+    assert "layout tree $(SUGGESTED_FILE)" in text
+    assert "tree-layout:" in text
+    assert "layout tree $(LAYOUT_FILE)" in text
     assert "update:" in text
     assert "layout-update:" not in text
     assert "layout copy-ops $(SUGGESTED_FILE) $(LAYOUT_FILE)" in text
