@@ -52,6 +52,10 @@ Python is relatively easy to read, write, understand, and debug. It has good fra
 
 The [typer project](https://github.com/fastapi/typer) provides a user friendly product. It also provides a developer friendly interface that makes code generation relatively easy (e.g. help is colocated with the variables).
 
+### Use of rich-objects
+
+The [rich-objects](https://github.com/rickwporter/rich-objects) was effectively created to be the display layer for this project. Rather than repeatedly test the code here, it was moved into a separate repository/package. By putting it in another location, Python projects other than generated CLIs could also use it quite readily.
+
 ### Layout File
 
 It is difficult to get a good CLI structure through inference from the OAS. Rather than get it wrong, let the user tell you what the CLI should look like. Hopefully, the layout structure is easy to extend over time. 
