@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 
 from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
+from openapi_spec_tools.cli_gen.config import CliConfig
 from openapi_spec_tools.core.utils import map_operations
 from openapi_spec_tools.core.utils import open_oas
 from openapi_spec_tools.layout.types import LayoutNode
@@ -19,6 +20,36 @@ from tests.helpers import asset_filename
 
 S1 = '\n    '
 S2 = f"{S1}    "
+
+
+def test_cli_config():
+    defaults = CliGenerator(package_name="cli_package", oas={})
+    assert defaults.raw_body is True
+    assert defaults.no_arg_help is True
+    assert defaults.hide_deprecated is True
+
+    config = CliConfig(
+        package_name="cli_package",
+        raw_body=False,
+        no_arg_help=False,
+        hide_deprecated=False,
+    )
+    configured = CliGenerator({}, config=config)
+    assert configured.raw_body is False
+    assert configured.no_arg_help is False
+    assert configured.hide_deprecated is False
+
+    overridden = CliGenerator(
+        {},
+        config=config,
+        raw_body=True,
+        no_arg_help=True,
+        hide_deprecated=True,
+    )
+    assert overridden.raw_body is True
+    assert overridden.no_arg_help is True
+    assert overridden.hide_deprecated is True
+
 
 def test_standard_imports():
     uut = CliGenerator(package_name="cli_package", oas={})

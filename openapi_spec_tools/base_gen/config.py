@@ -18,7 +18,7 @@ class ErrorHandling(str, Enum):
     IMMEDIATE = "immediate"
 
 
-class GeneratorConfig(BaseModel):
+class BaseConfig(BaseModel):
     """Data elements accepted by the BaseGenerator initializer.
 
     Most of the data elements intentionally default to None -- this is done
@@ -43,12 +43,9 @@ class GeneratorConfig(BaseModel):
     default_log_level: str | None = None
     default_timeout: int | None = None
     error_handling: ErrorHandling | None = None
-    raw_body: bool | None = None
-    no_arg_help: bool | None = None
-    hide_deprecated: bool | None = None
 
     @classmethod
-    def from_yaml(cls, filename: str | Path, strict: bool = True) -> GeneratorConfig:
+    def from_yaml(cls, filename: str | Path, strict: bool = True) -> BaseConfig:
         """Read configuration properties from a YAML file.
 
         Unknown properties are an error when ``strict`` is true.

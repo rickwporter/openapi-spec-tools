@@ -1,4 +1,5 @@
 """Generate project files for a generated CLI package."""
+from openapi_spec_tools.base_gen.base_project import CLI_GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import BaseProject
 
 CLI_DEPENDENCY_NAMES = ("typer", "rich", "requests", "pyyaml", "rich-objects", "pydantic")
@@ -11,6 +12,10 @@ class CliProject(BaseProject):
     project_label = "CLI"
     clean_target = "cli-clean"
     regen_target = "cli-regen"
+
+    def gen_config_comments(self) -> str:
+        """Return the CLI generator configuration template."""
+        return super().gen_config_comments() + CLI_GEN_CONFIG_TEXT
 
     def pyproject_scripts(self) -> list[str]:
         """Return the CLI script entry for ``pyproject.toml``."""

@@ -4,8 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from openapi_spec_tools.base_gen.config import BaseConfig
 from openapi_spec_tools.base_gen.config import ErrorHandling
-from openapi_spec_tools.base_gen.config import GeneratorConfig
 from openapi_spec_tools.base_gen.constants import COLLECTIONS
 from openapi_spec_tools.base_gen.constants import DEFAULT_CONFLICT_SUFFIX
 from openapi_spec_tools.base_gen.constants import DEFAULT_COPYRIGHT
@@ -54,7 +54,7 @@ class BaseGenerator:
     def __init__(
         self,
         oas: dict[str, Any],
-        config: GeneratorConfig | None = None,
+        config: BaseConfig | None = None,
         package_name: str | None = None,
         supported_content: list[ContentType] | None = None,
         max_help_length: int | None = None,
@@ -73,9 +73,6 @@ class BaseGenerator:
         default_log_level: str | None = None,
         default_timeout: int | None = None,
         error_handling: ErrorHandling | None = None,
-        raw_body: bool | None = None,
-        no_arg_help: bool | None = None,
-        hide_deprecated: bool | None = None,
     ):
         """Initialize with the OpenAPI spec and other data for generating multiple modules.
 
@@ -102,11 +99,8 @@ class BaseGenerator:
         * default_log_level - DEFAULT_VALUE_LOG_LEVEL
         * default_timeout - DEFAULT_VALUE_TIMEOUT
         * error_handling - ErrorHandling.DEFER
-        * raw_body - True
-        * no_arg_help - True
-        * hide_deprecated - True
         """
-        config = config or GeneratorConfig()  # reduce logic by creating a default (if no config provided)
+        config = config or BaseConfig()  # reduce logic by creating a default (if no config provided)
         self.operations = map_operations(oas.get(OasField.PATHS, {}))
         self.components = oas.get(OasField.COMPONENTS, {})
 
@@ -128,9 +122,6 @@ class BaseGenerator:
         self.default_log = _or(default_log_level, config.default_log_level, DEFAULT_VALUE_LOG_LEVEL)
         self.default_timeout = _or(default_timeout, config.default_timeout, DEFAULT_VALUE_TIMEOUT)
         self.error_handling = _or(error_handling, config.error_handling, ErrorHandling.DEFER)
-        self.raw_body = _or(raw_body, config.raw_body, True)
-        self.no_arg_help = _or(no_arg_help, config.no_arg_help, True)
-        self.hide_deprecated = _or(hide_deprecated, config.hide_deprecated, True)
         self.errors: list[str] = []
 
         if not self.default_host:

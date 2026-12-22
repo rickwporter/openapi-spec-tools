@@ -16,7 +16,9 @@ from openapi_spec_tools.base_gen import quoted
 from openapi_spec_tools.base_gen import simple_escape
 from openapi_spec_tools.base_gen import to_snake_case
 from openapi_spec_tools.cli_gen._tree import TreeField
+from openapi_spec_tools.cli_gen.config import CliConfig
 from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import _or
 from openapi_spec_tools.core import get_logger
 from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout import LayoutNode
@@ -31,6 +33,28 @@ class CliGenerator(BaseGenerator):
     is driven by an outside actor. This was done in an object-oriented fashion so pieces can be
     overridden by consumers.
     """
+
+    def __init__(
+        self,
+        *args,
+        config: CliConfig | None = None,
+        raw_body: bool | None = None,
+        no_arg_help: bool | None = None,
+        hide_deprecated: bool | None = None,
+        **kwargs,
+    ):
+        """Initialize CLI generation options on top of the shared generator settings.
+
+        Default values are as follows:
+        * raw_body - True
+        * no_arg_help - True
+        * hide_deprecated - True
+        """
+        super().__init__(*args, config=config, **kwargs)
+        cli_config = config or CliConfig()
+        self.raw_body = _or(raw_body, cli_config.raw_body, True)
+        self.no_arg_help = _or(no_arg_help, cli_config.no_arg_help, True)
+        self.hide_deprecated = _or(hide_deprecated, cli_config.hide_deprecated, True)
 
     def default_infra_files(self) -> dict[Path, str]:
         """Default infrastructure files to be copied."""

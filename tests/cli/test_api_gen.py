@@ -382,7 +382,9 @@ def test_api_generate_project_files(temp_working_dir):
     assert readme.exists()
     assert (project_dir / "layout_config.yaml").exists()
     assert (project_dir / "gen_config.yaml").exists()
-    assert "package_name: my_api_pkg" in (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert "package_name: my_api_pkg" in gen_config
+    assert "raw_body:" not in gen_config
     assert "# my_api_pkg" in readme.read_text(encoding="utf-8")
     text = pyproject.read_text(encoding="utf-8")
     assert 'name = "my_api_pkg"' in text
