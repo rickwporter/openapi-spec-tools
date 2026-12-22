@@ -101,4 +101,4 @@ Use `api-gen project-files` to quickly bootstrap your API project. More details 
 
 The [contributing.md](docs/contributing.md) has more information about getting setup as a developer.
 
-The [TODO.md](TODO.md) has some ideas where this project can be improved and expanded -- please add your ideas here, or email Rick directly (rickwporter@gmail.com). 
+Please send your ideas about how to improve and/or extend the project to Rick directly (rickwporter@gmail.com), or open an issue.
