@@ -7,6 +7,7 @@ import pytest
 from openapi_spec_tools.core.utils import _or
 from openapi_spec_tools.core.utils import add_models
 from openapi_spec_tools.core.utils import count_values
+from openapi_spec_tools.core.utils import determine_path_prefixes
 from openapi_spec_tools.core.utils import filter_paths
 from openapi_spec_tools.core.utils import find_diffs
 from openapi_spec_tools.core.utils import find_paths
@@ -638,6 +639,36 @@ def test_find_paths(filename, search, subpaths, expected) -> None:
     oas = open_test_oas(filename)
     actual = find_paths(oas.get(PATHS), search, subpaths)
     assert set(expected) == set(actual.keys())
+
+
+@pytest.mark.parametrize(
+    ["oas", "expected"],
+    [
+        pytest.param({}, [], id="missing-paths"),
+        pytest.param({PATHS: {}}, [], id="empty-paths"),
+        pytest.param({PATHS: {"/pets": {}, "/pets/{petId}": {}}}, [], id="resource-only"),
+        pytest.param({PATHS: {"/v1/models": {}, "/v1/files": {}}}, ["/v1"], id="version"),
+        pytest.param({PATHS: {"/api/v1/users": {}, "/api/v1/users/{id}": {}}}, ["/api/v1"], id="api-version"),
+        pytest.param({PATHS: {"/v1/files": {}, "/v2/webhooks": {}}}, ["/v1", "/v2"], id="multi-version"),
+        pytest.param(
+            {PATHS: {"/api/v1/pets": {}, "/api/health": {}, "/rest/v2/status": {}}},
+            ["/rest/v2", "/api/v1", "/api"],
+            id="mixed-longest-first",
+        ),
+        pytest.param({PATHS: {"/api/accounts": {}, "/client/lists": {}}}, ["/api"], id="partial-api"),
+        pytest.param({PATHS: {"/V2/items": {}}}, ["/V2"], id="version-case"),
+        pytest.param({PATHS: {"/v2010/Accounts": {}}}, ["/v2010"], id="year-version"),
+        pytest.param({PATHS: {"/{id}": {}, "/v1/{id}": {}, "/v1/": {}}}, ["/v1"], id="parameter-segments"),
+    ],
+)
+def test_determine_path_prefixes(oas, expected):
+    assert expected == determine_path_prefixes(oas)
+
+
+def test_determine_path_prefixes_from_assets():
+    assert [] == determine_path_prefixes(open_oas(asset_filename("pet2.yaml")))
+    assert ["/v1"] == determine_path_prefixes(open_oas(asset_filename("mistral_ai.yaml")))
+    assert ["/api/v1"] == determine_path_prefixes(open_oas(asset_filename("ct_trimmed.yaml")))
 
 
 PATH_FILTER_SAMPLE = {
