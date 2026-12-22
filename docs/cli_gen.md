@@ -1,6 +1,6 @@
 # CLI Generation
 
-The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a JSON or YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [LAYOUT.md](LAYOUT.md).
+The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a JSON or YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [layout.md](layout.md).
 
 ## Getting Started
 
@@ -160,7 +160,7 @@ main:
 
 The `name` fields are the commands that the CLI user will type. The `operationId` tells the generation tool what that command does -- it pulls information about the request body (if any), parameters, and help based on the `operationId`.
 
-More details are provided in [LAYOUT.md](LAYOUT.md).
+More details are provided in [layout.md](layout.md).
 
 ### Run the CLI generation tool
 
@@ -173,4 +173,4 @@ This puts all the generated code into `src/widgets/`, and test code into `tests/
 
 The generation tool overwrites existing files with new content, so it is expected that you will need to run this many times to get a complete CLI for your service. However, it does NOT delete previously generated files, so just be aware that you will need to manually delete files associated with an old sub-command.
 
-The CLI generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+The CLI generator can be configured using a YAML file. For more details, see [gen_config.md](gen_config.md).

@@ -1,6 +1,6 @@
 # API Generation
 
-The API generation tool helps users create a Python package that talks to their service. The OpenAPI specification provides the operation details. A JSON or YAML layout file is optional, and can be used to group operations into modules. More details on layout file format are available in [LAYOUT.md](LAYOUT.md).
+The API generation tool helps users create a Python package that talks to their service. The OpenAPI specification provides the operation details. A JSON or YAML layout file is optional, and can be used to group operations into modules. More details on layout file format are available in [layout.md](layout.md).
 
 The generated Python code provides type hints and helpful comments from the OpenAPI specification. Return values are typically dictionaries, which keeps the generated package small and usable when a service drifts from its OpenAPI specification.
 
@@ -197,7 +197,7 @@ main:
 
 The `operationId` tells the generation tool what that function does -- it pulls information about the request body (if any), parameters, and help based on the `operationId`. The layout `name` fields are used by CLI generation. API generation names each function from the `operationId`.
 
-More details are provided in [LAYOUT.md](LAYOUT.md).
+More details are provided in [layout.md](layout.md).
 
 ### Run the API generation tool
 
@@ -210,4 +210,4 @@ This puts all the generated code into `widgets/`.
 
 The generation tool overwrites existing files with new content, so it is expected that you will need to run this many times to get a complete API for your service. Previously generated files that are no longer produced stay in place, so files associated with an old module need to be deleted manually.
 
-The API generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+The API generator can be configured using a YAML file. For more details, see [gen_config.md](gen_config.md).

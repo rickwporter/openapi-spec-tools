@@ -24,7 +24,7 @@ The sections below provide a brief description with links to more examples and d
 
 ## OAS
 
-The `oas` script provides a tool for analyzing and modifying an OpenAPI spec. See [OAS.md](OAS.md) for more info.
+The `oas` script provides a tool for analyzing and modifying an OpenAPI spec. See [oas.md](docs/oas.md) for more info.
 
 Here's a trivial example:
 ```terminal
@@ -43,11 +43,11 @@ Found Pet is used by 3 operations:
 
 ## Layout
 
-The CLI and API generation allow users to specify a layout file to reduce assumptions. More information about the layout generation, format and schema are covered in [LAYOUT.md](LAYOUT.md). 
+The CLI and API generation allow users to specify a layout file to reduce assumptions. More information about the layout generation, format and schema are covered in [layout.md](docs/layout.md). 
 
 ## CLI Generation
 
-The `cli-gen` tool allows users to create a user-friendly CLI using the OpenAPI spec and a layout file. The layout file provides the CLI structure and refers to the OpenAPI spec for details of operations.  [LAYOUT.md](LAYOUT.md) has more details about the layout file, and the [CLI_GEN.md](CLI_GEN.md) has more info about CLI generation.
+The `cli-gen` tool allows users to create a user-friendly CLI using the OpenAPI spec and a layout file. The layout file provides the CLI structure and refers to the OpenAPI spec for details of operations.  [layout.md](docs/layout.md) has more details about the layout file, and the [cli_gen.md](docs/cli_gen.md) has more info about CLI generation.
 
 Turn a simple layout like:
 ```YAML
@@ -84,21 +84,21 @@ Into code that produces a CLI that has commands like:
 
 See the examples in `examples/` for some more complete works.
 
-The CLI generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+The CLI generator can be configured using a YAML file. For more details, see [gen_config.md](docs/gen_config.md).
 
-Use `cli-gen project-files` to quickly bootstrap your CLI project. More details are in [CLI_GEN.md](CLI_GEN.md). 
+Use `cli-gen project-files` to quickly bootstrap your CLI project. More details are in [cli_gen.md](docs/cli_gen.md). 
 
 
 ## API Generation
 
-The `api-gen` tool allows users to generate API code using the OpenAPI spec. The generated Python code provides type hints and helpful comments, but does no real checking of the arguments and/or return values. The return values are typically dictionaries instead of a data class, such as the models provided in the standard OpenAPI generator. [API_GEN.md](API_GEN.md) has more info about API generation.
+The `api-gen` tool allows users to generate API code using the OpenAPI spec. The generated Python code provides type hints and helpful comments, but does no real checking of the arguments and/or return values. The return values are typically dictionaries instead of a data class, such as the models provided in the standard OpenAPI generator. [api_gen.md](docs/api_gen.md) has more info about API generation.
 
-The API generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+The API generator can be configured using a YAML file. For more details, see [gen_config.md](docs/gen_config.md).
 
-Use `api-gen project-files` to quickly bootstrap your API project. More details are in [API_GEN.md](API_GEN.md).
+Use `api-gen project-files` to quickly bootstrap your API project. More details are in [api_gen.md](docs/api_gen.md).
 
 ## Contributing
 
-The [DEVELOPMENT.md](DEVELOPMENT.md) has more information about getting setup as a developer.
+The [contributing.md](docs/contributing.md) has more information about getting setup as a developer.
 
 The [TODO.md](TODO.md) has some ideas where this project can be improved and expanded -- please add your ideas here, or email Rick directly (rickwporter@gmail.com). 
