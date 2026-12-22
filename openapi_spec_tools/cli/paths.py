@@ -13,6 +13,7 @@ from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.core import OasField
+from openapi_spec_tools.core import determine_path_prefixes
 from openapi_spec_tools.core import filter_paths
 from openapi_spec_tools.core import find_paths
 from openapi_spec_tools.core import find_references
@@ -72,6 +73,26 @@ def paths_list(
         console.print(f"Found {len(names)} paths{match_info}:")
         for name in names:
             console.print(f"{INDENT}{name}")
+
+    return
+
+
+@app.command(name="prefixes", short_help="List path prefixes in OpenAPI spec")
+def paths_prefixes(
+    filename: OpenApiFilenameArgument,
+    log_level: LogLevelOption = "info",
+) -> None:
+    init_logging(log_level)
+    spec = open_oas_with_error_handling(filename)
+    prefixes = determine_path_prefixes(spec)
+
+    console = console_factory()
+    if not prefixes:
+        console.print("No prefixes found")
+    else:
+        console.print(f"Found {len(prefixes)} prefixes:")
+        for prefix in prefixes:
+            console.print(f"{INDENT}{prefix}")
 
     return
 

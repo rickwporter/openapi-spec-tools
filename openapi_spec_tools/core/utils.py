@@ -1,5 +1,6 @@
 """Utilties for analyzing and manipulating OpenAPI specifications."""
 import json
+import re
 from copy import deepcopy
 from itertools import zip_longest
 from pathlib import Path
@@ -14,6 +15,8 @@ from openapi_spec_tools.core.types import HttpMethod
 from openapi_spec_tools.core.types import OasField
 
 logger = get_logger(__name__)
+_STRUCTURAL_SEGMENTS = frozenset({"api", "rest"})
+_VERSION_SEGMENT = re.compile(r"^v\d+(?:[.-]\d+)*$", re.IGNORECASE)
 
 def _or(*args) -> Any:
     """Select the first non-None argument.
@@ -563,6 +566,43 @@ def filter_paths(
         result[path] = path_data
 
     return result
+
+
+def _is_prefix_segment(segment: str) -> bool:
+    """Return whether a path segment is a structural or version prefix."""
+    return segment.lower() in _STRUCTURAL_SEGMENTS or bool(_VERSION_SEGMENT.match(segment))
+
+
+def _leading_prefix(path_name: str) -> str | None:
+    """Return the leading structural prefix of ``path_name``, if any."""
+    taken: list[str] = []
+    for segment in path_name.split("/"):
+        if not segment or "{" in segment:
+            if taken:
+                break
+            continue
+        if not _is_prefix_segment(segment):
+            break
+        taken.append(segment)
+    if not taken:
+        return None
+    return "/" + "/".join(taken)
+
+
+def determine_path_prefixes(oas: dict[str, Any]) -> list[str]:
+    """Return path prefixes that layout suggestion should ignore.
+
+    Each path contributes its leading ``api``, ``rest``, and version segments,
+    such as ``v1`` or ``v2``. Resource names stay in the path. Longer prefixes
+    are listed first so they match before a shorter overlapping prefix.
+    """
+    paths = oas.get(OasField.PATHS) or {}
+    prefixes = {
+        prefix
+        for path_name in paths
+        if (prefix := _leading_prefix(str(path_name)))
+    }
+    return sorted(prefixes, key=lambda prefix: (-len(prefix), prefix))
 
 
 def remove_schema_tags(schema: dict[str, Any]) -> dict[str, Any]:

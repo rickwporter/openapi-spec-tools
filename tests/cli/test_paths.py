@@ -5,6 +5,7 @@ import typer
 
 from openapi_spec_tools.cli.paths import paths_list
 from openapi_spec_tools.cli.paths import paths_operations
+from openapi_spec_tools.cli.paths import paths_prefixes
 from openapi_spec_tools.cli.paths import paths_show
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
@@ -12,6 +13,8 @@ from tests.helpers import asset_filename
 PET_YAML = asset_filename("pet.yaml")
 PET2_YAML = asset_filename("pet2.yaml")
 MISC3_YAML = asset_filename("misc3.yaml")
+CT_YAML = asset_filename("ct_trimmed.yaml")
+MISTRAL_YAML = asset_filename("mistral_ai.yaml")
 
 @pytest.mark.parametrize(
     ["filename", "contains", "starts", "segment", "expected"],
@@ -155,6 +158,24 @@ def test_paths_list(
 ) -> None:
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         paths_list(filename, contains, starts, segment)
+
+        output = mock_stdout.getvalue()
+        assert output == expected
+
+
+@pytest.mark.parametrize(
+    ["filename", "expected"],
+    [
+        pytest.param(PET_YAML, "No prefixes found\n", id="none"),
+        pytest.param(PET2_YAML, "No prefixes found\n", id="resource-only"),
+        pytest.param(MISC3_YAML, "No prefixes found\n", id="mixed-resources"),
+        pytest.param(CT_YAML, "Found 1 prefixes:\n    /api/v1\n", id="api-version"),
+        pytest.param(MISTRAL_YAML, "Found 1 prefixes:\n    /v1\n", id="version"),
+    ],
+)
+def test_paths_prefixes(filename: str, expected: str) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        paths_prefixes(filename)
 
         output = mock_stdout.getvalue()
         assert output == expected
