@@ -12,8 +12,10 @@ from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_FILE
 from openapi_spec_tools.base_gen.base_project import DEFAULT_OPENAPI_SPEC
 from openapi_spec_tools.base_gen.base_project import GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import LAYOUT_CONFIG_TEXT
+from openapi_spec_tools.base_gen.base_project import LOCAL_PACKAGE_PATH
 from openapi_spec_tools.base_gen.base_project import LOCK_NAME
 from openapi_spec_tools.base_gen.base_project import MAKEFILE_NAME
+from openapi_spec_tools.base_gen.base_project import PACKAGE_DIST_NAME
 from openapi_spec_tools.base_gen.base_project import PYPROJECT_NAME
 from openapi_spec_tools.base_gen.base_project import README_NAME
 from openapi_spec_tools.base_gen.base_project import _installed_requirement
@@ -100,6 +102,18 @@ def test_dependencies_cli_and_api():
     assert requirements["ruff"] in api_dev
     assert f"openapi-spec-tools>={version}" in cli_dev
     assert f"openapi-spec-tools>={version}" in api_dev
+
+
+def test_dependencies_local():
+    cli = CliProject("pets_cli", ".", local=True)
+    api = ApiProject("pets_api", ".", local=True)
+    _cli_deps, cli_dev, _cli_python = cli.dependencies()
+    _api_deps, api_dev, _api_python = api.dependencies()
+
+    assert PACKAGE_DIST_NAME in cli_dev
+    assert PACKAGE_DIST_NAME in api_dev
+    assert not any(item.startswith(f"{PACKAGE_DIST_NAME}>=") for item in cli_dev)
+    assert not any(item.startswith(f"{PACKAGE_DIST_NAME}>=") for item in api_dev)
 
 
 def test_dependencies_missing_package():
@@ -189,6 +203,16 @@ def test_write_pyproject(temp_working_dir):
     assert path == project_dir / PYPROJECT_NAME
     text = path.read_text(encoding="utf-8")
     assert 'module-root = "src"' in text
+    assert "[tool.uv.sources]" not in text
+
+
+def test_render_pyproject_local():
+    text = CliProject("pets_cli", ".", local=True).render_pyproject()
+
+    assert f'"{PACKAGE_DIST_NAME}"' in text
+    assert f'"{PACKAGE_DIST_NAME}>=' not in text
+    assert "[tool.uv.sources]" in text
+    assert f'{PACKAGE_DIST_NAME} = {{ path = "{LOCAL_PACKAGE_PATH}", editable = true }}' in text
 
 
 def test_lock_missing_pyproject(temp_working_dir):

@@ -20,6 +20,7 @@ def test_render_pyproject_with_tests():
     assert f'"{requirements["pytest"]}"' in text
     assert f'"{requirements["coverage"]}"' in text
     assert f'"openapi-spec-tools>={version}"' in text
+    assert "[tool.uv.sources]" not in text
     assert '"SIM102"' in text
     assert 'module-name = "pets_cli"' in text
     assert 'module-root = ""' in text

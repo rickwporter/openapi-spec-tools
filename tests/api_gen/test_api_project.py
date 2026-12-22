@@ -21,6 +21,7 @@ def test_render_pyproject_without_tests(temp_working_dir):
     assert 'module-name = "pets_api"' in text
     assert 'module-root = "src"' in text
     assert "[tool.coverage.run]" not in text
+    assert "[tool.uv.sources]" not in text
 
 
 def test_render_readme(temp_working_dir):

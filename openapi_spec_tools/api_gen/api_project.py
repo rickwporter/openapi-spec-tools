@@ -25,6 +25,7 @@ class ApiProject(BaseProject):
         prefixes: list[str] | None = None,
         include_tests: bool = False,
         body_type: str = "flat",
+        local: bool = False,
     ):
         """Store the API project data, including the request body type."""
         super().__init__(
@@ -36,6 +37,7 @@ class ApiProject(BaseProject):
             config_file=config_file,
             prefixes=prefixes,
             include_tests=include_tests,
+            local=local,
         )
         self.body_type = body_type
 

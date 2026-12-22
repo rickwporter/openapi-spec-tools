@@ -137,6 +137,14 @@ OutputStyleOption = Annotated[
         help="Style for output",
     ),
 ]
+LocalOption = Annotated[
+    bool,
+    typer.Option(
+        "--local",
+        hidden=True,
+        help="Use a local path for openapi-spec-tools",
+    ),
+]
 PackageNameOption = Annotated[
     str,
     typer.Option("--package", metavar="PACKAGE", show_default=False, help="Base package name"),

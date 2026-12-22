@@ -393,6 +393,30 @@ def test_api_generate_project_files(temp_working_dir):
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "api-regen:" in makefile_text
+    assert "[tool.uv.sources]" not in text
+
+
+def test_api_generate_project_files_local(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    project_dir = Path(temp_working_dir) / "proj"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_api_project_files(
+            oas_file,
+            "my_api_pkg",
+            project_dir=project_dir.as_posix(),
+            local=True,
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    text = (project_dir / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"openapi-spec-tools"' in text
+    assert '"openapi-spec-tools>=' not in text
+    assert "[tool.uv.sources]" in text
+    assert 'openapi-spec-tools = { path = "../..", editable = true }' in text
 
 
 def test_api_generate_project_files_uses_cwd(temp_working_dir):
