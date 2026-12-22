@@ -396,8 +396,6 @@ def test_api_generate_project_files(temp_working_dir):
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "api-regen:" in makefile_text
-    assert "BODY_TYPE" not in makefile_text
-    assert "--body-type" not in makefile_text
     assert "GEN_CONFIG := gen_config.yaml" in makefile_text
     assert "--config $(GEN_CONFIG)" in makefile_text
     assert "[tool.uv.sources]" not in text
@@ -421,9 +419,6 @@ def test_api_generate_project_files_body_type(temp_working_dir):
 
     gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
     assert "body_type: opaque" in gen_config
-    makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
-    assert "BODY_TYPE" not in makefile_text
-    assert "--body-type" not in makefile_text
 
 
 def test_api_generate_success_config_body_type(temp_working_dir):

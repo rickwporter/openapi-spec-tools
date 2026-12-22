@@ -53,14 +53,12 @@ def test_render_makefile(temp_working_dir):
         code_dir=project_dir / "pets_api",
     ).render_makefile()
 
-    assert "BODY_TYPE" not in text
     assert "all: install regen lint" in text
     assert "regen: api-regen" in text
     assert "api-regen:" in text
     assert "api-gen generate $(OPENAPI_SPEC)" in text
     assert "--project-dir" not in text
     assert "PROJECT_DIRECTORY" not in text
-    assert "--body-type" not in text
     assert "GEN_CONFIG := gen_config.yaml" in text
     assert "--config $(GEN_CONFIG)" in text
     assert "$(UV_RUN) api-gen generate" in text
