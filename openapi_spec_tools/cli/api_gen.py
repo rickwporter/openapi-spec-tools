@@ -34,7 +34,7 @@ from openapi_spec_tools.layout import LayoutGenerator
 
 BodyTypeOption = Annotated[
     BodyType | None,
-    typer.Option(help="Request body handling for API functions"),
+    typer.Option(case_sensitive=False, help="Request body handling for API functions"),
 ]
 
 #################################################
