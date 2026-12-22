@@ -403,6 +403,22 @@ def test_default_config_files(temp_working_dir):
     assert "package_name: pets_cli" in gen_path.read_text(encoding="utf-8")
 
 
+def test_layout_config_includes_prefixes(temp_working_dir):
+    project = CliProject("pets_cli", temp_working_dir, prefixes=["/api/v1"])
+    layout_path = project.write_layout_config()
+    text = layout_path.read_text(encoding="utf-8")
+
+    assert text.startswith(LAYOUT_CONFIG_TEXT)
+    assert "prefixes: /api/v1\n" in text
+    assert LayoutConfig(prefixes="/api/v1") == LayoutConfig.from_yaml(layout_path)
+
+    multi = CliProject("pets_cli", temp_working_dir, prefixes=["/v1", "/v2"])
+    multi_path = Path(temp_working_dir) / "multi.yaml"
+    multi_path.write_text(multi.render_layout_config(), encoding="utf-8")
+    assert "prefixes:\n  - /v1\n  - /v2\n" in multi.render_layout_config()
+    assert LayoutConfig(prefixes=["/v1", "/v2"]) == LayoutConfig.from_yaml(multi_path)
+
+
 def test_gen_config_uses_module_name(temp_working_dir):
     project = CliProject("snyk-cli", temp_working_dir)
     text = project.write_gen_config().read_text(encoding="utf-8")

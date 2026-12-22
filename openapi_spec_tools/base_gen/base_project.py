@@ -213,13 +213,6 @@ def _toml_list(items: list[str], indent: str = "    ") -> str:
     return f"[\n{lines},\n]"
 
 
-def _prefix_args(prefixes: list[str] | None) -> str:
-    """Render repeated ``--prefix`` arguments for layout suggestion."""
-    if not prefixes:
-        return ""
-    return " ".join(f"--prefix {prefix}" for prefix in prefixes)
-
-
 class BaseProject(ABC):
     """Generate the project files shared by API and CLI packages.
 
@@ -428,7 +421,6 @@ class BaseProject(ABC):
         layout = makefile_path(self.project_dir, self.layout_file, DEFAULT_LAYOUT_FILE)
         gen_config = makefile_path(self.project_dir, self.config_file, DEFAULT_GEN_CONFIG)
         code_directory = makefile_path(self.project_dir, self.code_dir, self.package_name)
-        prefix_args = _prefix_args(self.prefixes)
 
         lines = [
             "# the first target is the default, so just run help",
@@ -447,7 +439,6 @@ class BaseProject(ABC):
             f"SUGGESTED_FILE := {DEFAULT_SUGGESTED_FILE}",
             f"OPENAPI_SPEC := {openapi_spec}",
             f"CODE_DIRECTORY := {code_directory}",
-            f"PREFIX_ARGS := {prefix_args}".rstrip(),
             *self.makefile_variables(),
         ]
         if self.include_tests:
@@ -478,8 +469,7 @@ class BaseProject(ABC):
             "\t$(UV_RUN) layout check $(LAYOUT_FILE)",
             "",
             "suggest: ## Generates the suggested layout for OAS",
-            "\t$(UV_RUN) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) "
-            "$(PREFIX_ARGS) --config $(LAYOUT_CONFIG)",
+            "\t$(UV_RUN) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --config $(LAYOUT_CONFIG)",
             "",
             "update: ## Suggest using updates to the hand tailored spec",
             "\t$(UV_RUN) layout copy-ops $(SUGGESTED_FILE) $(LAYOUT_FILE)",
@@ -538,9 +528,21 @@ class BaseProject(ABC):
         """Write ``Makefile`` and return the file path."""
         return self._write(MAKEFILE_NAME, self.render_makefile())
 
+    def render_layout_config(self) -> str:
+        """Render ``layout_config.yaml``, including detected prefixes when present."""
+        if not self.prefixes:
+            return LAYOUT_CONFIG_TEXT
+
+        if len(self.prefixes) == 1:
+            prefix_text = f"prefixes: {self.prefixes[0]}\n"
+        else:
+            prefix_lines = "\n".join(f"  - {prefix}" for prefix in self.prefixes)
+            prefix_text = f"prefixes:\n{prefix_lines}\n"
+        return LAYOUT_CONFIG_TEXT + prefix_text
+
     def write_layout_config(self) -> Path:
-        """Write the default ``layout_config.yaml`` and return the file path."""
-        return self._write(DEFAULT_LAYOUT_CONFIG, LAYOUT_CONFIG_TEXT)
+        """Write ``layout_config.yaml`` and return the file path."""
+        return self._write(DEFAULT_LAYOUT_CONFIG, self.render_layout_config())
 
     def render_gen_config(self) -> str:
         """Render ``gen_config.yaml`` with the Python module name."""

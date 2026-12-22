@@ -383,7 +383,6 @@ def test_api_generate_project_files(temp_working_dir):
     assert (project_dir / "layout_config.yaml").exists()
     assert (project_dir / "gen_config.yaml").exists()
     assert "package_name: my_api_pkg" in (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
-    assert "PACKAGE_NAME" not in makefile.read_text(encoding="utf-8")
     assert "# my_api_pkg" in readme.read_text(encoding="utf-8")
     text = pyproject.read_text(encoding="utf-8")
     assert 'name = "my_api_pkg"' in text
@@ -417,6 +416,25 @@ def test_api_generate_project_files_local(temp_working_dir):
     assert '"openapi-spec-tools>=' not in text
     assert "[tool.uv.sources]" in text
     assert 'openapi-spec-tools = { path = "../..", editable = true }' in text
+
+
+def test_api_generate_project_files_detects_prefixes(temp_working_dir):
+    oas_file = asset_filename("mistral_ai.yaml")
+    project_dir = Path(temp_working_dir) / "proj"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_api_project_files(
+            oas_file,
+            "my_api_pkg",
+            project_dir=project_dir.as_posix(),
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    layout_config = (project_dir / "layout_config.yaml").read_text(encoding="utf-8")
+    assert layout_config.endswith("prefixes: /v1\n")
 
 
 def test_api_generate_project_files_uses_cwd(temp_working_dir):

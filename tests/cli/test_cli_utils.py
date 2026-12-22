@@ -19,6 +19,7 @@ from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_layout_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
+from openapi_spec_tools.cli.utils import prefixes_from_openapi
 from openapi_spec_tools.cli.utils import remove_dict_prefix
 from openapi_spec_tools.cli.utils import remove_list_prefix
 from openapi_spec_tools.layout import LayoutConfig
@@ -268,6 +269,11 @@ def test_generate_project_files_with_error_handling(temp_working_dir):
     assert (Path(temp_working_dir) / "uv.lock").exists()
     assert (Path(temp_working_dir) / "Makefile").exists()
     assert (Path(temp_working_dir) / "README.md").exists()
+
+
+def test_prefixes_from_openapi():
+    assert prefixes_from_openapi(asset_filename("pet2.yaml")) is None
+    assert ["/api/v1"] == prefixes_from_openapi(asset_filename("ct_trimmed.yaml"))
 
 
 def test_generate_project_files_with_error_handling_failure(temp_working_dir):
