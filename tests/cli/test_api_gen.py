@@ -7,6 +7,7 @@ import pytest
 import typer
 import yaml
 
+from openapi_spec_tools.api_gen import BodyType
 from openapi_spec_tools.cli.api_gen import generate_api
 from openapi_spec_tools.cli.api_gen import generate_api_project_files
 from tests.cli.helpers import DUPLICATE_ERRORS
@@ -384,6 +385,7 @@ def test_api_generate_project_files(temp_working_dir):
     assert (project_dir / "gen_config.yaml").exists()
     gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
     assert "package_name: my_api_pkg" in gen_config
+    assert "body_type: flat" in gen_config
     assert "raw_body:" not in gen_config
     assert "# my_api_pkg" in readme.read_text(encoding="utf-8")
     text = pyproject.read_text(encoding="utf-8")
@@ -394,7 +396,70 @@ def test_api_generate_project_files(temp_working_dir):
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "api-regen:" in makefile_text
+    assert "BODY_TYPE" not in makefile_text
+    assert "--body-type" not in makefile_text
+    assert "GEN_CONFIG := gen_config.yaml" in makefile_text
+    assert "--config $(GEN_CONFIG)" in makefile_text
     assert "[tool.uv.sources]" not in text
+
+
+def test_api_generate_project_files_body_type(temp_working_dir):
+    oas_file = asset_filename("pet2.yaml")
+    project_dir = Path(temp_working_dir) / "proj"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_api_project_files(
+            oas_file,
+            "my_api_pkg",
+            project_dir=project_dir.as_posix(),
+            body_type=BodyType.OPAQUE,
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert "body_type: opaque" in gen_config
+    makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
+    assert "BODY_TYPE" not in makefile_text
+    assert "--body-type" not in makefile_text
+
+
+def test_api_generate_success_config_body_type(temp_working_dir):
+    oas_file = asset_filename("pet.yaml")
+    pkg_name = "my_api_pkg"
+    config_file = Path(temp_working_dir) / "config.yaml"
+    config_file.write_text("body_type: opaque\n", encoding="utf-8")
+
+    generate_api(
+        oas_file,
+        pkg_name,
+        config_file=config_file.as_posix(),
+    )
+
+    file = Path(temp_working_dir) / pkg_name / "pets.py"
+    text = read_text(file.as_posix())
+    assert "def create_pets(\n    body: Any = None," in text
+
+
+def test_api_generate_body_type_overrides_config(temp_working_dir):
+    oas_file = asset_filename("pet.yaml")
+    pkg_name = "my_api_pkg"
+    config_file = Path(temp_working_dir) / "config.yaml"
+    config_file.write_text("body_type: opaque\n", encoding="utf-8")
+
+    generate_api(
+        oas_file,
+        pkg_name,
+        config_file=config_file.as_posix(),
+        body_type="flat",
+    )
+
+    file = Path(temp_working_dir) / pkg_name / "pets.py"
+    text = read_text(file.as_posix())
+    assert "def create_pets(\n    id: int | None = None," in text
+    assert 'body["id"] = id' in text
 
 
 def test_api_generate_project_files_local(temp_working_dir):

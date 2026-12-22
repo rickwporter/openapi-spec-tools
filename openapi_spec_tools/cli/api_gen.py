@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Implementation of the CLI generation CLI."""
 import os
-from enum import Enum
 from typing import Annotated
 
 import typer
 
 from openapi_spec_tools.api_gen import ApiConfig
 from openapi_spec_tools.api_gen import ApiProject
+from openapi_spec_tools.api_gen import BodyType
 from openapi_spec_tools.api_gen import FlatApiGenerator
 from openapi_spec_tools.api_gen import OpaqueApiGenerator
 from openapi_spec_tools.api_gen import PropertyApiGenerator
@@ -32,14 +32,10 @@ from openapi_spec_tools.cli.utils import prefixes_from_openapi
 from openapi_spec_tools.layout import DEFAULT_START
 from openapi_spec_tools.layout import LayoutGenerator
 
-
-class BodyType(str, Enum):
-    """Different body types for API generated code."""
-
-    FLAT = "flat"
-    PROPERTY = "property"
-    OPAQUE = "opaque"
-
+BodyTypeOption = Annotated[
+    BodyType | None,
+    typer.Option(help="Request body handling for API functions"),
+]
 
 #################################################
 # Top-level stuff
@@ -62,13 +58,14 @@ def generate_api(
     prefixes: PathPrefixOption = None,
     layout_file: LayoutFilenameOption = None,
     start: StartPointOption = DEFAULT_START,
-    body_type: Annotated[BodyType, typer.Option(help="Request body handling for API functions")] = BodyType.FLAT,
+    body_type: BodyTypeOption = None,
     log_level: LogLevelOption = "info",
 ) -> None:
     """Generate API code based on the provided parameters.
 
     The body-type only applies to functions with a request body. It determines the granularity of
     the function arguments, and the amount of work done to form the body.
+    When `--body-type` is omitted, the value comes from the configuration file, then `flat`.
     The project directory defaults to the current directory. Use `--project-dir`
     to choose another directory. `--code-dir` overrides the default code location.
     """
@@ -87,6 +84,7 @@ def generate_api(
         typer.echo("Must specify package_name in arguments or configuration.")
         raise typer.Exit(1)
 
+    body_type = body_type or config.body_type or BodyType.FLAT
     kwargs = {"package_name": package_name, "oas": oas, "config": config}
     if body_type == BodyType.FLAT:
         generator = FlatApiGenerator(**kwargs)
@@ -116,7 +114,7 @@ def generate_api_project_files(
     package_name: PackageNameOption = None,
     project_dir: ProjectDirectoryOption = None,
     code_dir: CodeDirectoryOption = None,
-    body_type: Annotated[BodyType, typer.Option(help="Request body handling for API functions")] = BodyType.FLAT,
+    body_type: BodyTypeOption = BodyType.FLAT,
     local: LocalOption = False,
     log_level: LogLevelOption = "info",
 ) -> None:
