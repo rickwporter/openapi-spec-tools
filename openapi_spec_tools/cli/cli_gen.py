@@ -11,6 +11,7 @@ from openapi_spec_tools.cli.arguments import CodeDirectoryOption
 from openapi_spec_tools.cli.arguments import ConfigFileOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameArgument
 from openapi_spec_tools.cli.arguments import LayoutFilenameOption
+from openapi_spec_tools.cli.arguments import LocalOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import MaxDepthOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
@@ -140,6 +141,7 @@ def generate_cli_project_files(
         bool,
         typer.Option("--tests/--no-tests", help="Include tests in generated project"),
     ] = False,
+    local: LocalOption = False,
     log_level: LogLevelOption = "info",
 ) -> None:
     """Write the CLI project files, then generate `uv.lock`.
@@ -164,6 +166,7 @@ def generate_cli_project_files(
             code_dir=code_dir,
             openapi_file=openapi_file,
             include_tests=include_tests,
+            local=local,
         )
     )
     typer.echo("Generated project files")
