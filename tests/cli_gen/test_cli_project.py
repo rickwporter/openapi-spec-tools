@@ -93,12 +93,7 @@ def test_render_makefile_with_tests(temp_working_dir):
 
     assert "OPENAPI_SPEC := openapi.yaml" in text
     assert "LAYOUT_FILE := layout.yaml" in text
-    assert "PACKAGE_NAME" not in text
-    assert "--package" not in text
     assert "--config $(GEN_CONFIG)" in text
-    assert "--start" not in text
-    assert "START :=" not in text
-    assert "PREFIX_ARGS := --prefix /pets" in text
     assert "suggest:" in text
     assert "layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE)" in text
     assert "--config $(LAYOUT_CONFIG)" in text

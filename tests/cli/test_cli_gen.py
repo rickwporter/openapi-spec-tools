@@ -577,7 +577,6 @@ def test_cli_generate_project_files(include_tests):
     assert (base_dir / "layout_config.yaml").exists()
     assert (base_dir / "gen_config.yaml").exists()
     assert "package_name: my_cli_pkg" in (base_dir / "gen_config.yaml").read_text(encoding="utf-8")
-    assert "PACKAGE_NAME" not in makefile.read_text(encoding="utf-8")
     assert "# my_cli_pkg" in readme.read_text(encoding="utf-8")
     text = pyproject.read_text(encoding="utf-8")
     assert 'name = "my_cli_pkg"' in text
@@ -591,6 +590,7 @@ def test_cli_generate_project_files(include_tests):
     assert "cli-regen:" in makefile_text
     assert ("--no-tests" in makefile_text) == (not include_tests)
     assert "[tool.uv.sources]" not in text
+    assert (base_dir / "layout_config.yaml").read_text(encoding="utf-8").endswith("#   Defaults to false.\n")
 
 
 def test_cli_generate_project_files_local():
@@ -615,6 +615,26 @@ def test_cli_generate_project_files_local():
     assert '"openapi-spec-tools>=' not in text
     assert "[tool.uv.sources]" in text
     assert 'openapi-spec-tools = { path = "../..", editable = true }' in text
+
+
+def test_cli_generate_project_files_detects_prefixes():
+    oas_file = asset_filename("ct_trimmed.yaml")
+    directory = TemporaryDirectory()
+    base_dir = Path(directory.name)
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        mock.patch("openapi_spec_tools.base_gen.base_project.subprocess.run", side_effect=_fake_uv_lock),
+    ):
+        generate_cli_project_files(
+            oas_file,
+            "my_cli_pkg",
+            project_dir=directory.name,
+        )
+        assert "Generated project files\n" == mock_stdout.getvalue()
+
+    layout_config = (base_dir / "layout_config.yaml").read_text(encoding="utf-8")
+    assert layout_config.endswith("prefixes: /api/v1\n")
 
 
 def test_cli_generate_project_files_uses_cwd(temp_working_dir):

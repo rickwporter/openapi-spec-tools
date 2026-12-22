@@ -27,6 +27,7 @@ from openapi_spec_tools.cli.utils import generate_project_files_with_error_handl
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
+from openapi_spec_tools.cli.utils import prefixes_from_openapi
 from openapi_spec_tools.layout import DEFAULT_START
 from openapi_spec_tools.layout import LayoutGenerator
 
@@ -139,6 +140,7 @@ def generate_api_project_files(
             files_dir,
             code_dir=code_dir,
             openapi_file=openapi_file,
+            prefixes=prefixes_from_openapi(openapi_file),
             body_type=body_type.value,
             local=local,
         )

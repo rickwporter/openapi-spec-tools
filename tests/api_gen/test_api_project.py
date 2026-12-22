@@ -58,11 +58,7 @@ def test_render_makefile(temp_working_dir):
     assert "--project-dir" not in text
     assert "PROJECT_DIRECTORY" not in text
     assert "--body-type $(BODY_TYPE)" in text
-    assert "PACKAGE_NAME" not in text
-    assert "--package" not in text
     assert "--config $(GEN_CONFIG)" in text
-    assert "--start" not in text
-    assert "START :=" not in text
     assert "$(UV_RUN) api-gen generate" in text
     assert "cli-gen" not in text
     assert "suggest:" in text

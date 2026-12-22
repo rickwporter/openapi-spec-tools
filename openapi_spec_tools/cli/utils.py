@@ -18,6 +18,7 @@ from openapi_spec_tools.base_gen import BaseProject
 from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.core import LOG_CLASS
+from openapi_spec_tools.core import determine_path_prefixes
 from openapi_spec_tools.core import expand_schema
 from openapi_spec_tools.core import flatten_schema
 from openapi_spec_tools.core import get_logger
@@ -78,6 +79,12 @@ def generate_project_files_with_error_handling(project: BaseProject) -> None:
     except Exception as ex:  # noqa: BLE001
         typer.echo(f"ERROR: {ex}")
         raise typer.Exit(1) from ex
+
+
+def prefixes_from_openapi(openapi_file: str) -> list[str] | None:
+    """Return layout prefixes detected from the OpenAPI specification."""
+    prefixes = determine_path_prefixes(open_oas_with_error_handling(openapi_file))
+    return prefixes or None
 
 
 def open_oas_with_error_handling(filename: str) -> Any:
