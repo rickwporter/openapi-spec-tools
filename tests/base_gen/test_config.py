@@ -3,15 +3,15 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
+from openapi_spec_tools.base_gen.config import BaseConfig
 from openapi_spec_tools.base_gen.config import ErrorHandling
-from openapi_spec_tools.base_gen.config import GeneratorConfig
 from openapi_spec_tools.core.types import ContentType
 
 PKG = "some_package"
 
 
 def test_from_config_defaults():
-    uut = GeneratorConfig()
+    uut = BaseConfig()
 
     assert uut.package_name is None
     assert uut.default_host is None
@@ -31,8 +31,6 @@ def test_from_config_defaults():
     assert uut.default_log_level is None
     assert uut.default_timeout is None
     assert uut.error_handling is None
-    assert uut.no_arg_help is None
-    assert uut.hide_deprecated is None
 
 
 def test_from_config_overrides():
@@ -42,7 +40,7 @@ def test_from_config_overrides():
     infra_files = {"src.py": "dst.py"}
     test_files = {"test_src.py": "test_dst.py"}
 
-    uut = GeneratorConfig(
+    uut = BaseConfig(
         package_name="pets",
         supported_content=supported,
         max_help_length=40,
@@ -61,9 +59,6 @@ def test_from_config_overrides():
         default_log_level="debug",
         default_timeout=9,
         error_handling=ErrorHandling.DEFER,
-        raw_body=True,
-        no_arg_help=True,
-        hide_deprecated=True,
     )
 
     assert "pets" == uut.package_name
@@ -84,18 +79,15 @@ def test_from_config_overrides():
     assert "debug" == uut.default_log_level
     assert 9 == uut.default_timeout
     assert ErrorHandling.DEFER == uut.error_handling
-    assert uut.raw_body
-    assert uut.no_arg_help
-    assert uut.hide_deprecated
 
 
 def test_from_yaml_defaults():
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "generator.yaml"
         path.write_text("package_name: pets\n", encoding="utf-8")
-        config = GeneratorConfig.from_yaml(path)
+        config = BaseConfig.from_yaml(path)
 
-    assert GeneratorConfig(package_name="pets") == config
+    assert BaseConfig(package_name="pets") == config
 
 
 def test_from_yaml():
@@ -129,11 +121,8 @@ default_host: https://override.test
 default_log_level: debug
 default_timeout: 9
 error_handling: immediate
-raw_body: False
-no_arg_help: False
-hide_deprecated: False
 """
-    expected = GeneratorConfig(
+    expected = BaseConfig(
         package_name="pets",
         supported_content=[ContentType.APP_JSON, ContentType.APP_XML],
         max_help_length=40,
@@ -152,15 +141,20 @@ hide_deprecated: False
         default_log_level="debug",
         default_timeout=9,
         error_handling=ErrorHandling.IMMEDIATE,
-        raw_body=False,
-        no_arg_help=False,
-        hide_deprecated=False,
     )
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "generator.yaml"
         path.write_text(text, encoding="utf-8")
-        assert expected == GeneratorConfig.from_yaml(path)
-        assert expected == GeneratorConfig.from_yaml(path.as_posix())
+        assert expected == BaseConfig.from_yaml(path)
+        assert expected == BaseConfig.from_yaml(path.as_posix())
+
+
+def test_from_yaml_cli_properties():
+    with TemporaryDirectory() as temp_dir:
+        path = Path(temp_dir) / "generator.yaml"
+        path.write_text("package_name: pets\nraw_body: false\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="raw_body"):
+            BaseConfig.from_yaml(path)
 
 
 def test_from_yaml_extra_properties():
@@ -168,16 +162,16 @@ def test_from_yaml_extra_properties():
         path = Path(temp_dir) / "generator.yaml"
         path.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
         with pytest.raises(ValueError, match="not_a_field"):
-            GeneratorConfig.from_yaml(path)
+            BaseConfig.from_yaml(path)
 
 
 def test_from_yaml_extra_properties_ignored():
     with TemporaryDirectory() as temp_dir:
         path = Path(temp_dir) / "generator.yaml"
         path.write_text("package_name: pets\nnot_a_field: 1\n", encoding="utf-8")
-        config = GeneratorConfig.from_yaml(path, strict=False)
+        config = BaseConfig.from_yaml(path, strict=False)
 
-    assert GeneratorConfig(package_name="pets") == config
+    assert BaseConfig(package_name="pets") == config
 
 
 def test_from_yaml_invalid_error_handling():
@@ -185,16 +179,16 @@ def test_from_yaml_invalid_error_handling():
         path = Path(temp_dir) / "generator.yaml"
         path.write_text("error_handling: halt\n", encoding="utf-8")
         with pytest.raises(ValueError, match="error_handling"):
-            GeneratorConfig.from_yaml(path)
+            BaseConfig.from_yaml(path)
 
 
 def test_from_yaml_missing():
     with pytest.raises(FileNotFoundError):
-        GeneratorConfig.from_yaml("/no/such/generator.yaml")
+        BaseConfig.from_yaml("/no/such/generator.yaml")
 
 
 def test_resolve_path_keys():
-    uut = GeneratorConfig(package_name=PKG)
+    uut = BaseConfig(package_name=PKG)
 
     assert uut.resolve_path_keys(None) is None
     assert {} == uut.resolve_path_keys({})

@@ -8,8 +8,8 @@ import pytest
 from openapi_spec_tools.base_gen._constants import DEFAULT_HOST
 from openapi_spec_tools.base_gen.base_generator import DEFAULT_COPYRIGHT
 from openapi_spec_tools.base_gen.base_generator import BaseGenerator
+from openapi_spec_tools.base_gen.config import BaseConfig
 from openapi_spec_tools.base_gen.config import ErrorHandling
-from openapi_spec_tools.base_gen.config import GeneratorConfig
 from openapi_spec_tools.base_gen.exceptions import CodeGeneration
 from openapi_spec_tools.core.utils import map_operations
 from openapi_spec_tools.core.utils import open_oas
@@ -79,50 +79,33 @@ def test_copyright_text():
 
 
 def test_config():
-    config = GeneratorConfig(
+    config = BaseConfig(
         package_name="cfg.name",
         max_help_length=3,
         default_host="https://192.168.1.1",
         default_log_level="error",
-        raw_body=True,
-        no_arg_help=True,
-        hide_deprecated=True,
     )
     uut = BaseGenerator(
         {},
         package_name=PKG,
         config=config,
         default_log_level="debug",
-        raw_body=False,
-        no_arg_help=False,
-        hide_deprecated=False,
     )
     assert uut.package_name == PKG
     assert uut.max_help_length == 3
     assert uut.default_log == "debug"
     assert uut.default_host == "https://192.168.1.1"
     assert ErrorHandling.DEFER == uut.error_handling
-    assert uut.raw_body is False
-    assert uut.no_arg_help is False
-    assert uut.hide_deprecated is False
     assert [] == uut.errors
-    defaults = BaseGenerator({}, package_name=PKG)
-    assert defaults.raw_body is True
-    assert defaults.no_arg_help is True
-    assert defaults.hide_deprecated is True
 
-    configured_help = GeneratorConfig(package_name=PKG, no_arg_help=False, hide_deprecated=False)
-    assert BaseGenerator({}, config=configured_help).no_arg_help is False
-    assert BaseGenerator({}, config=configured_help).hide_deprecated is False
-
-    configured = GeneratorConfig(package_name=PKG, error_handling=ErrorHandling.IGNORE)
+    configured = BaseConfig(package_name=PKG, error_handling=ErrorHandling.IGNORE)
     uut = BaseGenerator({}, config=configured)
     assert ErrorHandling.IGNORE == uut.error_handling
 
     uut = BaseGenerator({}, config=configured, error_handling=ErrorHandling.IMMEDIATE, package_name=PKG)
     assert ErrorHandling.IMMEDIATE == uut.error_handling
 
-    config = GeneratorConfig()
+    config = BaseConfig()
     with pytest.raises(ValueError, match="Missing package_name"):
         BaseGenerator({}, config=config)
 

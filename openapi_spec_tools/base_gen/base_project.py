@@ -75,6 +75,8 @@ GEN_CONFIG_TEXT = """\
 # error_handling: how to handle generation errors such as duplicate arguments.
 #   ignore logs the error and continues. defer records the errors and continues.
 #   immediate raises when the error is found. Defaults to defer.
+"""
+CLI_GEN_CONFIG_TEXT = """\
 # raw_body: when true, generated CLI commands with a request body accept --raw-body.
 #   Defaults to true.
 # no_arg_help: when true, generated CLI commands with a required path argument
@@ -544,9 +546,13 @@ class BaseProject(ABC):
         """Write ``layout_config.yaml`` and return the file path."""
         return self._write(DEFAULT_LAYOUT_CONFIG, self.render_layout_config())
 
+    def gen_config_comments(self) -> str:
+        """Return the commented generator configuration template."""
+        return GEN_CONFIG_TEXT
+
     def render_gen_config(self) -> str:
         """Render ``gen_config.yaml`` with the Python module name."""
-        return GEN_CONFIG_TEXT + f"package_name: {self.module_name}\n"
+        return self.gen_config_comments() + f"package_name: {self.module_name}\n"
 
     def write_gen_config(self) -> Path:
         """Write the default ``gen_config.yaml`` and return the file path."""

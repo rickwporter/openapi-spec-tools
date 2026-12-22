@@ -576,7 +576,9 @@ def test_cli_generate_project_files(include_tests):
     assert readme.exists()
     assert (base_dir / "layout_config.yaml").exists()
     assert (base_dir / "gen_config.yaml").exists()
-    assert "package_name: my_cli_pkg" in (base_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    gen_config = (base_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert "package_name: my_cli_pkg" in gen_config
+    assert "raw_body:" in gen_config
     assert "# my_cli_pkg" in readme.read_text(encoding="utf-8")
     text = pyproject.read_text(encoding="utf-8")
     assert 'name = "my_cli_pkg"' in text

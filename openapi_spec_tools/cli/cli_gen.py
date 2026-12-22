@@ -30,6 +30,7 @@ from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import layout_tree_with_error_handling
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import prefixes_from_openapi
+from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.cli_gen import CliGenerator
 from openapi_spec_tools.cli_gen import CliProject
 from openapi_spec_tools.cli_gen import TreeDisplay
@@ -105,7 +106,7 @@ def generate_cli(
         commands = layout_gen.generate()
         typer.echo("Generated layout -- equivalent can be saved using 'layout suggest'.")
 
-    config = gen_config_from_file(config_file, strict=strict)
+    config = gen_config_from_file(config_file, CliConfig, strict=strict)
     if not package_name and not config.package_name:
         typer.echo("Must specify package_name in arguments or configuration.")
         raise typer.Exit(1)

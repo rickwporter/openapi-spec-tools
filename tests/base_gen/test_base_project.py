@@ -6,6 +6,7 @@ from unittest import mock
 import pytest
 
 from openapi_spec_tools.api_gen import ApiProject
+from openapi_spec_tools.base_gen.base_project import CLI_GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import DEFAULT_GEN_CONFIG
 from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_CONFIG
 from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_FILE
@@ -25,7 +26,7 @@ from openapi_spec_tools.base_gen.base_project import makefile_path
 from openapi_spec_tools.base_gen.base_project import module_root
 from openapi_spec_tools.base_gen.base_project import requirement_name
 from openapi_spec_tools.base_gen.base_project import top_level_requirements
-from openapi_spec_tools.base_gen.config import GeneratorConfig
+from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.cli_gen import CliProject
 from openapi_spec_tools.layout.config import LayoutConfig
 
@@ -395,11 +396,13 @@ def test_default_config_files(temp_working_dir):
     gen_path = project.write_gen_config()
 
     assert LayoutConfig() == LayoutConfig.from_yaml(layout_path)
-    assert GeneratorConfig(package_name="pets_cli") == GeneratorConfig.from_yaml(gen_path)
+    assert CliConfig(package_name="pets_cli") == CliConfig.from_yaml(gen_path)
     assert "prefixes:" in LAYOUT_CONFIG_TEXT
     assert "package_name:" in GEN_CONFIG_TEXT
+    assert "raw_body:" in CLI_GEN_CONFIG_TEXT
     assert not any(line and not line.startswith("#") for line in LAYOUT_CONFIG_TEXT.splitlines())
     assert not any(line and not line.startswith("#") for line in GEN_CONFIG_TEXT.splitlines())
+    assert not any(line and not line.startswith("#") for line in CLI_GEN_CONFIG_TEXT.splitlines())
     assert "package_name: pets_cli" in gen_path.read_text(encoding="utf-8")
 
 
@@ -425,7 +428,7 @@ def test_gen_config_uses_module_name(temp_working_dir):
 
     assert "package_name: snyk_cli" in text
     assert "package_name: snyk-cli" not in text
-    assert GeneratorConfig(package_name="snyk_cli") == GeneratorConfig.from_yaml(
+    assert CliConfig(package_name="snyk_cli") == CliConfig.from_yaml(
         Path(temp_working_dir) / DEFAULT_GEN_CONFIG
     )
 

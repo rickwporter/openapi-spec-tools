@@ -6,9 +6,9 @@ from unittest import mock
 import pytest
 import typer
 
+from openapi_spec_tools.api_gen import ApiConfig
 from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.base_gen import BaseGenerator
-from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.utils import check_errors
 from openapi_spec_tools.cli.utils import console_factory
@@ -22,6 +22,7 @@ from openapi_spec_tools.cli.utils import perform_expansion
 from openapi_spec_tools.cli.utils import prefixes_from_openapi
 from openapi_spec_tools.cli.utils import remove_dict_prefix
 from openapi_spec_tools.cli.utils import remove_list_prefix
+from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.layout import LayoutConfig
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
@@ -90,11 +91,11 @@ def test_layout_tree_with_error(filename, message) -> None:
 @pytest.mark.parametrize(
     ["filename", "expected"],
     [
-        pytest.param(None, GeneratorConfig(), id="none"),
-        pytest.param("", GeneratorConfig(), id="empty"),
+        pytest.param(None, CliConfig(), id="none"),
+        pytest.param("", CliConfig(), id="empty"),
         pytest.param(
             asset_filename("simple_config.yaml"),
-            GeneratorConfig(
+            CliConfig(
                 package_name="my_package",
                 env_host="DIFFERENT_ENV_VAR",
                 default_timeout=37,
@@ -104,8 +105,14 @@ def test_layout_tree_with_error(filename, message) -> None:
         ),
     ]
 )
-def test_config_from_file_success(filename: str | None, expected: GeneratorConfig) -> None:
-    assert expected == gen_config_from_file(filename)
+def test_config_from_file_success(filename: str | None, expected: CliConfig) -> None:
+    assert expected == gen_config_from_file(filename, CliConfig)
+    assert ApiConfig(
+        package_name=expected.package_name,
+        env_host=expected.env_host,
+        default_timeout=expected.default_timeout,
+        env_key=expected.env_key,
+    ) == gen_config_from_file(filename, ApiConfig)
 
 
 def test_config_from_file_extra_properties() -> None:
@@ -118,11 +125,11 @@ def test_config_from_file_extra_properties() -> None:
             mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
             pytest.raises(typer.Exit) as err,
         ):
-            gen_config_from_file(filename)
+            gen_config_from_file(filename, CliConfig)
 
         assert 1 == err.value.exit_code
         assert "not_a_field" in mock_stdout.getvalue()
-        assert GeneratorConfig(package_name="pets") == gen_config_from_file(filename, strict=False)
+        assert CliConfig(package_name="pets") == gen_config_from_file(filename, CliConfig, strict=False)
 
 
 @pytest.mark.parametrize(
@@ -130,7 +137,7 @@ def test_config_from_file_extra_properties() -> None:
     [
         pytest.param("foo.yaml", "ERROR: failed to find ", id="missing"),
         pytest.param(asset_filename("bad.yaml"), "ERROR: unable to parse", id="parse"),
-        pytest.param(asset_filename("bad_config.yaml"), "ERROR: invalid GeneratorConfig with 1 error(s)", id="values"),
+        pytest.param(asset_filename("bad_config.yaml"), "ERROR: invalid CliConfig with 1 error(s)", id="values"),
     ]
 )
 def test_config_from_file_error(filename, message) -> None:
@@ -138,7 +145,7 @@ def test_config_from_file_error(filename, message) -> None:
         mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout,
         pytest.raises(typer.Exit) as err,
     ):
-        gen_config_from_file(filename)
+        gen_config_from_file(filename, CliConfig)
 
     assert err.value.exit_code == 1
     output = mock_stdout.getvalue()

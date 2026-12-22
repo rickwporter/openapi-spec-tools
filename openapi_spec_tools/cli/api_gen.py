@@ -6,6 +6,7 @@ from typing import Annotated
 
 import typer
 
+from openapi_spec_tools.api_gen import ApiConfig
 from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.api_gen import FlatApiGenerator
 from openapi_spec_tools.api_gen import OpaqueApiGenerator
@@ -80,7 +81,7 @@ def generate_api(
         layout_gen = LayoutGenerator(oas, prefixes=prefixes)
         commands = layout_gen.generate()
 
-    config = gen_config_from_file(config_file, strict=strict)
+    config = gen_config_from_file(config_file, ApiConfig, strict=strict)
 
     if not package_name and not config.package_name:
         typer.echo("Must specify package_name in arguments or configuration.")

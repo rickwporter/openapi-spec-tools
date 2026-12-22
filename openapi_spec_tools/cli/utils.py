@@ -13,9 +13,9 @@ from rich import print
 from rich.console import Console
 from yaml.parser import ParserError
 
+from openapi_spec_tools.base_gen import BaseConfig
 from openapi_spec_tools.base_gen import BaseGenerator
 from openapi_spec_tools.base_gen import BaseProject
-from openapi_spec_tools.base_gen import GeneratorConfig
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.core import LOG_CLASS
 from openapi_spec_tools.core import determine_path_prefixes
@@ -33,7 +33,7 @@ from openapi_spec_tools.layout import write_layout
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s %(message)s"
 LOG_DATE_FMT = "%Y-%m-%d %I:%M:%S %p"
 
-ConfigT = TypeVar("ConfigT", GeneratorConfig, LayoutConfig)
+ConfigT = TypeVar("ConfigT", bound=BaseConfig | LayoutConfig)
 
 logger = get_logger(__name__)
 
@@ -176,13 +176,17 @@ def _config_from_file(filename: str | None, config_type: type[ConfigT], **kwargs
     raise typer.Exit(1)
 
 
-def gen_config_from_file(filename: str | None, strict: bool = True) -> GeneratorConfig:
+def gen_config_from_file(
+    filename: str | None,
+    config_type: type[ConfigT],
+    strict: bool = True,
+) -> ConfigT:
     """Get the configuration from the specified filename.
 
     If no filename is provided, this returns an empty configuration.
     Unknown properties are an error when ``strict`` is true.
     """
-    return _config_from_file(filename, GeneratorConfig, strict=strict)
+    return _config_from_file(filename, config_type, strict=strict)
 
 
 def layout_config_from_file(filename: str | None, strict: bool = True) -> LayoutConfig:
