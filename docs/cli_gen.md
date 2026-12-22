@@ -1,6 +1,6 @@
 # CLI Generation
 
-The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a JSON or YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [LAYOUT.md](LAYOUT.md).
+The CLI generation tool helps users create a CLI that talks to their service. The CLI structure is provided in a JSON or YAML file, referred to as the layout file. The layout file links the CLI structure into the OpenAPI specification. More details on layout file format are available in [layout.md](layout.md).
 
 ## Getting Started
 
@@ -51,6 +51,10 @@ Python is relatively easy to read, write, understand, and debug. It has good fra
 ### Use of Typer
 
 The [typer project](https://github.com/fastapi/typer) provides a user friendly product. It also provides a developer friendly interface that makes code generation relatively easy (e.g. help is colocated with the variables).
+
+### Use of rich-objects
+
+The [rich-objects](https://github.com/rickwporter/rich-objects) was effectively created to be the display layer for this project. Rather than repeatedly test the code here, it was moved into a separate repository/package. By putting it in another location, Python projects other than generated CLIs could also use it quite readily.
 
 ### Layout File
 
@@ -156,7 +160,7 @@ main:
 
 The `name` fields are the commands that the CLI user will type. The `operationId` tells the generation tool what that command does -- it pulls information about the request body (if any), parameters, and help based on the `operationId`.
 
-More details are provided in [LAYOUT.md](LAYOUT.md).
+More details are provided in [layout.md](layout.md).
 
 ### Run the CLI generation tool
 
@@ -169,4 +173,4 @@ This puts all the generated code into `src/widgets/`, and test code into `tests/
 
 The generation tool overwrites existing files with new content, so it is expected that you will need to run this many times to get a complete CLI for your service. However, it does NOT delete previously generated files, so just be aware that you will need to manually delete files associated with an old sub-command.
 
-The CLI generator can be configured using a YAML file. For more details, see [GEN_CONFIG.md](GEN_CONFIG.md).
+The CLI generator can be configured using a YAML file. For more details, see [gen_config.md](gen_config.md).

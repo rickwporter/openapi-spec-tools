@@ -2,7 +2,7 @@
 
 The Close CLI project is an example of using the openapi-spec-tools to produce a CLI.
 
-The code generated here is a reasonable first pass -- not a perfect end user product. For a more polished product, a person familiar with the service would want to make updates. Specifying optional fields as described in [LAYOUT.md](../../LAYOUT.md#operations-schema) can make the CLI more user friendly.
+The code generated here is a reasonable first pass -- not a perfect end user product. For a more polished product, a person familiar with the service would want to make updates. Specifying optional fields as described in [layout.md](../../docs/layout.md#operations-schema) can make the CLI more user friendly.
 
 ## Project Initialization
 

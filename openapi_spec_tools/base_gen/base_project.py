@@ -23,7 +23,7 @@ DEFAULT_GEN_CONFIG = "gen_config.yaml"
 LAYOUT_CONFIG_TEXT = """\
 # Layout suggestion configuration for `layout suggest`.
 # Every property is optional. Leave a property commented out to use the built-in default.
-# See LAYOUT.md for the full description of each property.
+# See layout.md for the full description of each property.
 #
 # prefixes: path prefix removed before the remaining segments become commands.
 #   Path parameters such as {id} are dropped. Defaults to an empty string.
@@ -33,7 +33,7 @@ LAYOUT_CONFIG_TEXT = """\
 #   The first matching type on a successful response is used. Defaults to
 #   application/json, application/vnd.api+json, and application/yaml.
 # common_operations: map of operationId segments and HTTP methods to command names.
-#   The default map is documented in LAYOUT.md.
+#   The default map is documented in layout.md.
 # page_size_params: query parameter name, or list of names, for the page size.
 # page_start_params: query parameter name, or list of names, for the starting page.
 # item_start_params: query parameter name, or list of names, for the starting item.
@@ -48,7 +48,7 @@ LAYOUT_CONFIG_TEXT = """\
 GEN_CONFIG_TEXT = """\
 # Generator configuration for `cli-gen generate` and `api-gen generate`.
 # Every property is optional. Leave a property commented out to use the built-in default.
-# See GEN_CONFIG.md for the full description of each property.
+# See gen_config.md for the full description of each property.
 #
 # package_name: Python package name written into generated imports and copied files.
 #   The generated file sets this property.
