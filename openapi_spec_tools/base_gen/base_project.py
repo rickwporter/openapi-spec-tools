@@ -19,7 +19,6 @@ README_NAME = "README.md"
 DEFAULT_OPENAPI_SPEC = "openapi.yaml"
 DEFAULT_LAYOUT_FILE = "layout.yaml"
 DEFAULT_LAYOUT_CONFIG = "layout_config.yaml"
-DEFAULT_GEN_CONFIG = "gen_config.yaml"
 LAYOUT_CONFIG_TEXT = """\
 # Layout suggestion configuration for `layout suggest`.
 # Every property is optional. Leave a property commented out to use the built-in default.
@@ -226,6 +225,7 @@ class BaseProject(ABC):
     project_label = "project"
     clean_target = "clean"
     regen_target = "regen"
+    config_filename = ""
 
     def __init__(
         self,
@@ -247,7 +247,7 @@ class BaseProject(ABC):
         self.module_name = self.code_dir.name
         self.openapi_file = openapi_file or DEFAULT_OPENAPI_SPEC
         self.layout_file = layout_file or DEFAULT_LAYOUT_FILE
-        self.config_file = config_file or DEFAULT_GEN_CONFIG
+        self.config_file = config_file or self.config_filename
         self.prefixes = prefixes
         self.include_tests = include_tests
         self.local = local
@@ -411,7 +411,7 @@ class BaseProject(ABC):
             "* `layout_config.yaml` - hints for layout suggestions",
             "* `suggested.yaml` - suggested layout",
             f"* `{layout}` - layout used to generate the package",
-            "* `gen_config.yaml` - generator configuration",
+            f"* `{self.config_filename}` - generator configuration",
             f"* `{code_directory}/` - generated package",
             "",
         ]
@@ -421,7 +421,7 @@ class BaseProject(ABC):
         """Render a Makefile for suggesting, updating layout, and regenerating code."""
         openapi_spec = makefile_path(self.project_dir, self.openapi_file, self.openapi_file)
         layout = makefile_path(self.project_dir, self.layout_file, DEFAULT_LAYOUT_FILE)
-        gen_config = makefile_path(self.project_dir, self.config_file, DEFAULT_GEN_CONFIG)
+        gen_config = makefile_path(self.project_dir, self.config_file, self.config_filename)
         code_directory = makefile_path(self.project_dir, self.code_dir, self.package_name)
 
         lines = [
@@ -557,12 +557,12 @@ class BaseProject(ABC):
         return GEN_CONFIG_TEXT
 
     def render_gen_config(self) -> str:
-        """Render ``gen_config.yaml`` with the Python module name."""
+        """Render the generator configuration with the Python module name."""
         return self.gen_config_comments() + f"package_name: {self.module_name}\n"
 
     def write_gen_config(self) -> Path:
-        """Write the default ``gen_config.yaml`` and return the file path."""
-        return self._write(DEFAULT_GEN_CONFIG, self.render_gen_config())
+        """Write the default generator configuration and return the file path."""
+        return self._write(self.config_filename, self.render_gen_config())
 
     def write_package(self) -> Path:
         """Create the package directory and an empty ``__init__.py`` when needed."""
@@ -608,7 +608,7 @@ class BaseProject(ABC):
             MAKEFILE_NAME,
             LOCK_NAME,
             DEFAULT_LAYOUT_CONFIG,
-            DEFAULT_GEN_CONFIG,
+            self.config_filename,
         )
         return [self.project_dir / name for name in names if (self.project_dir / name).exists()]
 

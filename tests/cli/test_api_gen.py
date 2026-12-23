@@ -382,8 +382,8 @@ def test_api_generate_project_files(temp_working_dir):
     assert makefile.exists()
     assert readme.exists()
     assert (project_dir / "layout_config.yaml").exists()
-    assert (project_dir / "gen_config.yaml").exists()
-    gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert (project_dir / "api_config.yaml").exists()
+    gen_config = (project_dir / "api_config.yaml").read_text(encoding="utf-8")
     assert "package_name: my_api_pkg" in gen_config
     assert "body_type: flat" in gen_config
     assert "raw_body:" not in gen_config
@@ -396,7 +396,7 @@ def test_api_generate_project_files(temp_working_dir):
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "api-regen:" in makefile_text
-    assert "GEN_CONFIG := gen_config.yaml" in makefile_text
+    assert "GEN_CONFIG := api_config.yaml" in makefile_text
     assert "--config $(GEN_CONFIG)" in makefile_text
     assert "[tool.uv.sources]" not in text
 
@@ -417,7 +417,7 @@ def test_api_generate_project_files_body_type(temp_working_dir):
         )
         assert "Generated project files\n" == mock_stdout.getvalue()
 
-    gen_config = (project_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    gen_config = (project_dir / "api_config.yaml").read_text(encoding="utf-8")
     assert "body_type: opaque" in gen_config
 
 

@@ -17,7 +17,7 @@ Here are the files that are generated:
 * `uv.lock` corresponds to the "resolved" items in the `pyproject.toml`
 * `README.md` with sections on using the CLI, and CLI development
 * `layout_config.yaml` provides brief description of other layout config options. Path prefixes such as `/api/v1` or `/v1` are detected from the OpenAPI specification and written here.
-* `gen_config.yaml` sets `package_name`, and provides brief description of other generation config options
+* `cli_config.yaml` sets `package_name`, and provides brief description of other generation config options
 * `Makefile` with several common `make` targets (more info below)
 * `<module_name>/__init__.py` - empty init file required for `uv` to work correctly (the module-name is derived from the `--package` value).
 

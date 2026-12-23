@@ -122,7 +122,7 @@ def generate_api_project_files(
 
     Generation fails when any of those files already exist.
     The files are `pyproject.toml`, `README.md`, `Makefile`, `layout_config.yaml`,
-    `gen_config.yaml`, and `uv.lock`.
+    `api_config.yaml`, and `uv.lock`.
     Use `--project-dir` to choose the project directory. The default is the current directory.
     """
     init_logging(log_level)
