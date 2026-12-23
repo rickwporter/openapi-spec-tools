@@ -575,8 +575,8 @@ def test_cli_generate_project_files(include_tests):
     assert makefile.exists()
     assert readme.exists()
     assert (base_dir / "layout_config.yaml").exists()
-    assert (base_dir / "gen_config.yaml").exists()
-    gen_config = (base_dir / "gen_config.yaml").read_text(encoding="utf-8")
+    assert (base_dir / "cli_config.yaml").exists()
+    gen_config = (base_dir / "cli_config.yaml").read_text(encoding="utf-8")
     assert "package_name: my_cli_pkg" in gen_config
     assert "raw_body:" in gen_config
     assert "# my_cli_pkg" in readme.read_text(encoding="utf-8")
@@ -586,7 +586,7 @@ def test_cli_generate_project_files(include_tests):
     assert ("pytest" in text) == include_tests
     makefile_text = makefile.read_text(encoding="utf-8")
     assert "LAYOUT_FILE := layout.yaml" in makefile_text
-    assert "GEN_CONFIG := gen_config.yaml" in makefile_text
+    assert "GEN_CONFIG := cli_config.yaml" in makefile_text
     assert "suggest:" in makefile_text
     assert "update:" in makefile_text
     assert "cli-regen:" in makefile_text

@@ -15,6 +15,7 @@ The generator constructors initialize most data members with the first non-`None
 
 In both `api-gen` and `cli-gen`, there is a `--config` option where users can specify the configuration file name.
 `cli-gen generate` loads the file as `CliConfig`. `api-gen generate` loads the file as `ApiConfig`.
+`cli-gen project-files` writes `cli_config.yaml`. `api-gen project-files` writes `api_config.yaml`.
 Unknown properties in that file are an error. `--strict` is the default on `api-gen generate` and `cli-gen generate`. `--no-strict` ignores unknown properties.
 
 ## Configuration Options

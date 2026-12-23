@@ -3,6 +3,7 @@ from openapi_spec_tools.base_gen.base_project import CLI_GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import BaseProject
 
 CLI_DEPENDENCY_NAMES = ("typer", "rich", "requests", "pyyaml", "rich-objects", "pydantic")
+DEFAULT_CLI_CONFIG = "cli_config.yaml"
 
 
 class CliProject(BaseProject):
@@ -12,6 +13,7 @@ class CliProject(BaseProject):
     project_label = "CLI"
     clean_target = "cli-clean"
     regen_target = "cli-regen"
+    config_filename = DEFAULT_CLI_CONFIG
 
     def gen_config_comments(self) -> str:
         """Return the CLI generator configuration template."""

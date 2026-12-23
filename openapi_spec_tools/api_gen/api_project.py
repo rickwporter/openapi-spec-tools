@@ -5,6 +5,7 @@ from openapi_spec_tools.api_gen.types import BodyType
 from openapi_spec_tools.base_gen.base_project import BaseProject
 
 API_DEPENDENCY_NAMES = ("requests", "pyyaml", "pydantic")
+DEFAULT_API_CONFIG = "api_config.yaml"
 API_GEN_CONFIG_TEXT = """\
 # body_type: request body handling for generated API functions.
 #   flat unrolls nested body properties into function arguments when possible.
@@ -21,6 +22,7 @@ class ApiProject(BaseProject):
     project_label = "API"
     clean_target = "api-clean"
     regen_target = "api-regen"
+    config_filename = DEFAULT_API_CONFIG
 
     def __init__(
         self,
@@ -54,7 +56,7 @@ class ApiProject(BaseProject):
         return super().gen_config_comments() + API_GEN_CONFIG_TEXT
 
     def render_gen_config(self) -> str:
-        """Render ``gen_config.yaml`` with the module name and body type."""
+        """Render ``api_config.yaml`` with the module name and body type."""
         return super().render_gen_config() + f"body_type: {self.body_type}\n"
 
     def readme_usage(self) -> list[str]:

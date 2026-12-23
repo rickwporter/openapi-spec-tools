@@ -3,7 +3,7 @@ from pathlib import Path
 from openapi_spec_tools.api_gen import ApiConfig
 from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.api_gen import BodyType
-from openapi_spec_tools.base_gen.base_project import DEFAULT_GEN_CONFIG
+from openapi_spec_tools.api_gen.api_project import DEFAULT_API_CONFIG
 from openapi_spec_tools.base_gen.base_project import top_level_requirements
 
 
@@ -40,7 +40,7 @@ def test_render_readme(temp_working_dir):
     assert "import `pets_api`" in text
     assert "`make api-regen`" in text
     assert "* `src/pets_api/` - generated package" in text
-    assert "* `gen_config.yaml` - generator configuration" in text
+    assert "* `api_config.yaml` - generator configuration" in text
     assert "cli-regen" not in text
 
 
@@ -59,7 +59,7 @@ def test_render_makefile(temp_working_dir):
     assert "api-gen generate $(OPENAPI_SPEC)" in text
     assert "--project-dir" not in text
     assert "PROJECT_DIRECTORY" not in text
-    assert "GEN_CONFIG := gen_config.yaml" in text
+    assert "GEN_CONFIG := api_config.yaml" in text
     assert "--config $(GEN_CONFIG)" in text
     assert "$(UV_RUN) api-gen generate" in text
     assert "cli-gen" not in text
@@ -83,5 +83,5 @@ def test_render_gen_config(temp_working_dir):
     assert "# body_type:" in text
     assert "raw_body:" not in text
     gen_path = project.write_gen_config()
-    assert gen_path == project_dir / DEFAULT_GEN_CONFIG
+    assert gen_path == project_dir / DEFAULT_API_CONFIG
     assert ApiConfig(package_name="pets_api", body_type=BodyType.OPAQUE) == ApiConfig.from_yaml(gen_path)

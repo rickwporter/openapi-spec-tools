@@ -7,7 +7,6 @@ import pytest
 
 from openapi_spec_tools.api_gen import ApiProject
 from openapi_spec_tools.base_gen.base_project import CLI_GEN_CONFIG_TEXT
-from openapi_spec_tools.base_gen.base_project import DEFAULT_GEN_CONFIG
 from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_CONFIG
 from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_FILE
 from openapi_spec_tools.base_gen.base_project import DEFAULT_OPENAPI_SPEC
@@ -28,6 +27,7 @@ from openapi_spec_tools.base_gen.base_project import requirement_name
 from openapi_spec_tools.base_gen.base_project import top_level_requirements
 from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.cli_gen import CliProject
+from openapi_spec_tools.cli_gen.cli_project import DEFAULT_CLI_CONFIG
 from openapi_spec_tools.layout.config import LayoutConfig
 
 
@@ -320,7 +320,7 @@ def test_generate(temp_working_dir):
     assert makefile.exists()
     assert readme.exists()
     assert (project_dir / DEFAULT_LAYOUT_CONFIG).read_text(encoding="utf-8") == LAYOUT_CONFIG_TEXT
-    assert (project_dir / DEFAULT_GEN_CONFIG).read_text(encoding="utf-8") == project.render_gen_config()
+    assert (project_dir / DEFAULT_CLI_CONFIG).read_text(encoding="utf-8") == project.render_gen_config()
     assert "package_name: pets_cli" in project.render_gen_config()
     init_file = project_dir / "pets_cli" / "__init__.py"
     assert init_file.exists()
@@ -346,7 +346,7 @@ def test_existing_files_empty(temp_working_dir):
 
 @pytest.mark.parametrize(
     "name",
-    [PYPROJECT_NAME, README_NAME, MAKEFILE_NAME, LOCK_NAME, DEFAULT_LAYOUT_CONFIG, DEFAULT_GEN_CONFIG],
+    [PYPROJECT_NAME, README_NAME, MAKEFILE_NAME, LOCK_NAME, DEFAULT_LAYOUT_CONFIG, DEFAULT_CLI_CONFIG],
 )
 def test_generate_existing_file(temp_working_dir, name):
     project_dir = Path(temp_working_dir)
@@ -364,7 +364,7 @@ def test_generate_existing_file(temp_working_dir, name):
         MAKEFILE_NAME,
         LOCK_NAME,
         DEFAULT_LAYOUT_CONFIG,
-        DEFAULT_GEN_CONFIG,
+        DEFAULT_CLI_CONFIG,
     } - {name}
     assert not any((project_dir / item).exists() for item in written)
     assert not (project_dir / "pets_cli").exists()
@@ -383,7 +383,7 @@ def test_generate_existing_files(temp_working_dir):
     assert not (project_dir / README_NAME).exists()
     assert not (project_dir / MAKEFILE_NAME).exists()
     assert not (project_dir / DEFAULT_LAYOUT_CONFIG).exists()
-    assert not (project_dir / DEFAULT_GEN_CONFIG).exists()
+    assert not (project_dir / DEFAULT_CLI_CONFIG).exists()
 
 
 def test_default_files(temp_working_dir):
@@ -391,7 +391,7 @@ def test_default_files(temp_working_dir):
 
     assert DEFAULT_OPENAPI_SPEC == project.openapi_file
     assert DEFAULT_LAYOUT_FILE == project.layout_file
-    assert DEFAULT_GEN_CONFIG == project.config_file
+    assert DEFAULT_CLI_CONFIG == project.config_file
 
 
 def test_default_config_files(temp_working_dir):
@@ -433,7 +433,7 @@ def test_gen_config_uses_module_name(temp_working_dir):
     assert "package_name: snyk_cli" in text
     assert "package_name: snyk-cli" not in text
     assert CliConfig(package_name="snyk_cli") == CliConfig.from_yaml(
-        Path(temp_working_dir) / DEFAULT_GEN_CONFIG
+        Path(temp_working_dir) / DEFAULT_CLI_CONFIG
     )
 
 
