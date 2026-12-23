@@ -52,6 +52,14 @@ These options apply to CLI generation only.
 | `no_arg_help` | When true, generated CLI commands with a required path argument include `no_args_is_help=True`. Defaults to true. |
 | `hide_deprecated` | When true, deprecated operations are generated as hidden commands. Defaults to true. |
 
+## API Configuration Options
+
+These options apply to API generation only.
+
+| Field | Description |
+| --- | --- |
+| `body_type` | Request body handling for generated API functions. `flat` unrolls nested body properties into function arguments when possible. `property` uses top-level body properties as function arguments. `opaque` takes the request body as a single argument. Defaults to `flat`. |
+
 ## Example
 
 Currently, the `examples/cloudtruth-gen-cli/` uses a configuration file ([config.yaml](../examples/cloudtruth-gen-cli/config.yaml)) for CLI generation.

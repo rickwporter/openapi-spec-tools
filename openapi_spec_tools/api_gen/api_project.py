@@ -1,9 +1,17 @@
 """Generate project files for a generated API package."""
 from pathlib import Path
 
+from openapi_spec_tools.api_gen.types import BodyType
 from openapi_spec_tools.base_gen.base_project import BaseProject
 
 API_DEPENDENCY_NAMES = ("requests", "pyyaml", "pydantic")
+API_GEN_CONFIG_TEXT = """\
+# body_type: request body handling for generated API functions.
+#   flat unrolls nested body properties into function arguments when possible.
+#   property uses top-level body properties as function arguments.
+#   opaque takes the request body as a single argument. Defaults to flat.
+#   The generated file sets this property.
+"""
 
 
 class ApiProject(BaseProject):
@@ -24,7 +32,7 @@ class ApiProject(BaseProject):
         config_file: str | None = None,
         prefixes: list[str] | None = None,
         include_tests: bool = False,
-        body_type: str = "flat",
+        body_type: str = BodyType.FLAT.value,
         local: bool = False,
     ):
         """Store the API project data, including the request body type."""
@@ -41,6 +49,14 @@ class ApiProject(BaseProject):
         )
         self.body_type = body_type
 
+    def gen_config_comments(self) -> str:
+        """Return the API generator configuration template."""
+        return super().gen_config_comments() + API_GEN_CONFIG_TEXT
+
+    def render_gen_config(self) -> str:
+        """Render ``gen_config.yaml`` with the module name and body type."""
+        return super().render_gen_config() + f"body_type: {self.body_type}\n"
+
     def readme_usage(self) -> list[str]:
         """Return the API README usage section."""
         return [
@@ -51,10 +67,6 @@ class ApiProject(BaseProject):
             "```",
         ]
 
-    def makefile_variables(self) -> list[str]:
-        """Return the API Makefile body-type variable."""
-        return [f"BODY_TYPE := {self.body_type}"]
-
     def makefile_all(self) -> list[str]:
         """Return the API Makefile ``all`` target."""
         return ["all: install regen lint ## Perform a full cycle"]
@@ -64,8 +76,7 @@ class ApiProject(BaseProject):
         return [
             "api-gen: layout-lint ## Generate API code",
             "\t$(UV_RUN) api-gen generate $(OPENAPI_SPEC) "
-            "--layout-file $(LAYOUT_FILE) "
-            "--body-type $(BODY_TYPE) --config $(GEN_CONFIG)",
+            "--layout-file $(LAYOUT_FILE) --config $(GEN_CONFIG)",
             "",
             "api-clean: ## Remove generated code",
             "\tcd $(CODE_DIRECTORY) && find . ! -name '__init__.py' -delete",

@@ -5,3 +5,4 @@ from .config import ApiConfig
 from .flat_generator import FlatApiGenerator
 from .opaque_generator import OpaqueApiGenerator
 from .property_generator import PropertyApiGenerator
+from .types import BodyType

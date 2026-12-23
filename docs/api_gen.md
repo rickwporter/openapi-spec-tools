@@ -19,11 +19,11 @@ Here are the files that are generated:
 * `uv.lock` corresponds to the "resolved" items in the `pyproject.toml`
 * `README.md` with sections on using the API, and API development
 * `layout_config.yaml` provides brief description of other layout config options
-* `gen_config.yaml` sets `package_name`, and provides brief description of other generation config options
+* `gen_config.yaml` sets `package_name` and `body_type`, and provides brief description of other generation config options
 * `Makefile` with several common `make` targets (more info below)
 * `<module_name>/__init__.py` - empty init file required for `uv` to work correctly (the module-name is derived from the `--package` value).
 
-Generation fails when any of those files already exist. Pass `--body-type` to record the request body handling used by `make api-gen`. The default body type is `flat`.
+Generation fails when any of those files already exist. Pass `--body-type` to record the request body handling in `gen_config.yaml`. The default body type is `flat`. `make api-gen` reads that value from the configuration file.
 
 After setting up the project, you can get to a working API with the following steps:
 ```shell
@@ -72,7 +72,7 @@ The generated package also includes infrastructure modules copied into the packa
 
 ### Body types
 
-`--body-type` controls how a request body is represented on functions that send one. Path, query, and header parameters stay the same for every body type.
+`body_type` in `gen_config.yaml`, or `--body-type` on `api-gen generate`, controls how a request body is represented on functions that send one. Path, query, and header parameters stay the same for every body type.
 
 | Body type | Request body handling |
 | --- | --- |
