@@ -329,6 +329,10 @@ def test_generate(temp_working_dir):
     assert "# pets_cli" in readme.read_text(encoding="utf-8")
     makefile_text = makefile.read_text(encoding="utf-8")
     assert "suggest:" in makefile_text
+    assert "tree-suggest:" in makefile_text
+    assert "layout tree $(SUGGESTED_FILE)" in makefile_text
+    assert "tree-layout:" in makefile_text
+    assert "layout tree $(LAYOUT_FILE)" in makefile_text
     assert "update:" in makefile_text
     assert "##@ Layout" in makefile_text
     assert "cli-regen:" in makefile_text
