@@ -5,11 +5,13 @@ from .merge import copy_node_properties
 from .merge import copy_operations
 from .merge import merge
 from .merge import missing_operation_ids
+from .pagination import infer_pagination
 from .types import CommandField
 from .types import HardcodedField
 from .types import LayoutNode
 from .types import OperationField
 from .types import PaginationField
+from .types import PaginationSource
 from .types import ReferenceField
 from .types import ReferenceSubcommand
 from .utils import DEFAULT_START

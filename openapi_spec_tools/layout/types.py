@@ -80,6 +80,13 @@ class ReferenceField(str, Enum):
     APP_NAME = "appName"
 
 
+class PaginationSource(BaseModel):
+    """Identifies a pagination parameter or property and the operations that use it."""
+
+    name: str
+    operation_ids: list[str]
+
+
 class PaginationNames(BaseModel):
     """Data structure for holding info related to pagination parameters."""
 
