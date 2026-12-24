@@ -616,6 +616,11 @@ pets:
             id="multi-params",
         ),
         pytest.param(
+            {PAGE_START: "more", ITEM_START: "limit", PAGE_SIZE: "page-size"},
+            PaginationNames(page_size="page-size", item_start="limit"),
+            id="prefer-item-start",
+        ),
+        pytest.param(
             {ITEM_PROP: "items", NEXT_PROP: ["ahead", "next-url"]},
             PaginationNames(items_property="items", next_property="next-url"),
             id="props",
