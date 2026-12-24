@@ -313,6 +313,9 @@ class LayoutGenerator:
         _param_args('page_start', self.page_start_params)
         _param_args('item_start', self.item_start_params)
 
+        if args.get('item_start') and args.get('page_start'):
+            args.pop('page_start')
+
         return args
 
     def _get_response_pagination(self, op_data: dict[str, Any]) -> dict[str, str]:
@@ -358,6 +361,7 @@ class LayoutGenerator:
 
         ``next_properties`` may name a top-level field or a dotted path such as ``links.next``.
         The first listed name that exists on the response schema is used.
+        When both a page-start and an item-start parameter match, only the item start is kept.
         """
         args = {}
 

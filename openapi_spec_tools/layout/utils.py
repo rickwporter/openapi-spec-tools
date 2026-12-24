@@ -353,7 +353,7 @@ def check_pagination_definitions(data: dict[str, Any]) -> dict[str, str]:
             if page_params.get(PaginationField.NEXT_HEADER) and page_params.get(PaginationField.NEXT_PROP):
                 reasons.append("cannot have next URL in both header and body property")
             if page_params.get(PaginationField.ITEM_START) and page_params.get(PaginationField.PAGE_START):
-                reasons.append("start can only be specified with page or item paramter")
+                reasons.append("start can only be specified with page or item parameter")
 
             if reasons:
                 full_name = f"{sub_name}.{op.get(OperationField.NAME)}"

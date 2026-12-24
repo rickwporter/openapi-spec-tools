@@ -696,7 +696,7 @@ def test_subcommand_order(data, start, expected) -> None:
         ),
         pytest.param(
             {"b": {OPS: [{NAME: "snafoo", PAGE: {"itemStart": "offset", "pageStart": "page"}}]}},
-            {"b.snafoo": "start can only be specified with page or item paramter"},
+            {"b.snafoo": "start can only be specified with page or item parameter"},
             id="page",
         ),
     ]
