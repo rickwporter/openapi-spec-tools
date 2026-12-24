@@ -314,7 +314,7 @@ class LayoutGenerator:
         _param_args('item_start', self.item_start_params)
 
         if args.get('item_start') and args.get('page_start'):
-            del args['page_start']
+            args.pop('page_start')
 
         return args
 
