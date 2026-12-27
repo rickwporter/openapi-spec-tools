@@ -16,7 +16,7 @@ from openapi_spec_tools.core.types import OasField
 
 logger = get_logger(__name__)
 _STRUCTURAL_SEGMENTS = frozenset({"api", "rest"})
-_VERSION_SEGMENT = re.compile(r"^v\d+(?:[.-]\d+)*$", re.IGNORECASE)
+_VERSION_SEGMENT = re.compile(r"^[vV]?\d+(?:[.-]\d+)*$")
 
 def _or(*args) -> Any:
     """Select the first non-None argument.
@@ -593,7 +593,7 @@ def determine_path_prefixes(oas: dict[str, Any]) -> list[str]:
     """Return path prefixes that layout suggestion should ignore.
 
     Each path contributes its leading ``api``, ``rest``, and version segments,
-    such as ``v1`` or ``v2``. Resource names stay in the path. Longer prefixes
+    such as ``v1``, ``V2``, or ``1``. Resource names stay in the path. Longer prefixes
     are listed first so they match before a shorter overlapping prefix.
     """
     paths = oas.get(OasField.PATHS) or {}
