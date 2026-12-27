@@ -657,6 +657,8 @@ def test_find_paths(filename, search, subpaths, expected) -> None:
         ),
         pytest.param({PATHS: {"/api/accounts": {}, "/client/lists": {}}}, ["/api"], id="partial-api"),
         pytest.param({PATHS: {"/V2/items": {}}}, ["/V2"], id="version-case"),
+        pytest.param({PATHS: {"/1/models": {}, "/1/files": {}}}, ["/1"], id="version-no-v"),
+        pytest.param({PATHS: {"/api/2/users": {}}}, ["/api/2"], id="api-version-no-v"),
         pytest.param({PATHS: {"/v2010/Accounts": {}}}, ["/v2010"], id="year-version"),
         pytest.param({PATHS: {"/{id}": {}, "/v1/{id}": {}, "/v1/": {}}}, ["/v1"], id="parameter-segments"),
     ],
