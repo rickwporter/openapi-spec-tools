@@ -12,6 +12,7 @@ Here are some top-level function:
 * `diff` - provides a YAML-centric means of looking at differences in OAS terms.
 * `analyze` - provides OAS analysis tools (more in section below)
 * `update` - provides some "common" modifications to perform on an OAS
+* `format` - rewrites an OAS with consistent indent and sorted keys
 
 Some of the above topics are explored in more depth below.
 
@@ -65,6 +66,21 @@ Here's a sample of the things that can be done:
 * `oas analyze tags show <tag-name>` - list all the operations with the specified tag
 
 The `oas analyze --help` is the best means to keep up with the commands, since documentation is notorious for getting outdated.
+
+
+## format
+
+`oas format` rewrites an OpenAPI specification with consistent indentation and sorted keys. The source file is overwritten unless `--out-file` is specified. A `.json` suffix writes JSON. Any other name writes YAML.
+
+```terminal
+oas format openapi.yaml --out-file formatted.yaml --indent 2
+```
+
+| Argument | Description |
+| --- | --- |
+| `FILENAME` | OpenAPI specification to reformat. |
+| `--out-file` | File to write. When omitted, the source file is updated. |
+| `--indent` | Spaces used to indent each level. Defaults to 4. |
 
 
 ## update

@@ -8,6 +8,7 @@ import typer
 
 from openapi_spec_tools.cli.oas import DisplayOption
 from openapi_spec_tools.cli.oas import diff
+from openapi_spec_tools.cli.oas import format_spec
 from openapi_spec_tools.cli.oas import info
 from openapi_spec_tools.cli.oas import merge_specs
 from openapi_spec_tools.cli.oas import servers
@@ -465,5 +466,59 @@ def test_merge_specs_missing_input() -> None:
         pytest.raises(typer.Exit) as err,
     ):
         merge_specs("merged.yaml", [missing, PET2_YAML])
+    assert err.value.exit_code == 1
+    assert mock_stdout.getvalue() == f"ERROR: failed to find {missing}\n"
+
+
+def test_format_spec() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        directory = Path(temp_dir)
+        source_file = directory / "source.yaml"
+        dest_file = directory / "dest.yaml"
+        source_file.write_text(Path(PET2_YAML).read_text(encoding="utf-8"), encoding="utf-8")
+        source_text = source_file.read_text(encoding="utf-8")
+        original = open_oas(source_file.as_posix())
+
+        format_spec(source_file.as_posix(), out_file=dest_file.as_posix())
+        first_text = dest_file.read_text(encoding="utf-8")
+        assert first_text != source_text
+        assert open_oas(dest_file.as_posix()) == original
+        assert source_file.read_text(encoding="utf-8") == source_text
+        assert "    title: Swagger Petstore\n" in first_text
+
+        format_spec(source_file.as_posix(), out_file=dest_file.as_posix(), indent=2)
+        last_text = dest_file.read_text(encoding="utf-8")
+        assert last_text != first_text
+        assert open_oas(dest_file.as_posix()) == original
+        assert "  title: Swagger Petstore\n" in last_text
+
+        format_spec(source_file.as_posix(), indent=4)
+        last_text = source_file.read_text(encoding="utf-8")
+        assert last_text == first_text
+        assert open_oas(source_file.as_posix()) == original
+
+
+def test_format_spec_json_out_file() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        directory = Path(temp_dir)
+        source_file = directory / "source.yaml"
+        dest_file = directory / "dest.json"
+        source_file.write_text(Path(PET2_YAML).read_text(encoding="utf-8"), encoding="utf-8")
+        original = open_oas(source_file.as_posix())
+
+        format_spec(source_file.as_posix(), out_file=dest_file.as_posix(), indent=2)
+
+        text = dest_file.read_text(encoding="utf-8")
+        assert text.startswith("{\n")
+        assert open_oas(dest_file.as_posix()) == original
+
+
+def test_format_spec_missing_input() -> None:
+    missing = "missing-spec.yaml"
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        format_spec(missing)
     assert err.value.exit_code == 1
     assert mock_stdout.getvalue() == f"ERROR: failed to find {missing}\n"

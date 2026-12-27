@@ -269,5 +269,28 @@ def merge_specs(
     return
 
 
+@app.command("format", short_help="Reformats source file.")
+def format_spec(
+    filename: OpenApiFilenameArgument,
+    out_file: Annotated[
+        str | None,
+        typer.Option(
+            metavar="OUT",
+            help="Optional output OpenAPI file. Will reuse source if not provided.",
+        ),
+    ] = None,
+    indent: IndentOption = 4,
+    log_level: LogLevelOption = "info",
+) -> None:
+    """Write the reformatted source file to the out-file (or source file if no out-file provided).
+
+    This is useful for changing the indent, or just sorting elements.
+    """
+    init_logging(log_level)
+    spec = open_oas_with_error_handling(filename)
+    write_oas(out_file or filename, spec, indent=indent)
+    return
+
+
 if __name__ == "__main__":
     app()
