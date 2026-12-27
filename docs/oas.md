@@ -58,6 +58,7 @@ The analyze tools are a collection of small utilities to provide information abo
 
 Here's a sample of the things that can be done:
 * `oas analyze ops list` - list all the operations in the OAS, with ability to search
+* `oas analyze ops pagination` - infer pagination query parameters and response body properties; `--all` lists every matching operation; an optional operation-id limits the display to fields used by that operation
 * `oas analyze ops show <op-name>` - show the schema for a specific operation
 * `oas analyze ops models <op-name>` - list all the models referenced by a specific operation
 * `oas analyze path list` - list all the path, with abiltity to search

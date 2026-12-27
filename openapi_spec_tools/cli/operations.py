@@ -22,8 +22,11 @@ from openapi_spec_tools.core import find_references
 from openapi_spec_tools.core import map_models
 from openapi_spec_tools.core import map_operations
 from openapi_spec_tools.core import model_filter
+from openapi_spec_tools.layout import infer_pagination
 
 app = typer.Typer(no_args_is_help=True, short_help="Inspect things related to operations")
+
+PAGINATION_DISPLAY_LIMIT = 5
 
 OperationNameArgument = Annotated[str, typer.Argument(metavar="NAME", help="Name of the operation")]
 ContentTypeOption = Annotated[
@@ -271,4 +274,55 @@ def operation_response_body(
     console = console_factory()
     console.print(title)
     display(found_schema, fmt=out_fmt, indent=len(INDENT), console=console)
+    return
+
+
+@app.command(name="pagination", short_help="Infer pagination parameters from the OpenAPI spec")
+def operation_pagination(
+    filename: OpenApiFilenameArgument,
+    operation_name: Annotated[
+        str | None,
+        typer.Option("--operation", metavar="NAME", help="Only show pagination fields used by this operation"),
+    ] = None,
+    show_all: Annotated[bool, typer.Option("--all", help="Show all operations for each pagination parameter")] = False,
+    log_level: LogLevelOption = "info",
+) -> None:
+    init_logging(log_level)
+    spec = open_oas_with_error_handling(filename)
+    if operation_name:
+        operations = map_operations(spec.get(OasField.PATHS, {}))
+        if operation_name not in operations:
+            error_out(f"failed to find {operation_name}")
+
+    found = infer_pagination(spec)
+    if operation_name:
+        found = {
+            field: source
+            for field, source in found.items()
+            if operation_name in source.operation_ids
+        }
+
+    console = console_factory()
+    if not found:
+        match_info = f" for {operation_name}" if operation_name else ""
+        console.print(f"No pagination parameters found{match_info}")
+        return
+
+    if operation_name:
+        for field, source in found.items():
+            console.print(f"{field.value}: {source.name}")
+        return
+
+    for field, source in found.items():
+        count = len(source.operation_ids)
+        noun = "operation" if count == 1 else "operations"
+        console.print(f"{field.value}:")
+        console.print(f"{INDENT}{source.name} ({count} {noun})")
+        shown = source.operation_ids if show_all else source.operation_ids[:PAGINATION_DISPLAY_LIMIT]
+        for operation_id in shown:
+            console.print(f"{INDENT}{INDENT}{operation_id}")
+        remaining = count - len(shown)
+        if remaining:
+            console.print(f"{INDENT}{INDENT}+ {remaining} more")
+
     return

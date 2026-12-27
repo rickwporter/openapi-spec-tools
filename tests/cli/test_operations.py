@@ -11,6 +11,7 @@ from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.operations import app as operations_app
 from openapi_spec_tools.cli.operations import operation_list
 from openapi_spec_tools.cli.operations import operation_models
+from openapi_spec_tools.cli.operations import operation_pagination
 from openapi_spec_tools.cli.operations import operation_request_body
 from openapi_spec_tools.cli.operations import operation_response_body
 from openapi_spec_tools.cli.operations import operation_show
@@ -54,6 +55,192 @@ def test_operation_list(filename, search, expected) -> None:
 
         output = mock_stdout.getvalue()
         assert output == expected
+
+
+@pytest.mark.parametrize(
+    ["filename", "operation_name", "show_all", "expected"],
+    [
+        pytest.param(
+            PET2_YAML,
+            None,
+            False,
+            "pageSize:\n"
+            "    limit (1 operation)\n"
+            "        listPets\n",
+            id="pet2",
+        ),
+        pytest.param(
+            PET2_YAML,
+            "listPets",
+            False,
+            "pageSize: limit\n",
+            id="pet2-list",
+        ),
+        pytest.param(
+            PET2_YAML,
+            "showPetById",
+            False,
+            "No pagination parameters found for showPetById\n",
+            id="pet2-show",
+        ),
+        pytest.param(
+            asset_filename("oas31.yaml"),
+            None,
+            False,
+            "pageSize:\n"
+            "    limit (1 operation)\n"
+            "        serviceList\n"
+            "itemStart:\n"
+            "    offset (1 operation)\n"
+            "        serviceList\n",
+            id="oas31",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            None,
+            False,
+            "pageSize:\n"
+            "    limit (1 operation)\n"
+            "        testPathParams\n"
+            "itemProperty:\n"
+            "    items (1 operation)\n"
+            "        testPathParams\n"
+            "nextProperty:\n"
+            "    next-url (1 operation)\n"
+            "        testPathParams\n",
+            id="misc3",
+        ),
+        pytest.param(
+            asset_filename("ct_trimmed.yaml"),
+            None,
+            False,
+            "pageSize:\n"
+            "    page_size (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        + 2 more\n"
+            "pageStart:\n"
+            "    page (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        + 2 more\n"
+            "itemProperty:\n"
+            "    results (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        + 2 more\n"
+            "nextProperty:\n"
+            "    next (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        + 2 more\n",
+            id="cloudtruth",
+        ),
+        pytest.param(
+            asset_filename("ct_trimmed.yaml"),
+            "audit_list",
+            False,
+            "pageSize: page_size\n"
+            "pageStart: page\n"
+            "itemProperty: results\n"
+            "nextProperty: next\n",
+            id="cloudtruth-audit-list",
+        ),
+        pytest.param(
+            asset_filename("ct.yaml"),
+            "integrations_explore_list",
+            False,
+            "pageSize: page_size\n"
+            "pageStart: page\n"
+            "itemStart: page_token\n"
+            "itemProperty: results\n"
+            "nextProperty: next\n",
+            id="cloudtruth-explore",
+        ),
+        pytest.param(
+            asset_filename("ct_trimmed.yaml"),
+            None,
+            True,
+            "pageSize:\n"
+            "    page_size (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        memberships_list\n"
+            "        users_list\n"
+            "pageStart:\n"
+            "    page (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        memberships_list\n"
+            "        users_list\n"
+            "itemProperty:\n"
+            "    results (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        memberships_list\n"
+            "        users_list\n"
+            "nextProperty:\n"
+            "    next (7 operations)\n"
+            "        audit_list\n"
+            "        environments_list\n"
+            "        environments_pushes_list\n"
+            "        environments_tags_list\n"
+            "        grants_list\n"
+            "        memberships_list\n"
+            "        users_list\n",
+            id="cloudtruth-all",
+        ),
+        pytest.param(
+            asset_filename("pet_deprecated.yaml"),
+            None,
+            False,
+            "No pagination parameters found\n",
+            id="none",
+        ),
+    ],
+)
+def test_operation_pagination(
+    filename: str,
+    operation_name: str | None,
+    show_all: bool,
+    expected: str,
+) -> None:
+    with mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout:
+        operation_pagination(filename, operation_name, show_all)
+
+        output = mock_stdout.getvalue()
+        assert output == expected
+
+
+def test_operation_pagination_missing_operation() -> None:
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        operation_pagination(PET2_YAML, "missingOp")
+    assert err.value.exit_code == 1
+    assert mock_stdout.getvalue() == "ERROR: failed to find missingOp\n"
 
 
 PET2_SHOW_LIST_OP = """\
