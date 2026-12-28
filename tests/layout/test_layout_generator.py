@@ -621,13 +621,13 @@ pets:
             id="prefer-item-start",
         ),
         pytest.param(
-            {ITEM_PROP: "items", NEXT_PROP: ["ahead", "next-url"]},
-            PaginationNames(items_property="items", next_property="next-url"),
+            {PAGE_SIZE: "limit", ITEM_PROP: "items", NEXT_PROP: ["ahead", "next-url"]},
+            PaginationNames(page_size="limit", items_property="items", next_property="next-url"),
             id="props",
         ),
         pytest.param(
-            {NEXT_HEAD: ["next", "X-next", "x-next"]},
-            PaginationNames(next_header="x-next"),
+            {PAGE_SIZE: "limit", NEXT_HEAD: ["next", "X-next", "x-next"]},
+            PaginationNames(page_size="limit", next_header="x-next"),
             id="next-head",
         ),
         pytest.param(
@@ -635,11 +635,40 @@ pets:
             PaginationNames(page_size="page-size"),
             id="ref",
         ),
-        pytest.param({ITEM_PROP: "page-size"}, None, id="items-non-array"),
         pytest.param(
-            {ITEM_PROP: ["next-url", "items"]},
-            PaginationNames(items_property="items"),
+            {PAGE_SIZE: "limit", ITEM_PROP: "page-size"},
+            PaginationNames(page_size="limit"),
+            id="items-non-array",
+        ),
+        pytest.param(
+            {PAGE_SIZE: "limit", ITEM_PROP: ["next-url", "items"]},
+            PaginationNames(page_size="limit", items_property="items"),
             id="skip-non-array",
+        ),
+        pytest.param(
+            {PAGE_SIZE: "limit", ITEM_PROP: "missing", NEXT_PROP: "absent"},
+            PaginationNames(page_size="limit"),
+            id="props-unmatched",
+        ),
+        pytest.param(
+            {PAGE_SIZE: "limit", NEXT_HEAD: "X-missing"},
+            PaginationNames(page_size="limit"),
+            id="next-head-unmatched",
+        ),
+        pytest.param(
+            {ITEM_PROP: "items", NEXT_PROP: ["ahead", "next-url"]},
+            None,
+            id="props-without-query",
+        ),
+        pytest.param(
+            {NEXT_HEAD: ["next", "X-next", "x-next"]},
+            None,
+            id="next-head-without-query",
+        ),
+        pytest.param(
+            {PAGE_SIZE: "absent", ITEM_PROP: "items", NEXT_HEAD: "x-next"},
+            None,
+            id="body-header-without-matching-query",
         ),
     ]
 )
@@ -682,6 +711,7 @@ def test_get_pagination_nested_next_property():
         },
     }
     op_data = {
+        "parameters": [{"name": "limit", "in": "query"}],
         "responses": {
             "200": {
                 "content": {
@@ -698,12 +728,43 @@ def test_get_pagination_nested_next_property():
             },
         },
     }
-    uut = LayoutGenerator(oas, items_properties="items", next_properties=["next", "links.next"])
-    expected = PaginationNames(items_property="items", next_property="links.next")
+    uut = LayoutGenerator(
+        oas,
+        page_size_params="limit",
+        items_properties="items",
+        next_properties=["next", "links.next"],
+    )
+    expected = PaginationNames(page_size="limit", items_property="items", next_property="links.next")
     assert expected == uut.get_pagination(op_data)
 
-    preferred = LayoutGenerator(oas, next_properties=["links.prev", "links.next"])
-    assert PaginationNames(next_property="links.prev") == preferred.get_pagination(op_data)
+    preferred = LayoutGenerator(oas, page_size_params="limit", next_properties=["links.prev", "links.next"])
+    assert PaginationNames(page_size="limit", next_property="links.prev") == preferred.get_pagination(op_data)
+
+    body_only = LayoutGenerator(oas, items_properties="items", next_properties=["next", "links.next"])
+    assert body_only.get_pagination(op_data) is None
+
+
+def test_get_pagination_response_headers():
+    uut = LayoutGenerator({}, page_size_params="limit", next_headers=["X-Next", "Link"])
+    op_data = {
+        "parameters": [{"name": "limit", "in": "query"}],
+        "responses": {
+            "404": {"headers": {"X-Next": {"schema": {"type": "string"}}}},
+            "201": {"description": "created"},
+            "200": {"headers": {"Link": {"schema": {"type": "string"}}}},
+        },
+    }
+    expected = PaginationNames(page_size="limit", next_header="Link")
+    assert expected == uut.get_pagination(op_data)
+
+    no_headers = {
+        "parameters": [{"name": "limit", "in": "query"}],
+        "responses": {
+            "500": {"description": "error"},
+            "200": {"description": "ok"},
+        },
+    }
+    assert PaginationNames(page_size="limit") == uut.get_pagination(no_headers)
 
 
 def test_get_summary_fields_non_dict_properties():
@@ -830,3 +891,6 @@ def test_get_pagination_allof_body():
     uut = LayoutGenerator(oas, page_size_params="limit", page_start_params="page", items_properties="data")
     expected = PaginationNames(page_size="limit", page_start="page", items_property="data")
     assert expected == uut.get_pagination(op)
+
+    body_only = LayoutGenerator(oas, items_properties="data")
+    assert body_only.get_pagination(op) is None

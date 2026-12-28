@@ -368,14 +368,15 @@ class LayoutGenerator:
         if any((self.page_size_params, self.page_start_params, self.item_start_params)):
             args.update(self._get_param_pagination(op_data))
 
+        # if there are no query parameters for pagination, then there should not be any body/header pagination params
+        if not args:
+            return None
+
         if any((self.items_properties, self.next_properties)):
             args.update(self._get_response_pagination(op_data))
 
         if self.next_headers:
             args.update(self._get_header_pagination(op_data))
-
-        if not args:
-            return None
 
         return PaginationNames(**args)
 
