@@ -469,7 +469,7 @@ def test_api_generate_project_files_local(temp_working_dir):
             oas_file,
             "my_api_pkg",
             project_dir=project_dir.as_posix(),
-            local=True,
+            local_path="../local-src",
         )
         assert "Generated project files\n" == mock_stdout.getvalue()
 
@@ -477,7 +477,7 @@ def test_api_generate_project_files_local(temp_working_dir):
     assert '"openapi-spec-tools"' in text
     assert '"openapi-spec-tools>=' not in text
     assert "[tool.uv.sources]" in text
-    assert 'openapi-spec-tools = { path = "../..", editable = true }' in text
+    assert 'openapi-spec-tools = { path = "../local-src", editable = true }' in text
 
 
 def test_api_generate_project_files_detects_prefixes(temp_working_dir):

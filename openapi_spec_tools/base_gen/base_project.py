@@ -96,7 +96,6 @@ CLI_GEN_CONFIG_TEXT = """\
 """
 DEFAULT_SUGGESTED_FILE = "suggested.yaml"
 PACKAGE_DIST_NAME = "openapi-spec-tools"
-LOCAL_PACKAGE_PATH = "../.."
 
 UV_BUILD_REQUIRES = "uv_build>=0.12.18,<0.13.0"
 
@@ -247,7 +246,7 @@ class BaseProject(ABC):
         layout_file: str | None = None,
         config_file: str | None = None,
         include_tests: bool = False,
-        local: bool = False,
+        local_path: str | None = None,
     ):
         """Store the project data used to write the generated files."""
         self.package_name = package_name
@@ -259,7 +258,7 @@ class BaseProject(ABC):
         self.layout_file = layout_file or DEFAULT_LAYOUT_FILE
         self.config_file = config_file or self.config_filename
         self.include_tests = include_tests
-        self.local = local
+        self.local_path = local_path
         self.oas: dict[str, Any] | None = None
 
     def description(self) -> str:
@@ -274,7 +273,7 @@ class BaseProject(ABC):
         if self.include_tests:
             test_dependencies = [_requirement(requirements, name) for name in TEST_DEPENDENCY_NAMES]
             dev_dependencies = test_dependencies + dev_dependencies
-        if self.local:
+        if self.local_path:
             dev_dependencies.append(PACKAGE_DIST_NAME)
         else:
             dev_dependencies.append(f"{PACKAGE_DIST_NAME}>={version}")
@@ -338,10 +337,10 @@ class BaseProject(ABC):
             'default-groups = "all"',
             "",
         ])
-        if self.local:
+        if self.local_path:
             sections.extend([
                 "[tool.uv.sources]",
-                f'{PACKAGE_DIST_NAME} = {{ path = "{LOCAL_PACKAGE_PATH}", editable = true }}',
+                f'{PACKAGE_DIST_NAME} = {{ path = "{self.local_path}", editable = true }}',
                 "",
             ])
         sections.extend([
