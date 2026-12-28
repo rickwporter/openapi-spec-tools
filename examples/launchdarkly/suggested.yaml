@@ -99,12 +99,10 @@ account_relay_auto_configs:
         operationId: postRelayAutoConfig
     -   name: delete
         operationId: deleteRelayAutoConfig
-    -   name: list
-        operationId: getRelayProxyConfigs
-        pagination:
-            itemProperty: items
     -   name: reset
         operationId: resetRelayAutoConfig
+    -   name: show
+        operationId: getRelayProxyConfigs
     -   name: show
         operationId: getRelayProxyConfig
     -   name: update
@@ -226,10 +224,8 @@ code_refs_repositories:
         operationId: postRepository
     -   name: delete
         operationId: deleteRepository
-    -   name: list
+    -   name: show
         operationId: getRepositories
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getRepository
     -   name: update
@@ -239,12 +235,10 @@ code_refs_repositories_branches:
     operations:
     -   name: extinction-events
         operationId: postExtinction
-    -   name: list
-        operationId: getBranches
-        pagination:
-            itemProperty: items
     -   name: set
         operationId: putBranch
+    -   name: show
+        operationId: getBranches
     -   name: show
         operationId: getBranch
 code_refs_statistics:
@@ -263,12 +257,10 @@ destinations:
         operationId: deleteDestination
     -   name: generate-warehouse-destination-key-pair
         operationId: postGenerateWarehouseDestinationKeyPair
-    -   name: list
-        operationId: getDestinations
-        pagination:
-            itemProperty: items
     -   name: projects
         subcommandId: destinations_projects
+    -   name: show
+        operationId: getDestinations
     -   name: show
         operationId: getDestination
     -   name: update
@@ -384,12 +376,10 @@ engineering_insights_insights_groups:
 engineering_insights_repositories:
     description: Manage engineering-insights repositories
     operations:
-    -   name: list
-        operationId: getInsightsRepositories
-        pagination:
-            itemProperty: items
     -   name: projects
         subcommandId: engineering_insights_repositories_projects
+    -   name: show
+        operationId: getInsightsRepositories
 engineering_insights_repositories_projects:
     description: Manage engineering-insights repositories projects
     operations:
@@ -397,8 +387,6 @@ engineering_insights_repositories_projects:
         operationId: deleteRepositoryProject
     -   name: set
         operationId: associateRepositoriesAndProjects
-        pagination:
-            itemProperty: items
 flag_links:
     description: Manage flag-links
     operations:
@@ -416,19 +404,15 @@ flag_links_projects_flags:
         operationId: createFlagLink
     -   name: delete
         operationId: deleteFlagLink
-    -   name: list
+    -   name: show
         operationId: getFlagLinks
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: updateFlagLink
 flag_statuses:
     description: Manage flag-statuses
     operations:
-    -   name: list
+    -   name: show
         operationId: getFeatureFlagStatuses
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getFeatureFlagStatus
 flags:
@@ -461,36 +445,24 @@ flags:
 flags_dependent_flags:
     description: Manage flags dependent-flags
     operations:
-    -   name: list
+    -   name: show
         operationId: getDependentFlagsByEnv
-        pagination:
-            itemProperty: items
-    -   name: list
+    -   name: show
         operationId: getDependentFlags
-        pagination:
-            itemProperty: items
 flags_expiring_targets:
     description: Manage flags expiring-targets
     operations:
-    -   name: list
+    -   name: show
         operationId: getExpiringContextTargets
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: patchExpiringTargets
-        pagination:
-            itemProperty: items
 flags_expiring_user_targets:
     description: Manage flags expiring-user-targets
     operations:
-    -   name: list
+    -   name: show
         operationId: getExpiringUserTargets
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: patchExpiringUserTargets
-        pagination:
-            itemProperty: items
 flags_triggers:
     description: Manage flags triggers
     operations:
@@ -498,10 +470,8 @@ flags_triggers:
         operationId: createTriggerWorkflow
     -   name: delete
         operationId: deleteTriggerWorkflow
-    -   name: list
+    -   name: show
         operationId: getTriggerWorkflows
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getTriggerWorkflowById
     -   name: update
@@ -522,10 +492,8 @@ integration_capabilities_big_segment_store:
         operationId: createBigSegmentStoreIntegration
     -   name: delete
         operationId: deleteBigSegmentStoreIntegration
-    -   name: list
+    -   name: show
         operationId: getBigSegmentStoreIntegrations
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getBigSegmentStoreIntegration
     -   name: update
@@ -537,14 +505,10 @@ integration_capabilities_feature_store:
         operationId: createIntegrationDeliveryConfiguration
     -   name: delete
         operationId: deleteIntegrationDeliveryConfiguration
-    -   name: list
+    -   name: show
         operationId: getIntegrationDeliveryConfigurations
-        pagination:
-            itemProperty: items
-    -   name: list
+    -   name: show
         operationId: getIntegrationDeliveryConfigurationByEnvironment
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getIntegrationDeliveryConfigurationById
     -   name: update
@@ -558,10 +522,8 @@ integration_capabilities_flag_import:
         operationId: createFlagImportConfiguration
     -   name: delete
         operationId: deleteFlagImportConfiguration
-    -   name: list
+    -   name: show
         operationId: getFlagImportConfigurations
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getFlagImportConfiguration
     -   name: trigger
@@ -584,10 +546,8 @@ integration_configurations_keys:
     operations:
     -   name: create
         operationId: createIntegrationConfiguration
-    -   name: list
+    -   name: show
         operationId: getAllIntegrationConfigurations
-        pagination:
-            itemProperty: items
 integrations:
     description: Manage integrations
     operations:
@@ -595,10 +555,8 @@ integrations:
         operationId: createSubscription
     -   name: delete
         operationId: deleteSubscription
-    -   name: list
+    -   name: show
         operationId: getSubscriptions
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getSubscriptionByID
     -   name: update
@@ -608,8 +566,6 @@ members:
     operations:
     -   name: create
         operationId: postMembers
-        pagination:
-            itemProperty: items
     -   name: delete
         operationId: deleteMember
     -   name: list
@@ -655,10 +611,8 @@ oauth_clients:
         operationId: createOAuth2Client
     -   name: delete
         operationId: deleteOAuthClient
-    -   name: list
+    -   name: show
         operationId: getOAuthClients
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getOAuthClientById
     -   name: update
@@ -794,8 +748,6 @@ projects_agent_optimizations_runs:
             pageSize: limit
     -   name: results
         operationId: listAgentOptimizationResultsByRunId
-        pagination:
-            itemProperty: items
 projects_ai_configs:
     description: Manage projects ai-configs
     operations:
@@ -929,10 +881,8 @@ projects_ai_configs_variations:
         operationId: postAIConfigVariation
     -   name: delete
         operationId: deleteAIConfigVariation
-    -   name: list
+    -   name: show
         operationId: getAIConfigVariation
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: patchAIConfigVariation
 projects_ai_tools:
@@ -967,12 +917,10 @@ projects_ai_tools:
 projects_context_kinds:
     description: Manage projects context-kinds
     operations:
-    -   name: list
-        operationId: getContextKindsByProjectKey
-        pagination:
-            itemProperty: items
     -   name: set
         operationId: putContextKind
+    -   name: show
+        operationId: getContextKindsByProjectKey
 projects_environments:
     description: Manage projects environments
     operations:
@@ -996,8 +944,6 @@ projects_environments:
         subcommandId: projects_environments_flags
     -   name: followers
         operationId: getFollowersByProjEnv
-        pagination:
-            itemProperty: items
     -   name: holdouts
         subcommandId: projects_environments_holdouts
     -   name: list
@@ -1158,8 +1104,6 @@ projects_environments_segments:
     operations:
     -   name: evaluate
         operationId: getContextInstanceSegmentsMembershipByEnv
-        pagination:
-            itemProperty: items
 projects_experimentation_settings:
     description: Manage projects experimentation-settings
     operations:
@@ -1224,12 +1168,10 @@ projects_flags_environments_approval_requests:
         operationId: postApprovalRequestForFlag
     -   name: delete
         operationId: deleteApprovalRequestForFlag
-    -   name: list
-        operationId: getApprovalsForFlag
-        pagination:
-            itemProperty: items
     -   name: reviews
         operationId: postApprovalRequestReviewForFlag
+    -   name: show
+        operationId: getApprovalsForFlag
     -   name: show
         operationId: getApprovalForFlag
     -   name: update
@@ -1239,12 +1181,10 @@ projects_flags_environments_followers:
     operations:
     -   name: delete
         operationId: deleteFlagFollower
-    -   name: list
-        operationId: getFlagFollowers
-        pagination:
-            itemProperty: items
     -   name: set
         operationId: putFlagFollower
+    -   name: show
+        operationId: getFlagFollowers
 projects_flags_environments_releases:
     description: Manage projects flags environments releases
     operations:
@@ -1267,10 +1207,8 @@ projects_flags_environments_scheduled_changes:
         operationId: postFlagConfigScheduledChanges
     -   name: delete
         operationId: deleteFlagConfigScheduledChanges
-    -   name: list
+    -   name: show
         operationId: getFlagConfigScheduledChanges
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getFeatureFlagScheduledChange
     -   name: update
@@ -1295,10 +1233,8 @@ projects_layers:
     operations:
     -   name: create
         operationId: createLayer
-    -   name: list
+    -   name: show
         operationId: getLayers
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: updateLayer
 projects_metric_groups:
@@ -1411,25 +1347,17 @@ segments_contexts:
 segments_expiring_targets:
     description: Manage segments expiring-targets
     operations:
-    -   name: list
+    -   name: show
         operationId: getExpiringTargetsForSegment
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: patchExpiringTargetsForSegment
-        pagination:
-            itemProperty: items
 segments_expiring_user_targets:
     description: Manage segments expiring-user-targets
     operations:
-    -   name: list
+    -   name: show
         operationId: getExpiringUserTargetsForSegment
-        pagination:
-            itemProperty: items
     -   name: update
         operationId: patchExpiringUserTargetsForSegment
-        pagination:
-            itemProperty: items
 segments_exports:
     description: Manage segments exports
     operations:
@@ -1451,10 +1379,8 @@ segments_scheduled_changes:
         operationId: postSegmentScheduledChange
     -   name: delete
         operationId: deleteSegmentScheduledChange
-    -   name: list
+    -   name: show
         operationId: getSegmentScheduledChanges
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getSegmentScheduledChange
     -   name: update
@@ -1487,8 +1413,6 @@ teams:
             pageSize: limit
     -   name: members
         operationId: postTeamMembers
-        pagination:
-            itemProperty: items
     -   name: roles
         operationId: getTeamRoles
         pagination:
@@ -1508,10 +1432,8 @@ templates:
         operationId: createWorkflowTemplate
     -   name: delete
         operationId: deleteWorkflowTemplate
-    -   name: list
+    -   name: show
         operationId: getWorkflowTemplates
-        pagination:
-            itemProperty: items
 tokens:
     description: Manage tokens
     operations:
@@ -1624,10 +1546,8 @@ webhooks:
         operationId: postWebhook
     -   name: delete
         operationId: deleteWebhook
-    -   name: list
+    -   name: show
         operationId: getAllWebhooks
-        pagination:
-            itemProperty: items
     -   name: show
         operationId: getWebhook
     -   name: update
