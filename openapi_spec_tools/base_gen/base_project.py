@@ -571,7 +571,9 @@ class BaseProject(ABC):
         if prefixes:
             values["prefixes"] = prefixes
         found = infer_pagination(oas)
-        values.update({LAYOUT_PAGINATION_KEYS[field]: source.name for field, source in found.items()})
+        for field, sources in found.items():
+            names = [source.name for source in sources]
+            values[LAYOUT_PAGINATION_KEYS[field]] = names[0] if len(names) == 1 else names
         return values
 
     def render_layout_config(self) -> str:

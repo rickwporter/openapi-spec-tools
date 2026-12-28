@@ -500,7 +500,9 @@ def test_api_generate_project_files_detects_prefixes(temp_working_dir):
         "prefixes: /v1\n"
         "page_size_params: page_size\n"
         "page_start_params: page\n"
-        "items_properties: data\n"
+        "items_properties:\n"
+        "  - data\n"
+        "  - results\n"
     )
 
 

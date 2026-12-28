@@ -102,6 +102,8 @@ def test_operation_list(filename, search, expected) -> None:
             "pageSize:\n"
             "    limit (1 operation)\n"
             "        testPathParams\n"
+            "    page-size (1 operation)\n"
+            "        testPathParams\n"
             "itemProperty:\n"
             "    items (1 operation)\n"
             "        testPathParams\n"
@@ -109,6 +111,15 @@ def test_operation_list(filename, search, expected) -> None:
             "    next-url (1 operation)\n"
             "        testPathParams\n",
             id="misc3",
+        ),
+        pytest.param(
+            MISC3_YAML,
+            "testPathParams",
+            False,
+            "pageSize: limit, page-size\n"
+            "itemProperty: items\n"
+            "nextProperty: next-url\n",
+            id="misc3-list",
         ),
         pytest.param(
             asset_filename("ct_trimmed.yaml"),
