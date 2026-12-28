@@ -31,16 +31,18 @@ def requirement_name_and_spec(item: str) -> tuple[str, str]:
     return match.group(1), spec
 
 
-def parse_requirement_list(items: list[Any] | None, sources: dict[str, Any]) -> dict[str, str]:
+def parse_requirement_list(filename: str, items: list[Any] | None, sources: dict[str, Any]) -> dict[str, str]:
     """Parse a list of PEP 508 requirements into package name/specifier pairs."""
     result = {}
+    directory = Path(filename).parent
     for item in items or []:
         if not isinstance(item, str):
             continue
         name, spec = requirement_name_and_spec(item)
         source = sources.get(name, {})
         if isinstance(source, dict) and source.get("path"):
-            spec = f"path={source['path']}"
+            root_path = directory / source['path']
+            spec = f"path={root_path.resolve().as_posix()}"
         result[name] = spec
 
     return result
@@ -59,8 +61,8 @@ def parse_dependencies(start_path: Path) -> tuple[dict[str, Any], dict[str, Any]
         sources = project.get("tool", {}).get("uv", {}).get("sources", {})
         project_table = project.get("project", {})
         groups = project.get("dependency-groups", {})
-        run_deps[name] = parse_requirement_list(project_table.get("dependencies", []), sources)
-        dev_deps[name] = parse_requirement_list(groups.get("dev", []), sources)
+        run_deps[name] = parse_requirement_list(fname, project_table.get("dependencies", []), sources)
+        dev_deps[name] = parse_requirement_list(fname, groups.get("dev", []), sources)
 
     return (run_deps, dev_deps)
 
