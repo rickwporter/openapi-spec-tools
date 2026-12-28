@@ -567,13 +567,13 @@ class BaseProject(ABC):
         Keys match ``layout_config.yaml`` properties. ``prefixes`` is included when path
         prefixes are found. Pagination keys map to the inferred parameter names.
         """
-        hints: dict[str, str | list[str]] = {}
+        values: dict[str, str | list[str]] = {}
         prefixes = determine_path_prefixes(oas)
         if prefixes:
-            hints["prefixes"] = prefixes
+            values["prefixes"] = prefixes
         found = infer_pagination(oas)
-        hints.update({LAYOUT_PAGINATION_KEYS[field]: source.name for field, source in found.items()})
-        return hints
+        values.update({LAYOUT_PAGINATION_KEYS[field]: source.name for field, source in found.items()})
+        return values
 
     def render_layout_config(self) -> str:
         """Render ``layout_config.yaml``, including detected prefixes and pagination when present."""
