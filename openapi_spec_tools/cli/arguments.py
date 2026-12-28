@@ -137,12 +137,14 @@ OutputStyleOption = Annotated[
         help="Style for output",
     ),
 ]
-LocalOption = Annotated[
-    bool,
+LocalPathOption = Annotated[
+    str | None,
     typer.Option(
-        "--local",
+        "--local-path",
+        metavar=DIRECTORY,
         hidden=True,
-        help="Use a local path for openapi-spec-tools",
+        show_default=False,
+        help="Use specified relative path to openapi-spec-tools (only for development in this repo)",
     ),
 ]
 PackageNameOption = Annotated[

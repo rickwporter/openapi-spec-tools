@@ -12,7 +12,6 @@ from openapi_spec_tools.base_gen.base_project import DEFAULT_LAYOUT_FILE
 from openapi_spec_tools.base_gen.base_project import DEFAULT_OPENAPI_SPEC
 from openapi_spec_tools.base_gen.base_project import GEN_CONFIG_TEXT
 from openapi_spec_tools.base_gen.base_project import LAYOUT_CONFIG_TEXT
-from openapi_spec_tools.base_gen.base_project import LOCAL_PACKAGE_PATH
 from openapi_spec_tools.base_gen.base_project import LOCK_NAME
 from openapi_spec_tools.base_gen.base_project import MAKEFILE_NAME
 from openapi_spec_tools.base_gen.base_project import PACKAGE_DIST_NAME
@@ -107,8 +106,8 @@ def test_dependencies_cli_and_api():
 
 
 def test_dependencies_local():
-    cli = CliProject("pets_cli", ".", local=True)
-    api = ApiProject("pets_api", ".", local=True)
+    cli = CliProject("pets_cli", ".", local_path="../local-src")
+    api = ApiProject("pets_api", ".", local_path="../local-src")
     _cli_deps, cli_dev, _cli_python = cli.dependencies()
     _api_deps, api_dev, _api_python = api.dependencies()
 
@@ -209,12 +208,13 @@ def test_write_pyproject(temp_working_dir):
 
 
 def test_render_pyproject_local():
-    text = CliProject("pets_cli", ".", local=True).render_pyproject()
+    local_path = "../local-src"
+    text = CliProject("pets_cli", ".", local_path=local_path).render_pyproject()
 
     assert f'"{PACKAGE_DIST_NAME}"' in text
     assert f'"{PACKAGE_DIST_NAME}>=' not in text
     assert "[tool.uv.sources]" in text
-    assert f'{PACKAGE_DIST_NAME} = {{ path = "{LOCAL_PACKAGE_PATH}", editable = true }}' in text
+    assert f'{PACKAGE_DIST_NAME} = {{ path = "{local_path}", editable = true }}' in text
 
 
 def test_lock_missing_pyproject(temp_working_dir):

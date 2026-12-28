@@ -14,7 +14,7 @@ from openapi_spec_tools.api_gen import PropertyApiGenerator
 from openapi_spec_tools.cli.arguments import CodeDirectoryOption
 from openapi_spec_tools.cli.arguments import ConfigFileOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameOption
-from openapi_spec_tools.cli.arguments import LocalOption
+from openapi_spec_tools.cli.arguments import LocalPathOption
 from openapi_spec_tools.cli.arguments import LogLevelOption
 from openapi_spec_tools.cli.arguments import OpenApiFilenameArgument
 from openapi_spec_tools.cli.arguments import PackageNameOption
@@ -114,7 +114,7 @@ def generate_api_project_files(
     project_dir: ProjectDirectoryOption = None,
     code_dir: CodeDirectoryOption = None,
     body_type: BodyTypeOption = BodyType.FLAT,
-    local: LocalOption = False,
+    local_path: LocalPathOption = None,
     log_level: LogLevelOption = "info",
 ) -> None:
     """Write the API project files, then generate `uv.lock`.
@@ -139,7 +139,7 @@ def generate_api_project_files(
             code_dir=code_dir,
             openapi_file=openapi_file,
             body_type=body_type.value,
-            local=local,
+            local_path=local_path,
         )
     )
     typer.echo("Generated project files")
