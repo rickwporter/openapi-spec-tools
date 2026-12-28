@@ -86,15 +86,15 @@ def test_infer_pagination_query_and_body() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.PAGE_SIZE: _source("limit", "listPets"),
-        PaginationField.PAGE_START: _source("page", "listPets"),
-        PaginationField.ITEM_START: _source("offset", "listPets"),
-        PaginationField.ITEM_PROP: _source("results", "listPets"),
-        PaginationField.NEXT_PROP: _source("next", "listPets"),
+        PaginationField.PAGE_SIZE: [_source("limit", "listPets")],
+        PaginationField.PAGE_START: [_source("page", "listPets")],
+        PaginationField.ITEM_START: [_source("offset", "listPets")],
+        PaginationField.ITEM_PROP: [_source("results", "listPets")],
+        PaginationField.NEXT_PROP: [_source("next", "listPets")],
     }
 
 
-def test_infer_pagination_prefers_frequent_name() -> None:
+def test_infer_pagination_keeps_frequent_name_first() -> None:
     oas = {
         PATHS: {
             "/a": {"get": {OP_ID: "listA", PARAMS: [_query("page_size")]}},
@@ -104,8 +104,8 @@ def test_infer_pagination_prefers_frequent_name() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.PAGE_SIZE: _source("limit", "listB", "listC"),
-        PaginationField.ITEM_START: _source("startAt", "listD"),
+        PaginationField.PAGE_SIZE: [_source("limit", "listB", "listC"), _source("page_size", "listA")],
+        PaginationField.ITEM_START: [_source("startAt", "listD")],
     }
 
 
@@ -117,7 +117,38 @@ def test_infer_pagination_tie_keeps_candidate_order() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.PAGE_SIZE: _source("limit", "listB"),
+        PaginationField.PAGE_SIZE: [_source("limit", "listB"), _source("page_size", "listA")],
+    }
+
+
+def test_infer_pagination_keeps_multiple_item_properties() -> None:
+    oas = {
+        PATHS: {
+            "/groups": {
+                "get": {
+                    OP_ID: "listGroups",
+                    **_ok(_list_schema(values={TYPE: "array", ITEMS: {TYPE: "object"}})),
+                },
+            },
+            "/users": {
+                "get": {
+                    OP_ID: "listUsers",
+                    **_ok(_list_schema(values={TYPE: "array", ITEMS: {TYPE: "object"}})),
+                },
+            },
+            "/audit": {
+                "get": {
+                    OP_ID: "listAudit",
+                    **_ok(_list_schema(entries={TYPE: "array", ITEMS: {TYPE: "object"}})),
+                },
+            },
+        },
+    }
+    assert infer_pagination(oas) == {
+        PaginationField.ITEM_PROP: [
+            _source("values", "listGroups", "listUsers"),
+            _source("entries", "listAudit"),
+        ],
     }
 
 
@@ -154,10 +185,10 @@ def test_infer_pagination_skips_wrong_types_and_locations() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.PAGE_SIZE: _source("limit", "listPets"),
-        PaginationField.PAGE_START: _source("page", "listPets"),
-        PaginationField.ITEM_START: _source("skip", "listPets"),
-        PaginationField.ITEM_PROP: _source("data", "listPets"),
+        PaginationField.PAGE_SIZE: [_source("limit", "listPets"), _source("page_size", "listPets")],
+        PaginationField.PAGE_START: [_source("page", "listPets")],
+        PaginationField.ITEM_START: [_source("skip", "listPets"), _source("start", "listPets")],
+        PaginationField.ITEM_PROP: [_source("data", "listPets")],
     }
 
 
@@ -195,10 +226,10 @@ def test_infer_pagination_resolves_refs_and_nested_next() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.PAGE_SIZE: _source("page-size", "listPets"),
-        PaginationField.ITEM_START: _source("after", "listPets"),
-        PaginationField.ITEM_PROP: _source("items", "listPets"),
-        PaginationField.NEXT_PROP: _source("links.next", "listPets"),
+        PaginationField.PAGE_SIZE: [_source("page-size", "listPets")],
+        PaginationField.ITEM_START: [_source("after", "listPets")],
+        PaginationField.ITEM_PROP: [_source("items", "listPets")],
+        PaginationField.NEXT_PROP: [_source("links.next", "listPets")],
     }
 
 
@@ -246,7 +277,7 @@ def test_infer_pagination_response_edge_cases() -> None:
         },
     }
     assert infer_pagination(oas) == {
-        PaginationField.NEXT_PROP: _source("meta.next", "nested"),
+        PaginationField.NEXT_PROP: [_source("meta.next", "nested")],
     }
 
 
@@ -255,46 +286,49 @@ def test_infer_pagination_response_edge_cases() -> None:
     [
         pytest.param(
             "pet2.yaml",
-            {PaginationField.PAGE_SIZE: _source("limit", "listPets")},
+            {PaginationField.PAGE_SIZE: [_source("limit", "listPets")]},
             id="pet2",
         ),
         pytest.param(
             "oas31.yaml",
             {
-                PaginationField.PAGE_SIZE: _source("limit", "serviceList"),
-                PaginationField.ITEM_START: _source("offset", "serviceList"),
+                PaginationField.PAGE_SIZE: [_source("limit", "serviceList")],
+                PaginationField.ITEM_START: [_source("offset", "serviceList")],
             },
             id="oas31",
         ),
         pytest.param(
             "ct_trimmed.yaml",
             {
-                PaginationField.PAGE_SIZE: _source("page_size", *CT_LIST_OPS),
-                PaginationField.PAGE_START: _source("page", *CT_LIST_OPS),
-                PaginationField.ITEM_PROP: _source("results", *CT_LIST_OPS),
-                PaginationField.NEXT_PROP: _source("next", *CT_LIST_OPS),
+                PaginationField.PAGE_SIZE: [_source("page_size", *CT_LIST_OPS)],
+                PaginationField.PAGE_START: [_source("page", *CT_LIST_OPS)],
+                PaginationField.ITEM_PROP: [_source("results", *CT_LIST_OPS)],
+                PaginationField.NEXT_PROP: [_source("next", *CT_LIST_OPS)],
             },
             id="cloudtruth",
         ),
         pytest.param(
             "misc2.yaml",
             {
-                PaginationField.PAGE_SIZE: _source("limit", "getComposed"),
-                PaginationField.PAGE_START: _source("page", "getComposed"),
-                PaginationField.ITEM_PROP: _source("data", "getComposed"),
-                PaginationField.NEXT_PROP: _source("links.next", "getComposed"),
+                PaginationField.PAGE_SIZE: [_source("limit", "getComposed")],
+                PaginationField.PAGE_START: [_source("page", "getComposed")],
+                PaginationField.ITEM_PROP: [_source("data", "getComposed")],
+                PaginationField.NEXT_PROP: [_source("links.next", "getComposed")],
             },
             id="misc2",
         ),
     ],
 )
-def test_infer_pagination_assets(filename: str, expected: dict[PaginationField, PaginationSource]) -> None:
+def test_infer_pagination_assets(
+    filename: str,
+    expected: dict[PaginationField, list[PaginationSource]],
+) -> None:
     assert expected == infer_pagination(open_oas(asset_filename(filename)))
 
 
 def test_infer_pagination_cloudtruth_page_size_operations() -> None:
     found = infer_pagination(open_oas(asset_filename("ct.yaml")))
-    assert found[PaginationField.PAGE_SIZE].name == "page_size"
-    assert 39 == len(found[PaginationField.PAGE_SIZE].operation_ids)
-    assert "audit_list" in found[PaginationField.PAGE_SIZE].operation_ids
-    assert "users_list" in found[PaginationField.PAGE_SIZE].operation_ids
+    assert found[PaginationField.PAGE_SIZE][0].name == "page_size"
+    assert 39 == len(found[PaginationField.PAGE_SIZE][0].operation_ids)
+    assert "audit_list" in found[PaginationField.PAGE_SIZE][0].operation_ids
+    assert "users_list" in found[PaginationField.PAGE_SIZE][0].operation_ids

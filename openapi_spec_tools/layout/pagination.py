@@ -15,7 +15,8 @@ from openapi_spec_tools.core import map_operations
 from openapi_spec_tools.layout.types import PaginationField
 from openapi_spec_tools.layout.types import PaginationSource
 
-# Candidate names are ordered from most to least common. Frequency still wins.
+# Candidate names are ordered from most to least common. Matching names are kept,
+# ordered by frequency, then by this candidate order.
 PAGE_SIZE_NAMES = (
     "limit",
     "page_size",
@@ -76,9 +77,11 @@ NEXT_LEAF_NAMES = (
     "nextPage",
     "next_url",
     "nextUrl",
+    "nextURL",
     "next-url",
     "next_page_url",
     "nextPageUrl",
+    "nextPageURL",
 )
 NEXT_PARENT_NAMES = (
     "links",
@@ -174,19 +177,18 @@ def _record(hits: dict[str, list[str]], name: str, operation_id: str) -> None:
         operations.append(operation_id)
 
 
-def _choose(candidates: tuple[str, ...], hits: dict[str, list[str]]) -> PaginationSource | None:
-    """Pick the most frequent candidate, breaking ties by candidate order."""
-    best_name = None
-    best_count = 0
-    for name in candidates:
-        count = len(hits.get(name) or [])
-        if count > best_count:
-            best_name = name
-            best_count = count
-
-    if not best_name:
-        return None
-    return PaginationSource(name=best_name, operation_ids=sorted(hits[best_name]))
+def _order(candidates: tuple[str, ...], hits: dict[str, list[str]]) -> list[PaginationSource]:
+    """Return every matching candidate, most frequent first, then candidate order."""
+    ranked = [
+        (len(hits[name]), rank, name)
+        for rank, name in enumerate(candidates)
+        if hits.get(name)
+    ]
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return [
+        PaginationSource(name=name, operation_ids=sorted(hits[name]))
+        for _, _, name in ranked
+    ]
 
 
 def _collect_query_hits(
@@ -246,12 +248,12 @@ def _collect_body_hits(
                 _record(hits[PaginationField.NEXT_PROP], f"{parent}.{leaf}", operation_id)
 
 
-def infer_pagination(oas: dict[str, Any]) -> dict[PaginationField, PaginationSource]:
+def infer_pagination(oas: dict[str, Any]) -> dict[PaginationField, list[PaginationSource]]:
     """Infer pagination parameter names from query parameters and response bodies.
 
-    Each pagination field maps to the ``PaginationSource`` of the most common matching
-    name. Ties keep the earlier candidate name. The source lists every operation that
-    uses that name, sorted by operationId.
+    Each pagination field maps to a list of ``PaginationSource`` values, one per
+    matching name. Names are ordered by frequency, then by candidate order. Each
+    source lists every operation that uses that name, sorted by operationId.
     """
     components = oas.get(OasField.COMPONENTS) or {}
     if not isinstance(components, dict):
@@ -280,9 +282,9 @@ def infer_pagination(oas: dict[str, Any]) -> dict[PaginationField, PaginationSou
         PaginationField.ITEM_PROP: ITEMS_NAMES,
         PaginationField.NEXT_PROP: next_candidates,
     }
-    found: dict[PaginationField, PaginationSource] = {}
+    found: dict[PaginationField, list[PaginationSource]] = {}
     for field in DISPLAY_ORDER:
-        source = _choose(candidates[field], hits[field])
-        if source:
-            found[field] = source
+        sources = _order(candidates[field], hits[field])
+        if sources:
+            found[field] = sources
     return found

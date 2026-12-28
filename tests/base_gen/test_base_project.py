@@ -475,6 +475,54 @@ def test_layout_config_includes_pagination(temp_working_dir):
         next_properties="links.next",
     ) == LayoutConfig.from_yaml(nested_path)
 
+    multi_oas = Path(temp_working_dir) / "multi_items.yaml"
+    multi_oas.write_text(
+        "openapi: 3.0.0\n"
+        "info: {title: demo, version: '1'}\n"
+        "paths:\n"
+        "  /groups:\n"
+        "    get:\n"
+        "      operationId: listGroups\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          content:\n"
+        "            application/json:\n"
+        "              schema:\n"
+        "                type: object\n"
+        "                properties:\n"
+        "                  values: {type: array, items: {type: object}}\n"
+        "  /users:\n"
+        "    get:\n"
+        "      operationId: listUsers\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          content:\n"
+        "            application/json:\n"
+        "              schema:\n"
+        "                type: object\n"
+        "                properties:\n"
+        "                  values: {type: array, items: {type: object}}\n"
+        "  /audit:\n"
+        "    get:\n"
+        "      operationId: listAudit\n"
+        "      responses:\n"
+        "        '200':\n"
+        "          content:\n"
+        "            application/json:\n"
+        "              schema:\n"
+        "                type: object\n"
+        "                properties:\n"
+        "                  entries: {type: array, items: {type: object}}\n",
+        encoding="utf-8",
+    )
+    multi = CliProject("pets_cli", temp_working_dir, openapi_file=multi_oas.as_posix())
+    multi.read_oas()
+    multi_text = multi.render_layout_config()
+    assert "items_properties:\n  - values\n  - entries\n" in multi_text
+    multi_path = Path(temp_working_dir) / "multi_items_config.yaml"
+    multi_path.write_text(multi_text, encoding="utf-8")
+    assert LayoutConfig(items_properties=["values", "entries"]) == LayoutConfig.from_yaml(multi_path)
+
 
 def test_layout_config_missing_openapi(temp_working_dir):
     project = CliProject("pets_cli", temp_working_dir)
@@ -508,6 +556,10 @@ def test_layout_values(temp_working_dir):
     hints = prefixed.layout_values(prefixed.read_oas())
     assert ["/api/v1"] == hints["prefixes"]
     assert "page_size_params" in hints
+
+    mistral = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("mistral_ai.yaml"))
+    mistral_hints = mistral.layout_values(mistral.read_oas())
+    assert ["data", "results"] == mistral_hints["items_properties"]
 
 
 def test_gen_config_uses_module_name(temp_working_dir):

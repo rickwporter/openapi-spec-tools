@@ -296,11 +296,12 @@ def operation_pagination(
 
     found = infer_pagination(spec)
     if operation_name:
-        found = {
-            field: source
-            for field, source in found.items()
-            if operation_name in source.operation_ids
-        }
+        filtered = {}
+        for field, sources in found.items():
+            matching = [source for source in sources if operation_name in source.operation_ids]
+            if matching:
+                filtered[field] = matching
+        found = filtered
 
     console = console_factory()
     if not found:
@@ -309,20 +310,22 @@ def operation_pagination(
         return
 
     if operation_name:
-        for field, source in found.items():
-            console.print(f"{field.value}: {source.name}")
+        for field, sources in found.items():
+            names = ", ".join(source.name for source in sources)
+            console.print(f"{field.value}: {names}")
         return
 
-    for field, source in found.items():
-        count = len(source.operation_ids)
-        noun = "operation" if count == 1 else "operations"
+    for field, sources in found.items():
         console.print(f"{field.value}:")
-        console.print(f"{INDENT}{source.name} ({count} {noun})")
-        shown = source.operation_ids if show_all else source.operation_ids[:PAGINATION_DISPLAY_LIMIT]
-        for operation_id in shown:
-            console.print(f"{INDENT}{INDENT}{operation_id}")
-        remaining = count - len(shown)
-        if remaining:
-            console.print(f"{INDENT}{INDENT}+ {remaining} more")
+        for source in sources:
+            count = len(source.operation_ids)
+            noun = "operation" if count == 1 else "operations"
+            console.print(f"{INDENT}{source.name} ({count} {noun})")
+            shown = source.operation_ids if show_all else source.operation_ids[:PAGINATION_DISPLAY_LIMIT]
+            for operation_id in shown:
+                console.print(f"{INDENT}{INDENT}{operation_id}")
+            remaining = count - len(shown)
+            if remaining:
+                console.print(f"{INDENT}{INDENT}+ {remaining} more")
 
     return
