@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
+from openapi_spec_tools.core import NULL_TYPES
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import expand_schema
 from openapi_spec_tools.core import map_operations
@@ -45,6 +46,8 @@ ITEM_START_INTEGER_NAMES = (
     "start",
     "_skip",
     "from",
+    "startAt",
+    "start_at",
 )
 ITEM_START_STRING_NAMES = (
     "cursor",
@@ -99,8 +102,8 @@ def _schema_types(schema: dict[str, Any]) -> set[str]:
     """Return the non-null type names declared on ``schema``."""
     declared = schema.get(OasField.TYPE)
     if isinstance(declared, list):
-        return {item for item in declared if isinstance(item, str) and item != "null"}
-    if isinstance(declared, str) and declared != "null":
+        return {item for item in declared if isinstance(item, str) and item not in NULL_TYPES}
+    if isinstance(declared, str) and declared not in NULL_TYPES:
         return {declared}
     return set()
 

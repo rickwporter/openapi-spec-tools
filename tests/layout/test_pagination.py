@@ -100,10 +100,12 @@ def test_infer_pagination_prefers_frequent_name() -> None:
             "/a": {"get": {OP_ID: "listA", PARAMS: [_query("page_size")]}},
             "/b": {"get": {OP_ID: "listB", PARAMS: [_query("limit")]}},
             "/c": {"get": {OP_ID: "listC", PARAMS: [_query("limit")]}},
+            "/d": {"get": {OP_ID: "listD", PARAMS: [_query("startAt")]}},
         },
     }
     assert infer_pagination(oas) == {
         PaginationField.PAGE_SIZE: _source("limit", "listB", "listC"),
+        PaginationField.ITEM_START: _source("startAt", "listD"),
     }
 
 
@@ -139,7 +141,7 @@ def test_infer_pagination_skips_wrong_types_and_locations() -> None:
                         {NAME: "offset", IN: "query", SCHEMA: {TYPE: "string"}},
                         {NAME: "start", IN: "query", SCHEMA: {TYPE: 1}},
                         {NAME: "skip", IN: "query", TYPE: ["integer", "null"]},
-                        {IN: "query", SCHEMA: {TYPE: "integer"}},
+                        {IN: "query", SCHEMA: {TYPE: ["integer", '"null"']}},
                     ],
                     **_ok(
                         _list_schema(
