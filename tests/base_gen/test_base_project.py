@@ -29,6 +29,7 @@ from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.cli_gen import CliProject
 from openapi_spec_tools.cli_gen.cli_project import DEFAULT_CLI_CONFIG
 from openapi_spec_tools.layout.config import LayoutConfig
+from tests.helpers import asset_filename
 
 
 def _completed(returncode: int = 0, stdout: str = "", stderr: str = "") -> mock.Mock:
@@ -299,7 +300,7 @@ def test_generate(temp_working_dir):
         "pets_cli",
         project_dir,
         code_dir=project_dir / "pets_cli",
-        openapi_file="openapi.yaml",
+        openapi_file=asset_filename("pet_deprecated.yaml"),
         layout_file="layout.yaml",
         include_tests=True,
     )
@@ -395,7 +396,8 @@ def test_default_files(temp_working_dir):
 
 
 def test_default_config_files(temp_working_dir):
-    project = CliProject("pets_cli", temp_working_dir)
+    project = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("pet_deprecated.yaml"))
+    project.read_oas()
     layout_path = project.write_layout_config()
     gen_path = project.write_gen_config()
 
@@ -411,19 +413,101 @@ def test_default_config_files(temp_working_dir):
 
 
 def test_layout_config_includes_prefixes(temp_working_dir):
-    project = CliProject("pets_cli", temp_working_dir, prefixes=["/api/v1"])
+    project = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("ct_trimmed.yaml"))
+    project.read_oas()
     layout_path = project.write_layout_config()
     text = layout_path.read_text(encoding="utf-8")
 
     assert text.startswith(LAYOUT_CONFIG_TEXT)
     assert "prefixes: /api/v1\n" in text
-    assert LayoutConfig(prefixes="/api/v1") == LayoutConfig.from_yaml(layout_path)
+    assert LayoutConfig(
+        prefixes="/api/v1",
+        page_size_params="page_size",
+        page_start_params="page",
+        items_properties="results",
+        next_properties="next",
+    ) == LayoutConfig.from_yaml(layout_path)
 
-    multi = CliProject("pets_cli", temp_working_dir, prefixes=["/v1", "/v2"])
+    multi_oas = Path(temp_working_dir) / "multi_oas.yaml"
+    multi_oas.write_text(
+        "openapi: 3.0.0\n"
+        "info: {title: demo, version: '1'}\n"
+        "paths:\n"
+        "  /v1/pets:\n"
+        "    get: {operationId: listPets}\n"
+        "  /v2/pets:\n"
+        "    get: {operationId: listPetsV2}\n",
+        encoding="utf-8",
+    )
+    multi = CliProject("pets_cli", temp_working_dir, openapi_file=multi_oas.as_posix())
+    multi.read_oas()
     multi_path = Path(temp_working_dir) / "multi.yaml"
     multi_path.write_text(multi.render_layout_config(), encoding="utf-8")
     assert "prefixes:\n  - /v1\n  - /v2\n" in multi.render_layout_config()
     assert LayoutConfig(prefixes=["/v1", "/v2"]) == LayoutConfig.from_yaml(multi_path)
+
+
+def test_layout_config_includes_pagination(temp_working_dir):
+    project = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("oas31.yaml"))
+    project.read_oas()
+    layout_path = project.write_layout_config()
+    text = layout_path.read_text(encoding="utf-8")
+
+    assert text.startswith(LAYOUT_CONFIG_TEXT)
+    assert "page_size_params: limit\n" in text
+    assert "item_start_params: offset\n" in text
+    assert LayoutConfig(page_size_params="limit", item_start_params="offset") == LayoutConfig.from_yaml(layout_path)
+
+    nested = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("misc2.yaml"))
+    nested.read_oas()
+    nested_text = nested.render_layout_config()
+    assert nested_text.startswith(LAYOUT_CONFIG_TEXT)
+    assert "page_size_params: limit\n" in nested_text
+    assert "page_start_params: page\n" in nested_text
+    assert "items_properties: data\n" in nested_text
+    assert "next_properties: links.next\n" in nested_text
+    nested_path = Path(temp_working_dir) / "nested.yaml"
+    nested_path.write_text(nested_text, encoding="utf-8")
+    assert LayoutConfig(
+        page_size_params="limit",
+        page_start_params="page",
+        items_properties="data",
+        next_properties="links.next",
+    ) == LayoutConfig.from_yaml(nested_path)
+
+
+def test_layout_config_missing_openapi(temp_working_dir):
+    project = CliProject("pets_cli", temp_working_dir)
+    with pytest.raises(FileNotFoundError, match="failed to find openapi.yaml"):
+        project.read_oas()
+
+    with pytest.raises(FileNotFoundError, match="failed to find openapi.yaml"):
+        project.generate()
+    assert not (Path(temp_working_dir) / PYPROJECT_NAME).exists()
+
+
+def test_layout_config_invalid_openapi(temp_working_dir):
+    bad = Path(temp_working_dir) / "bad.yaml"
+    bad.write_text(":\n  - invalid\n", encoding="utf-8")
+    project = CliProject("pets_cli", temp_working_dir, openapi_file=bad.as_posix())
+    with pytest.raises(ValueError, match="unable to parse"):
+        project.read_oas()
+
+    empty = Path(temp_working_dir) / "empty.yaml"
+    empty.write_text("", encoding="utf-8")
+    empty_project = CliProject("pets_cli", temp_working_dir, openapi_file=empty.as_posix())
+    with pytest.raises(ValueError, match="expected a mapping"):
+        empty_project.read_oas()
+
+
+def test_layout_values(temp_working_dir):
+    project = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("pet2.yaml"))
+    assert {"page_size_params": "limit"} == project.layout_values(project.read_oas())
+
+    prefixed = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("ct_trimmed.yaml"))
+    hints = prefixed.layout_values(prefixed.read_oas())
+    assert ["/api/v1"] == hints["prefixes"]
+    assert "page_size_params" in hints
 
 
 def test_gen_config_uses_module_name(temp_working_dir):

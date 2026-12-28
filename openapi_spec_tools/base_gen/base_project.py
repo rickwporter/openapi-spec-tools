@@ -10,7 +10,11 @@ from typing import Any
 
 import tomlkit
 
+from openapi_spec_tools.core import determine_path_prefixes
 from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import open_oas
+from openapi_spec_tools.layout.pagination import infer_pagination
+from openapi_spec_tools.layout.types import PaginationField
 
 PYPROJECT_NAME = "pyproject.toml"
 LOCK_NAME = "uv.lock"
@@ -19,6 +23,13 @@ README_NAME = "README.md"
 DEFAULT_OPENAPI_SPEC = "openapi.yaml"
 DEFAULT_LAYOUT_FILE = "layout.yaml"
 DEFAULT_LAYOUT_CONFIG = "layout_config.yaml"
+LAYOUT_PAGINATION_KEYS = {
+    PaginationField.PAGE_SIZE: "page_size_params",
+    PaginationField.PAGE_START: "page_start_params",
+    PaginationField.ITEM_START: "item_start_params",
+    PaginationField.ITEM_PROP: "items_properties",
+    PaginationField.NEXT_PROP: "next_properties",
+}
 LAYOUT_CONFIG_TEXT = """\
 # Layout suggestion configuration for `layout suggest`.
 # Every property is optional. Leave a property commented out to use the built-in default.
@@ -235,7 +246,6 @@ class BaseProject(ABC):
         openapi_file: str | None = None,
         layout_file: str | None = None,
         config_file: str | None = None,
-        prefixes: list[str] | None = None,
         include_tests: bool = False,
         local: bool = False,
     ):
@@ -248,9 +258,9 @@ class BaseProject(ABC):
         self.openapi_file = openapi_file or DEFAULT_OPENAPI_SPEC
         self.layout_file = layout_file or DEFAULT_LAYOUT_FILE
         self.config_file = config_file or self.config_filename
-        self.prefixes = prefixes
         self.include_tests = include_tests
         self.local = local
+        self.oas: dict[str, Any] | None = None
 
     def description(self) -> str:
         """Return the project description."""
@@ -536,17 +546,46 @@ class BaseProject(ABC):
         """Write ``Makefile`` and return the file path."""
         return self._write(MAKEFILE_NAME, self.render_makefile())
 
-    def render_layout_config(self) -> str:
-        """Render ``layout_config.yaml``, including detected prefixes when present."""
-        if not self.prefixes:
-            return LAYOUT_CONFIG_TEXT
+    def read_oas(self) -> dict[str, Any]:
+        """Read the OpenAPI specification and store it on the project."""
+        try:
+            spec = open_oas(self.openapi_file)
+        except FileNotFoundError as ex:
+            raise FileNotFoundError(f"failed to find {self.openapi_file}") from ex
+        except Exception as ex:  # noqa: BLE001
+            raise ValueError(f"unable to parse {self.openapi_file}: {ex}") from ex
 
-        if len(self.prefixes) == 1:
-            prefix_text = f"prefixes: {self.prefixes[0]}\n"
-        else:
-            prefix_lines = "\n".join(f"  - {prefix}" for prefix in self.prefixes)
-            prefix_text = f"prefixes:\n{prefix_lines}\n"
-        return LAYOUT_CONFIG_TEXT + prefix_text
+        if not isinstance(spec, dict):
+            raise ValueError(f"unable to parse {self.openapi_file}: expected a mapping")
+
+        self.oas = spec
+        return spec
+
+    def layout_values(self, oas: dict[str, Any]) -> dict[str, str | list[str]]:
+        """Return layout configuration inferred from the OpenAPI specification.
+
+        Keys match ``layout_config.yaml`` properties. ``prefixes`` is included when path
+        prefixes are found. Pagination keys map to the inferred parameter names.
+        """
+        values: dict[str, str | list[str]] = {}
+        prefixes = determine_path_prefixes(oas)
+        if prefixes:
+            values["prefixes"] = prefixes
+        found = infer_pagination(oas)
+        values.update({LAYOUT_PAGINATION_KEYS[field]: source.name for field, source in found.items()})
+        return values
+
+    def render_layout_config(self) -> str:
+        """Render ``layout_config.yaml``, including detected prefixes and pagination when present."""
+        text = LAYOUT_CONFIG_TEXT
+        for key, value in self.layout_values(self.oas).items():
+            values = [value] if isinstance(value, str) else value
+            if len(values) == 1:
+                text += f"{key}: {values[0]}\n"
+            else:
+                lines = "\n".join(f"  - {item}" for item in values)
+                text += f"{key}:\n{lines}\n"
+        return text
 
     def write_layout_config(self) -> Path:
         """Write ``layout_config.yaml`` and return the file path."""
@@ -627,6 +666,7 @@ class BaseProject(ABC):
         Fails when any of those files already exist.
         """
         self.ensure_files_absent()
+        self.read_oas()
         self.write_pyproject()
         self.write_readme()
         self.write_makefile()

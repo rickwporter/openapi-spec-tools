@@ -86,7 +86,6 @@ def test_render_makefile_with_tests(temp_working_dir):
         openapi_file="openapi.yaml",
         layout_file="layout.yaml",
         config_file="cli_config.yaml",
-        prefixes=["/pets"],
         include_tests=True,
         code_dir=project_dir / "pets_cli",
     ).render_makefile()

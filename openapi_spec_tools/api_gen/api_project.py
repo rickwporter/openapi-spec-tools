@@ -32,7 +32,6 @@ class ApiProject(BaseProject):
         openapi_file: str | None = None,
         layout_file: str | None = None,
         config_file: str | None = None,
-        prefixes: list[str] | None = None,
         include_tests: bool = False,
         body_type: str = BodyType.FLAT.value,
         local: bool = False,
@@ -45,7 +44,6 @@ class ApiProject(BaseProject):
             openapi_file=openapi_file,
             layout_file=layout_file,
             config_file=config_file,
-            prefixes=prefixes,
             include_tests=include_tests,
             local=local,
         )

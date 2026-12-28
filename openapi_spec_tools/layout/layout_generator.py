@@ -5,8 +5,8 @@ from datetime import timedelta
 from datetime import timezone
 from typing import Any
 
-from openapi_spec_tools.base_gen import simple_escape
-from openapi_spec_tools.base_gen import to_snake_case
+from openapi_spec_tools.base_gen.utils import simple_escape
+from openapi_spec_tools.base_gen.utils import to_snake_case
 from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
 from openapi_spec_tools.core import ContentType
 from openapi_spec_tools.core import HttpMethod
