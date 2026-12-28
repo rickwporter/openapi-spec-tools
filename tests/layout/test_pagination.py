@@ -141,7 +141,7 @@ def test_infer_pagination_skips_wrong_types_and_locations() -> None:
                         {NAME: "offset", IN: "query", SCHEMA: {TYPE: "string"}},
                         {NAME: "start", IN: "query", SCHEMA: {TYPE: 1}},
                         {NAME: "skip", IN: "query", TYPE: ["integer", "null"]},
-                        {IN: "query", SCHEMA: {TYPE: "integer"}},
+                        {IN: "query", SCHEMA: {TYPE: ["integer", '"null"']}},
                     ],
                     **_ok(
                         _list_schema(
