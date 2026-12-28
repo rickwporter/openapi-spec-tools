@@ -496,7 +496,12 @@ def test_api_generate_project_files_detects_prefixes(temp_working_dir):
         assert "Generated project files\n" == mock_stdout.getvalue()
 
     layout_config = (project_dir / "layout_config.yaml").read_text(encoding="utf-8")
-    assert layout_config.endswith("prefixes: /v1\n")
+    assert layout_config.endswith(
+        "prefixes: /v1\n"
+        "page_size_params: page_size\n"
+        "page_start_params: page\n"
+        "items_properties: data\n"
+    )
 
 
 def test_api_generate_project_files_uses_cwd(temp_working_dir):

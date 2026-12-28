@@ -592,7 +592,8 @@ def test_cli_generate_project_files(include_tests):
     assert "cli-regen:" in makefile_text
     assert ("--no-tests" in makefile_text) == (not include_tests)
     assert "[tool.uv.sources]" not in text
-    assert (base_dir / "layout_config.yaml").read_text(encoding="utf-8").endswith("#   Defaults to false.\n")
+    layout_config = (base_dir / "layout_config.yaml").read_text(encoding="utf-8")
+    assert layout_config.endswith("page_size_params: limit\n")
 
 
 def test_cli_generate_project_files_local():
@@ -636,7 +637,13 @@ def test_cli_generate_project_files_detects_prefixes():
         assert "Generated project files\n" == mock_stdout.getvalue()
 
     layout_config = (base_dir / "layout_config.yaml").read_text(encoding="utf-8")
-    assert layout_config.endswith("prefixes: /api/v1\n")
+    assert layout_config.endswith(
+        "prefixes: /api/v1\n"
+        "page_size_params: page_size\n"
+        "page_start_params: page\n"
+        "items_properties: results\n"
+        "next_properties: next\n"
+    )
 
 
 def test_cli_generate_project_files_uses_cwd(temp_working_dir):

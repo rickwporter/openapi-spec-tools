@@ -18,7 +18,9 @@ Here are the files that are generated:
 * `pyproject.toml` with the generated API dependencies
 * `uv.lock` corresponds to the "resolved" items in the `pyproject.toml`
 * `README.md` with sections on using the API, and API development
-* `layout_config.yaml` provides brief description of other layout config options
+* `layout_config.yaml` provides brief description of other layout config options. The following detected in the OpenAPI specification: 
+    * Path prefixes such as `/api/v1` or `/v1`
+    * Pagination parameter names such as `page_size`, or `offset`.
 * `api_config.yaml` sets `package_name` and `body_type`, and provides brief description of other generation config options
 * `Makefile` with several common `make` targets (more info below)
 * `<module_name>/__init__.py` - empty init file required for `uv` to work correctly (the module-name is derived from the `--package` value).
