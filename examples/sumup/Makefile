@@ -31,15 +31,15 @@ project-files: project-clean ## Generates project files
 
 ###########
 ##@ CLI generation
-cli-gen: ## Generate CLI code
-	make -C $(PROJECT_DIR) suggest update cli-gen
+cli-all: ## Generate CLI code
+	make -C $(PROJECT_DIR) all
 
 cli-clean: ## Remove generated CLI code
 	make -C $(PROJECT_DIR) cli-clean
 
 ###########
 ##@ General
-gen: project-files cli-gen ## Renerates the project files, and code
+all: project-files cli-all ## Renerate the project files, and code
 
 clean: cli-clean ## Removes generated code
 	# PyPi updates will cause differences, so remove those
