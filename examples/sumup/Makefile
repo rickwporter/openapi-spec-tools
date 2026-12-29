@@ -41,6 +41,6 @@ cli-clean: ## Remove generated CLI code
 ##@ General
 gen: project-files cli-gen ## Renerates the project files, and code
 
-clean: cli-clean project-clean ## Removes generated code
+clean: cli-clean ## Removes generated code
 	# PyPi updates will cause differences, so remove those
 	git checkout -- $(PROJECT_DIR)/uv.lock
