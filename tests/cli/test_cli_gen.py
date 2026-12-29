@@ -643,6 +643,7 @@ def test_cli_generate_project_files_detects_prefixes():
         "page_start_params: page\n"
         "items_properties: results\n"
         "next_properties: next\n"
+        "summary_fields: results\n"
     )
 
 
