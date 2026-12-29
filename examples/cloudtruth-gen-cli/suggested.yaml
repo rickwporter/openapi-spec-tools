@@ -626,12 +626,8 @@ projects_parameters:
         operationId: projects_parameters_retrieve
     -   name: timeline
         operationId: projects_parameters_timeline_retrieve
-        pagination:
-            itemProperty: results
     -   name: timelines
         operationId: projects_parameters_timelines_retrieve
-        pagination:
-            itemProperty: results
     -   name: update
         operationId: projects_parameters_partial_update
     -   name: values
@@ -696,12 +692,8 @@ projects_templates:
         operationId: projects_templates_retrieve
     -   name: timeline
         operationId: projects_templates_timeline_retrieve
-        pagination:
-            itemProperty: results
     -   name: timelines
         operationId: projects_templates_timelines_retrieve
-        pagination:
-            itemProperty: results
     -   name: update
         operationId: projects_templates_partial_update
 serviceaccounts:

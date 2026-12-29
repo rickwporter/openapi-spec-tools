@@ -999,10 +999,8 @@ auth_connections:
     operations:
     -   name: delete
         operationId: deleteAuthConnectionsKindId
-    -   name: list
+    -   name: show
         operationId: getAuthConnections
-        pagination:
-            itemProperty: data
 auth_impersonate:
     description: Manage auth impersonate
     operations:
@@ -1286,10 +1284,8 @@ changelog_entries:
     operations:
     -   name: create
         operationId: postChangelog_entries
-    -   name: list
+    -   name: show
         operationId: getChangelog_entries
-        pagination:
-            itemProperty: data
 chat:
     description: Manage chat
     operations:
@@ -1894,10 +1890,8 @@ comms_hub_campaigns:
     operations:
     -   name: follows
         subcommandId: comms_hub_campaigns_follows
-    -   name: list
+    -   name: show
         operationId: getComms_hubCampaigns
-        pagination:
-            itemProperty: data
     -   name: show
         operationId: getComms_hubCampaignsId
 comms_hub_campaigns_follows:
@@ -1955,10 +1949,8 @@ communications_delegated_reviews:
         operationId: postCommunicationsDelegated_reviewsKindIdApprove
     -   name: decline
         operationId: postCommunicationsDelegated_reviewsKindIdDecline
-    -   name: list
+    -   name: show
         operationId: getCommunicationsDelegated_reviews
-        pagination:
-            itemProperty: data
 communications_delivery:
     description: Manage communications delivery
     operations:
@@ -4216,12 +4208,8 @@ news_feed_smes:
         operationId: getNews-feedSmesBy_topic
     -   name: gaps
         operationId: getNews-feedSmesGaps
-        pagination:
-            itemProperty: data
-    -   name: list
+    -   name: show
         operationId: getNews-feedSmes
-        pagination:
-            itemProperty: data
 news_feed_topics:
     description: Manage news-feed topics
     operations:
