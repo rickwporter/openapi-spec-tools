@@ -195,7 +195,7 @@ def test_infer_pagination_skips_wrong_types_and_locations() -> None:
 def test_infer_pagination_resolves_refs_and_nested_next() -> None:
     oas = {
         COMPONENTS: {
-            "parameters": {
+            PARAMS: {
                 "PageSize": {NAME: "page-size", IN: "query", SCHEMA: {TYPE: "integer"}},
                 "Broken": "nope",
             },

@@ -276,7 +276,7 @@ def test_map_properties_skips_malformed_sections() -> None:
         COMPONENTS: {
             SCHEMAS: "schemas",
             PARAMS: {"Filter": "not-a-model"},
-            "responses": {"my-model": {ALL_OF: ["should-be-a-dict"]}},
+            RESPONSES: {"my-model": {ALL_OF: ["should-be-a-dict"]}},
         },
         PATHS: {
             "/pets": {

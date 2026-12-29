@@ -587,12 +587,12 @@ def test_op_content_type(op_id, expected):
 
 def _json_body(content_type: str, properties: dict[str, Any]) -> dict[str, Any]:
     return {
-        "requestBody": {
-            "content": {
+        REQ_BODY: {
+            CONTENT: {
                 content_type: {
-                    "schema": {
-                        "type": "object",
-                        "properties": properties,
+                    SCHEMA: {
+                        TYPE: "object",
+                        PROPS: properties,
                     }
                 }
             }
@@ -605,12 +605,12 @@ def test_op_content_type_vnd_api_json():
         "application/vnd.api+json",
         {
             "data": {
-                "type": "object",
-                "properties": {
-                    "type": {"type": "string"},
+                TYPE: "object",
+                PROPS: {
+                    "type": {TYPE: "string"},
                     "attributes": {
-                        "type": "object",
-                        "properties": {"email": {"type": "string"}},
+                        TYPE: "object",
+                        PROPS: {"email": {TYPE: "string"}},
                     },
                 },
             },
@@ -624,18 +624,18 @@ def test_op_content_type_vnd_api_json():
 
 def test_op_content_type_prefers_json():
     operation = {
-        "requestBody": {
-            "content": {
+        REQ_BODY: {
+            CONTENT: {
                 "application/vnd.api+json": {
-                    "schema": {
-                        "type": "object",
-                        "properties": {"data": {"type": "string"}},
+                    SCHEMA: {
+                        TYPE: "object",
+                        PROPS: {"data": {TYPE: "string"}},
                     }
                 },
                 "application/json": {
-                    "schema": {
-                        "type": "object",
-                        "properties": {"name": {"type": "string"}},
+                    SCHEMA: {
+                        TYPE: "object",
+                        PROPS: {"name": {TYPE: "string"}},
                     }
                 },
             }

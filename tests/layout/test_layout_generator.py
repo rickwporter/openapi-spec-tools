@@ -18,8 +18,11 @@ from openapi_spec_tools.layout.layout_generator import _get_property_type
 from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.utils import write_layout
+from tests.constants import COMPONENTS
+from tests.constants import CONTENT
 from tests.constants import DEPRECATED
 from tests.constants import DESC
+from tests.constants import HEADERS
 from tests.constants import IN
 from tests.constants import ITEMS
 from tests.constants import NAME
@@ -29,6 +32,9 @@ from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REFS
 from tests.constants import REQUIRED
+from tests.constants import RESPONSES
+from tests.constants import SCHEMA
+from tests.constants import SCHEMAS
 from tests.constants import SERVERS
 from tests.constants import SUM
 from tests.constants import TYPE
@@ -226,7 +232,7 @@ COMPOSED_LOOP = {
         pytest.param("getComposed", COMPOSED, id="allOf"),
         pytest.param("getComposedModel", COMPOSED_PET, id="ref-allOf"),
         pytest.param("getComposedLoop", COMPOSED_LOOP, id="allOf-cycle"),
-        pytest.param("getMissingRef", {"$ref": "#/components/schemas/DoesNotExist"}, id="missing-ref"),
+        pytest.param("getMissingRef", {REFS: "#/components/schemas/DoesNotExist"}, id="missing-ref"),
     ]
 )
 def test_get_response_body(op_id, expected):
@@ -245,10 +251,10 @@ def test_get_response_body_vnd_api_json():
         PROPS: {"data": {TYPE: "array"}},
     }
     op = {
-        "responses": {
+        RESPONSES: {
             "200": {
-                "content": {
-                    "application/vnd.api+json": {"schema": schema},
+                CONTENT: {
+                    "application/vnd.api+json": {SCHEMA: schema},
                 }
             }
         }
@@ -698,29 +704,29 @@ def test_get_property_type(properties: dict[str, Any], path: str, expected: str 
 
 def test_get_pagination_nested_next_property():
     oas = {
-        "components": {
-            "schemas": {
+        COMPONENTS: {
+            SCHEMAS: {
                 "PageLinks": {
-                    "type": "object",
-                    "properties": {
-                        "next": {"type": "string"},
-                        "prev": {"type": "string"},
+                    TYPE: "object",
+                    PROPS: {
+                        "next": {TYPE: "string"},
+                        "prev": {TYPE: "string"},
                     },
                 },
             },
         },
     }
     op_data = {
-        "parameters": [{"name": "limit", "in": "query"}],
-        "responses": {
+        PARAMS: [{NAME: "limit", IN: "query"}],
+        RESPONSES: {
             "200": {
-                "content": {
+                CONTENT: {
                     "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "items": {"type": "array", "items": {"type": "object"}},
-                                "links": {"$ref": "#/components/schemas/PageLinks"},
+                        SCHEMA: {
+                            TYPE: "object",
+                            PROPS: {
+                                "items": {TYPE: "array", ITEMS: {TYPE: "object"}},
+                                "links": {REFS: "#/components/schemas/PageLinks"},
                             },
                         },
                     },
@@ -747,21 +753,21 @@ def test_get_pagination_nested_next_property():
 def test_get_pagination_response_headers():
     uut = LayoutGenerator({}, page_size_params="limit", next_headers=["X-Next", "Link"])
     op_data = {
-        "parameters": [{"name": "limit", "in": "query"}],
-        "responses": {
-            "404": {"headers": {"X-Next": {"schema": {"type": "string"}}}},
-            "201": {"description": "created"},
-            "200": {"headers": {"Link": {"schema": {"type": "string"}}}},
+        PARAMS: [{NAME: "limit", IN: "query"}],
+        RESPONSES: {
+            "404": {HEADERS: {"X-Next": {SCHEMA: {TYPE: "string"}}}},
+            "201": {DESC: "created"},
+            "200": {HEADERS: {"Link": {SCHEMA: {TYPE: "string"}}}},
         },
     }
     expected = PaginationNames(page_size="limit", next_header="Link")
     assert expected == uut.get_pagination(op_data)
 
     no_headers = {
-        "parameters": [{"name": "limit", "in": "query"}],
-        "responses": {
-            "500": {"description": "error"},
-            "200": {"description": "ok"},
+        PARAMS: [{NAME: "limit", IN: "query"}],
+        RESPONSES: {
+            "500": {DESC: "error"},
+            "200": {DESC: "ok"},
         },
     }
     assert PaginationNames(page_size="limit") == uut.get_pagination(no_headers)
@@ -769,13 +775,13 @@ def test_get_pagination_response_headers():
 
 def test_get_summary_fields_non_dict_properties():
     op_data = {
-        "responses": {
+        RESPONSES: {
             "200": {
-                "content": {
+                CONTENT: {
                     "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": ["id", "name"],
+                        SCHEMA: {
+                            TYPE: "object",
+                            PROPS: ["id", "name"],
                         },
                     },
                 },
@@ -823,32 +829,32 @@ def test_get_summary_fields_items_property():
 
 def test_get_summary_fields_nested_items_property():
     oas = {
-        "components": {
-            "schemas": {
+        COMPONENTS: {
+            SCHEMAS: {
                 "Pet": {
-                    "type": "object",
-                    "properties": {
-                        "id": {"type": "integer"},
-                        "name": {"type": "string"},
+                    TYPE: "object",
+                    PROPS: {
+                        "id": {TYPE: "integer"},
+                        "name": {TYPE: "string"},
                     },
                 },
             },
         },
     }
     op_data = {
-        "responses": {
+        RESPONSES: {
             "200": {
-                "content": {
+                CONTENT: {
                     "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
+                        SCHEMA: {
+                            TYPE: "object",
+                            PROPS: {
                                 "page": {
-                                    "type": "object",
-                                    "properties": {
+                                    TYPE: "object",
+                                    PROPS: {
                                         "data": {
-                                            "type": "array",
-                                            "items": {"$ref": "#/components/schemas/Pet"},
+                                            TYPE: "array",
+                                            ITEMS: {REFS: "#/components/schemas/Pet"},
                                         },
                                     },
                                 },

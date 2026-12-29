@@ -12,10 +12,14 @@ from openapi_spec_tools.layout.types import LayoutNode
 from openapi_spec_tools.layout.types import PaginationNames
 from openapi_spec_tools.layout.types import ReferenceSubcommand
 from openapi_spec_tools.layout.utils import file_to_tree
+from tests.constants import DESC
 from tests.constants import OP_ID
 from tests.constants import PATHS
+from tests.constants import RESPONSES
 from tests.constants import SERVERS
+from tests.constants import SUM
 from tests.constants import URL
+from tests.constants import X_DEPRECATED
 from tests.helpers import asset_filename
 
 S1 = '\n    '
@@ -122,14 +126,14 @@ def _group(command: str, identifier: str, children: list[LayoutNode], **kwargs: 
 
 def test_app_definition_hides_parents_without_visible_operations():
     def spec_op(op_id: str, **extra: Any) -> dict[str, Any]:
-        return {"operationId": op_id, "responses": {"200": {"description": "ok"}}, **extra}
+        return {OP_ID: op_id, RESPONSES: {"200": {DESC: "ok"}}, **extra}
 
     oas = {
-        "paths": {
+        PATHS: {
             "/visible": {"get": spec_op("visibleOp")},
             "/gone": {"delete": spec_op("goneOp", deprecated=True)},
-            "/old": {"delete": spec_op("oldOp", **{"x-deprecated": "1.2.3"})},
-            "/blank": {"get": spec_op("blankOp", **{"x-deprecated": ""})},
+            "/old": {"delete": spec_op("oldOp", **{X_DEPRECATED: "1.2.3"})},
+            "/blank": {"get": spec_op("blankOp", **{X_DEPRECATED: ""})},
         }
     }
     visible = _op("show", "visibleOp")
@@ -232,11 +236,11 @@ def test_app_definition_hides_parents_without_visible_operations():
 
 def test_app_definition_hides_hidden_op_commands():
     oas = {
-        "paths": {
+        PATHS: {
             "/visible": {
                 "get": {
-                    "operationId": "visibleOp",
-                    "responses": {"200": {"description": "ok"}},
+                    OP_ID: "visibleOp",
+                    RESPONSES: {"200": {DESC: "ok"}},
                 }
             }
         }
@@ -906,8 +910,8 @@ def test_function_definition_forced_single():
 
 def test_function_definition_repeated_parents() -> None:
     oas = open_oas(asset_filename("cyclic_body.yaml"))
-    oas["paths"]["/pets"] = {
-        "get": {OP_ID: "listPets", "summary": "List pets"},
+    oas[PATHS]["/pets"] = {
+        "get": {OP_ID: "listPets", SUM: "List pets"},
     }
     subscribe = LayoutNode(command="subscribe", identifier="createSubscription")
     listed = LayoutNode(command="list", identifier="listPets")

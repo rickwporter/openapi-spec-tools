@@ -9,6 +9,26 @@ from openapi_spec_tools.core.flatten import apply_one_of
 from openapi_spec_tools.core.flatten import flatten_collection
 from openapi_spec_tools.core.flatten import flatten_schema
 from openapi_spec_tools.core.flatten import is_simple_type
+from tests.constants import ADDITIONAL_PROPS
+from tests.constants import ALL_OF
+from tests.constants import ANY_OF
+from tests.constants import COLLECT
+from tests.constants import DESC
+from tests.constants import ENUM
+from tests.constants import FORMAT
+from tests.constants import ITEMS
+from tests.constants import MIN_ITEMS
+from tests.constants import NULLABLE
+from tests.constants import ONE_OF
+from tests.constants import PROPS
+from tests.constants import READ_ONLY
+from tests.constants import REFS
+from tests.constants import REQUIRED
+from tests.constants import SINGLE
+from tests.constants import TYPE
+from tests.constants import X_FIELD
+from tests.constants import X_PARENTS
+from tests.constants import X_REF
 
 
 @pytest.mark.parametrize(
@@ -17,38 +37,38 @@ from openapi_spec_tools.core.flatten import is_simple_type
         pytest.param(None, {}, id="none"),
         pytest.param({}, {}, id="empty"),
         pytest.param(
-            {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]},
+            {TYPE: "object", PROPS: {"name": {TYPE: "string"}}, REQUIRED: ["name"]},
             {
-                "type": "object",
-                "properties": {"name": {"type": "string", "x-field": "name", "required": True}},
-                "required": ["name"],
+                TYPE: "object",
+                PROPS: {"name": {TYPE: "string", X_FIELD: "name", REQUIRED: True}},
+                REQUIRED: ["name"],
             },
             id="plain",
         ),
         pytest.param(
             {
-                "type": "object",
-                "description": "root",
-                "properties": {
-                    "id": {"type": "integer"},
+                TYPE: "object",
+                DESC: "root",
+                PROPS: {
+                    "id": {TYPE: "integer"},
                     "owner": {
-                        "type": "object",
-                        "description": "the owner",
-                        "properties": {"name": {"type": "string", "description": "owner name"}},
+                        TYPE: "object",
+                        DESC: "the owner",
+                        PROPS: {"name": {TYPE: "string", DESC: "owner name"}},
                     },
                 },
             },
             {
-                "type": "object",
-                "description": "root",
-                "properties": {
-                    "id": {"type": "integer", "x-field": "id", "required": False},
+                TYPE: "object",
+                DESC: "root",
+                PROPS: {
+                    "id": {TYPE: "integer", X_FIELD: "id", REQUIRED: False},
                     "owner.name": {
-                        "type": "string",
-                        "description": "owner name",
-                        "x-parents": ["owner"],
-                        "x-field": "name",
-                        "required": False,
+                        TYPE: "string",
+                        DESC: "owner name",
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "name",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -56,115 +76,115 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["id", "owner", "missing"],
-                "properties": {
-                    "id": {"type": "integer"},
+                TYPE: "object",
+                REQUIRED: ["id", "owner", "missing"],
+                PROPS: {
+                    "id": {TYPE: "integer"},
                     "owner": {
-                        "type": "object",
-                        "required": ["name", "home"],
-                        "properties": {
-                            "name": {"type": "string"},
-                            "nickname": {"type": "string"},
+                        TYPE: "object",
+                        REQUIRED: ["name", "home"],
+                        PROPS: {
+                            "name": {TYPE: "string"},
+                            "nickname": {TYPE: "string"},
                             "home": {
-                                "type": "object",
-                                "required": ["street"],
-                                "properties": {
-                                    "street": {"type": "string"},
-                                    "city": {"type": "string"},
+                                TYPE: "object",
+                                REQUIRED: ["street"],
+                                PROPS: {
+                                    "street": {TYPE: "string"},
+                                    "city": {TYPE: "string"},
                                 },
                             },
                         },
                     },
-                    "tag": {"type": "string"},
+                    "tag": {TYPE: "string"},
                 },
             },
             {
-                "type": "object",
-                "required": ["id", "owner.name", "owner.home.street", "missing"],
-                "properties": {
-                    "id": {"type": "integer", "x-field": "id", "required": True},
-                    "owner.name": {"type": "string", "x-parents": ["owner"], "x-field": "name", "required": True},
+                TYPE: "object",
+                REQUIRED: ["id", "owner.name", "owner.home.street", "missing"],
+                PROPS: {
+                    "id": {TYPE: "integer", X_FIELD: "id", REQUIRED: True},
+                    "owner.name": {TYPE: "string", X_PARENTS: ["owner"], X_FIELD: "name", REQUIRED: True},
                     "owner.nickname": {
-                        "type": "string",
-                        "x-parents": ["owner"],
-                        "x-field": "nickname",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "nickname",
+                        REQUIRED: False,
                     },
                     "owner.home.street": {
-                        "type": "string",
-                        "x-parents": ["owner", "home"],
-                        "x-field": "street",
-                        "required": True,
+                        TYPE: "string",
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "street",
+                        REQUIRED: True,
                     },
                     "owner.home.city": {
-                        "type": "string",
-                        "x-parents": ["owner", "home"],
-                        "x-field": "city",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "city",
+                        REQUIRED: False,
                     },
-                    "tag": {"type": "string", "x-field": "tag", "required": False},
+                    "tag": {TYPE: "string", X_FIELD: "tag", REQUIRED: False},
                 },
             },
             id="nested-required",
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["id"],
-                "properties": {
-                    "id": {"type": "integer"},
+                TYPE: "object",
+                REQUIRED: ["id"],
+                PROPS: {
+                    "id": {TYPE: "integer"},
                     "owner": {
-                        "type": "object",
-                        "required": ["name"],
-                        "properties": {"name": {"type": "string"}},
+                        TYPE: "object",
+                        REQUIRED: ["name"],
+                        PROPS: {"name": {TYPE: "string"}},
                     },
                 },
             },
             {
-                "type": "object",
-                "required": ["id"],
-                "properties": {
-                    "id": {"type": "integer", "x-field": "id", "required": True},
-                    "owner.name": {"type": "string", "x-parents": ["owner"], "x-field": "name", "required": False},
+                TYPE: "object",
+                REQUIRED: ["id"],
+                PROPS: {
+                    "id": {TYPE: "integer", X_FIELD: "id", REQUIRED: True},
+                    "owner.name": {TYPE: "string", X_PARENTS: ["owner"], X_FIELD: "name", REQUIRED: False},
                 },
             },
             id="optional-parent",
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["owner"],
-                "properties": {
+                TYPE: "object",
+                REQUIRED: ["owner"],
+                PROPS: {
                     "owner": {
-                        "type": "object",
-                        "properties": {"name": {"type": "string"}},
+                        TYPE: "object",
+                        PROPS: {"name": {TYPE: "string"}},
                     }
                 },
             },
             {
-                "type": "object",
-                "required": [],
-                "properties": {
-                    "owner.name": {"type": "string", "x-parents": ["owner"], "x-field": "name", "required": False},
+                TYPE: "object",
+                REQUIRED: [],
+                PROPS: {
+                    "owner.name": {TYPE: "string", X_PARENTS: ["owner"], X_FIELD: "name", REQUIRED: False},
                 },
             },
             id="required-parent-without-required-children",
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "required": ["meta"],
-                            "properties": {
+                        TYPE: "array",
+                        ITEMS: {
+                            TYPE: "object",
+                            REQUIRED: ["meta"],
+                            PROPS: {
                                 "meta": {
-                                    "type": "object",
-                                    "required": ["color"],
-                                    "properties": {"color": {"type": "string"}},
+                                    TYPE: "object",
+                                    REQUIRED: ["color"],
+                                    PROPS: {"color": {TYPE: "string"}},
                                 }
                             },
                         },
@@ -172,14 +192,14 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags.meta.color": {
-                        "type": "string",
-                        "x-parents": ["tags", "meta"],
-                        "x-field": "color",
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["tags", "meta"],
+                        X_FIELD: "color",
+                        SINGLE: True,
+                        REQUIRED: False,
                     }
                 },
             },
@@ -187,70 +207,70 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["tags"],
-                "properties": {
-                    "id": {"type": "integer"},
+                TYPE: "object",
+                REQUIRED: ["tags"],
+                PROPS: {
+                    "id": {TYPE: "integer"},
                     "tags": {
-                        "type": ["array", "null"],
-                        "items": {
-                            "type": "object",
-                            "required": ["name"],
-                            "properties": {
-                                "name": {"type": "string"},
-                                "color": {"type": "string"},
+                        TYPE: ["array", "null"],
+                        ITEMS: {
+                            TYPE: "object",
+                            REQUIRED: ["name"],
+                            PROPS: {
+                                "name": {TYPE: "string"},
+                                "color": {TYPE: "string"},
                                 "home": {
-                                    "type": "object",
-                                    "required": ["city"],
-                                    "properties": {
-                                        "city": {"type": "string"},
-                                        "street": {"type": "string"},
+                                    TYPE: "object",
+                                    REQUIRED: ["city"],
+                                    PROPS: {
+                                        "city": {TYPE: "string"},
+                                        "street": {TYPE: "string"},
                                     },
                                 },
                             },
                         },
                     },
-                    "labels": {"type": "array", "items": {"type": "string"}},
+                    "labels": {TYPE: "array", ITEMS: {TYPE: "string"}},
                 },
             },
             {
-                "type": "object",
-                "required": [],
-                "properties": {
-                    "id": {"type": "integer", "x-field": "id", "required": False},
+                TYPE: "object",
+                REQUIRED: [],
+                PROPS: {
+                    "id": {TYPE: "integer", X_FIELD: "id", REQUIRED: False},
                     "tags.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "tags.color": {
-                        "type": "string",
-                        "x-field": "color",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "color",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "tags.home.city": {
-                        "type": "string",
-                        "x-field": "city",
-                        "x-parents": ["tags", "home"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "city",
+                        X_PARENTS: ["tags", "home"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "tags.home.street": {
-                        "type": "string",
-                        "x-field": "street",
-                        "x-parents": ["tags", "home"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "street",
+                        X_PARENTS: ["tags", "home"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "labels": {
-                        "type": "string",
-                        "x-collection": "array",
-                        "x-field": "labels",
-                        "required": False,
+                        TYPE: "string",
+                        COLLECT: "array",
+                        X_FIELD: "labels",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -258,25 +278,25 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["id", "tags"],
-                "properties": {
-                    "id": {"type": "integer"},
+                TYPE: "object",
+                REQUIRED: ["id", "tags"],
+                PROPS: {
+                    "id": {TYPE: "integer"},
                     "tags": {
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                            "type": "object",
-                            "required": ["name", "home"],
-                            "properties": {
-                                "name": {"type": "string"},
-                                "color": {"type": "string"},
+                        TYPE: "array",
+                        MIN_ITEMS: 1,
+                        ITEMS: {
+                            TYPE: "object",
+                            REQUIRED: ["name", "home"],
+                            PROPS: {
+                                "name": {TYPE: "string"},
+                                "color": {TYPE: "string"},
                                 "home": {
-                                    "type": "object",
-                                    "required": ["city"],
-                                    "properties": {
-                                        "city": {"type": "string"},
-                                        "street": {"type": "string"},
+                                    TYPE: "object",
+                                    REQUIRED: ["city"],
+                                    PROPS: {
+                                        "city": {TYPE: "string"},
+                                        "street": {TYPE: "string"},
                                     },
                                 },
                             },
@@ -285,37 +305,37 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "required": ["id", "tags.name", "tags.home.city"],
-                "properties": {
-                    "id": {"type": "integer", "x-field": "id", "required": True},
+                TYPE: "object",
+                REQUIRED: ["id", "tags.name", "tags.home.city"],
+                PROPS: {
+                    "id": {TYPE: "integer", X_FIELD: "id", REQUIRED: True},
                     "tags.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": True,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: True,
                     },
                     "tags.color": {
-                        "type": "string",
-                        "x-field": "color",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "color",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "tags.home.city": {
-                        "type": "string",
-                        "x-field": "city",
-                        "x-parents": ["tags", "home"],
-                        "x-forced-single": True,
-                        "required": True,
+                        TYPE: "string",
+                        X_FIELD: "city",
+                        X_PARENTS: ["tags", "home"],
+                        SINGLE: True,
+                        REQUIRED: True,
                     },
                     "tags.home.street": {
-                        "type": "string",
-                        "x-field": "street",
-                        "x-parents": ["tags", "home"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "street",
+                        X_PARENTS: ["tags", "home"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                 },
             },
@@ -323,30 +343,30 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["tags"],
-                "properties": {
+                TYPE: "object",
+                REQUIRED: ["tags"],
+                PROPS: {
                     "tags": {
-                        "type": "array",
-                        "minItems": 0,
-                        "items": {
-                            "type": "object",
-                            "required": ["name"],
-                            "properties": {"name": {"type": "string"}},
+                        TYPE: "array",
+                        MIN_ITEMS: 0,
+                        ITEMS: {
+                            TYPE: "object",
+                            REQUIRED: ["name"],
+                            PROPS: {"name": {TYPE: "string"}},
                         },
                     }
                 },
             },
             {
-                "type": "object",
-                "required": [],
-                "properties": {
+                TYPE: "object",
+                REQUIRED: [],
+                PROPS: {
                     "tags.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     }
                 },
             },
@@ -354,28 +374,28 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags": {
-                        "type": ["array", "null"],
-                        "minItems": 2,
-                        "items": {
-                            "type": "object",
-                            "required": ["name"],
-                            "properties": {"name": {"type": "string"}},
+                        TYPE: ["array", "null"],
+                        MIN_ITEMS: 2,
+                        ITEMS: {
+                            TYPE: "object",
+                            REQUIRED: ["name"],
+                            PROPS: {"name": {TYPE: "string"}},
                         },
                     }
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     }
                 },
             },
@@ -383,19 +403,19 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "owner": {
-                        "type": "object",
-                        "required": ["tags"],
-                        "properties": {
+                        TYPE: "object",
+                        REQUIRED: ["tags"],
+                        PROPS: {
                             "tags": {
-                                "type": "array",
-                                "minItems": 1,
-                                "items": {
-                                    "type": "object",
-                                    "required": ["name"],
-                                    "properties": {"name": {"type": "string"}},
+                                TYPE: "array",
+                                MIN_ITEMS: 1,
+                                ITEMS: {
+                                    TYPE: "object",
+                                    REQUIRED: ["name"],
+                                    PROPS: {"name": {TYPE: "string"}},
                                 },
                             }
                         },
@@ -403,14 +423,14 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "owner.tags.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["owner", "tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["owner", "tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     }
                 },
             },
@@ -418,28 +438,28 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "required": ["pet"],
-                "properties": {
+                TYPE: "object",
+                REQUIRED: ["pet"],
+                PROPS: {
                     "pet": {
-                        "oneOf": [
+                        ONE_OF: [
                             {
-                                "type": "array",
-                                "minItems": 1,
-                                "items": {
-                                    "type": "object",
-                                    "required": ["name"],
-                                    "properties": {
-                                        "name": {"type": "string"},
-                                        "color": {"type": "string"},
+                                TYPE: "array",
+                                MIN_ITEMS: 1,
+                                ITEMS: {
+                                    TYPE: "object",
+                                    REQUIRED: ["name"],
+                                    PROPS: {
+                                        "name": {TYPE: "string"},
+                                        "color": {TYPE: "string"},
                                     },
                                 },
                             },
                             {
-                                "type": "object",
-                                "required": "id",
-                                "properties": {
-                                    "id": {"type": "string"},
+                                TYPE: "object",
+                                REQUIRED: "id",
+                                PROPS: {
+                                    "id": {TYPE: "string"},
                                 }
                             },
                         ]
@@ -447,22 +467,22 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "required": ["pet.name"],
-                "properties": {
+                TYPE: "object",
+                REQUIRED: ["pet.name"],
+                PROPS: {
                     "pet.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": True,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: True,
                     },
                     "pet.color": {
-                        "type": "string",
-                        "x-field": "color",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "color",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                 },
             },
@@ -470,24 +490,24 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet": {
-                        "oneOf": [
+                        ONE_OF: [
                             {
-                                "type": "array",
-                                "minItems": 1,
-                                "items": {
-                                    "type": "object",
-                                    "required": ["name"],
-                                    "properties": {"name": {"type": "string"}},
+                                TYPE: "array",
+                                MIN_ITEMS: 1,
+                                ITEMS: {
+                                    TYPE: "object",
+                                    REQUIRED: ["name"],
+                                    PROPS: {"name": {TYPE: "string"}},
                                 },
                             },
                             {
-                                "type": "object",
-                                "required": "id",
-                                "properties": {
-                                    "id": {"type": "string"},
+                                TYPE: "object",
+                                REQUIRED: "id",
+                                PROPS: {
+                                    "id": {TYPE: "string"},
                                 }
                             },
                         ]
@@ -495,14 +515,14 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     }
                 },
             },
@@ -510,43 +530,43 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
-                    "labels": {"type": "array", "description": "Names", "items": {"type": "string"}},
-                    "flags": {"type": "array", "items": {"type": "boolean"}},
-                    "scores": {"type": "array", "items": {"type": "number", "format": "double"}},
-                    "ids": {"type": ["array", "null"], "items": {"type": "integer", "format": "int64"}},
+                TYPE: "object",
+                PROPS: {
+                    "labels": {TYPE: "array", DESC: "Names", ITEMS: {TYPE: "string"}},
+                    "flags": {TYPE: "array", ITEMS: {TYPE: "boolean"}},
+                    "scores": {TYPE: "array", ITEMS: {TYPE: "number", FORMAT: "double"}},
+                    "ids": {TYPE: ["array", "null"], ITEMS: {TYPE: "integer", FORMAT: "int64"}},
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "labels": {
-                        "type": "string",
-                        "description": "Names",
-                        "x-collection": "array",
-                        "x-field": "labels",
-                        "required": False,
+                        TYPE: "string",
+                        DESC: "Names",
+                        COLLECT: "array",
+                        X_FIELD: "labels",
+                        REQUIRED: False,
                     },
                     "flags": {
-                        "type": "boolean",
-                        "x-collection": "array",
-                        "x-field": "flags",
-                        "required": False,
+                        TYPE: "boolean",
+                        COLLECT: "array",
+                        X_FIELD: "flags",
+                        REQUIRED: False,
                     },
                     "scores": {
-                        "type": "number",
-                        "format": "double",
-                        "x-collection": "array",
-                        "x-field": "scores",
-                        "required": False,
+                        TYPE: "number",
+                        FORMAT: "double",
+                        COLLECT: "array",
+                        X_FIELD: "scores",
+                        REQUIRED: False,
                     },
                     "ids": {
-                        "type": "integer",
-                        "format": "int64",
-                        "x-collection": "array",
-                        "x-field": "ids",
-                        "required": False,
+                        TYPE: "integer",
+                        FORMAT: "int64",
+                        COLLECT: "array",
+                        X_FIELD: "ids",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -554,36 +574,36 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "description": "A pet",
-                "oneOf": [
+                DESC: "A pet",
+                ONE_OF: [
                     {
-                        "type": "object",
-                        "required": ["name"],
-                        "properties": {
-                            "name": {"type": "string"},
-                            "home": {"type": "object", "properties": {"city": {"type": "string"}}},
+                        TYPE: "object",
+                        REQUIRED: ["name"],
+                        PROPS: {
+                            "name": {TYPE: "string"},
+                            "home": {TYPE: "object", PROPS: {"city": {TYPE: "string"}}},
                         },
                     },
                     {
-                        "type": "object",
-                        "required": "id",
-                        "properties": {
-                            "id": {"type": "string"},
+                        TYPE: "object",
+                        REQUIRED: "id",
+                        PROPS: {
+                            "id": {TYPE: "string"},
                         }
                     },
                 ],
             },
             {
-                "description": "A pet",
-                "type": "object",
-                "required": ["name"],
-                "properties": {
-                    "name": {"type": "string", "x-field": "name", "required": True},
+                DESC: "A pet",
+                TYPE: "object",
+                REQUIRED: ["name"],
+                PROPS: {
+                    "name": {TYPE: "string", X_FIELD: "name", REQUIRED: True},
                     "home.city": {
-                        "type": "string",
-                        "x-field": "city",
-                        "x-parents": ["home"],
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "city",
+                        X_PARENTS: ["home"],
+                        REQUIRED: False,
                     },
                 },
             },
@@ -591,38 +611,38 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "nullable": True,
-                        "oneOf": [
-                            {"type": "string", "enum": ["open", "closed"]},
-                            {"type": "integer"},
+                        DESC: "Current status",
+                        NULLABLE: True,
+                        ONE_OF: [
+                            {TYPE: "string", ENUM: ["open", "closed"]},
+                            {TYPE: "integer"},
                         ],
                     },
                     "label": {
-                        "description": "outer",
-                        "oneOf": [{"type": "string", "description": "inner"}],
+                        DESC: "outer",
+                        ONE_OF: [{TYPE: "string", DESC: "inner"}],
                     },
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "nullable": True,
-                        "type": "string",
-                        "enum": ["open", "closed"],
-                        "x-field": "status",
-                        "required": False,
+                        DESC: "Current status",
+                        NULLABLE: True,
+                        TYPE: "string",
+                        ENUM: ["open", "closed"],
+                        X_FIELD: "status",
+                        REQUIRED: False,
                     },
                     "label": {
-                        "description": "inner",
-                        "type": "string",
-                        "x-field": "label",
-                        "required": False,
+                        DESC: "inner",
+                        TYPE: "string",
+                        X_FIELD: "label",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -630,25 +650,25 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet": {
-                        "oneOf": [
+                        ONE_OF: [
                             {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "name": {"type": "string"},
-                                        "color": {"type": "string"},
+                                TYPE: "array",
+                                ITEMS: {
+                                    TYPE: "object",
+                                    PROPS: {
+                                        "name": {TYPE: "string"},
+                                        "color": {TYPE: "string"},
                                     },
                                 },
                             },
                             {
-                                "type": "object",
-                                "required": "id",
-                                "properties": {
-                                    "id": {"type": "string"},
+                                TYPE: "object",
+                                REQUIRED: "id",
+                                PROPS: {
+                                    "id": {TYPE: "string"},
                                 }
                             },
                         ]
@@ -656,53 +676,53 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "pet.color": {
-                        "type": "string",
-                        "x-field": "color",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "color",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                 },
             },
             id="oneOf-collection",
         ),
-        pytest.param({"oneOf": []}, {"oneOf": []}, id="empty-oneOf"),
+        pytest.param({ONE_OF: []}, {ONE_OF: []}, id="empty-oneOf"),
         pytest.param(
             {
-                "description": "A pet",
-                "anyOf": [
+                DESC: "A pet",
+                ANY_OF: [
                     {
-                        "type": "object",
-                        "required": ["name"],
-                        "properties": {
-                            "name": {"type": "string"},
-                            "home": {"type": "object", "properties": {"city": {"type": "string"}}},
+                        TYPE: "object",
+                        REQUIRED: ["name"],
+                        PROPS: {
+                            "name": {TYPE: "string"},
+                            "home": {TYPE: "object", PROPS: {"city": {TYPE: "string"}}},
                         },
                     },
-                    {"type": "string"},
+                    {TYPE: "string"},
                 ],
             },
             {
-                "description": "A pet",
-                "type": "object",
-                "required": ["name"],
-                "properties": {
-                    "name": {"type": "string", "x-field": "name", "required": True},
+                DESC: "A pet",
+                TYPE: "object",
+                REQUIRED: ["name"],
+                PROPS: {
+                    "name": {TYPE: "string", X_FIELD: "name", REQUIRED: True},
                     "home.city": {
-                        "type": "string",
-                        "x-field": "city",
-                        "x-parents": ["home"],
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "city",
+                        X_PARENTS: ["home"],
+                        REQUIRED: False,
                     },
                 },
             },
@@ -710,43 +730,43 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "anyOf": [
-                            {"type": "string", "enum": ["open", "closed"]},
-                            {"type": "integer"},
+                        DESC: "Current status",
+                        ANY_OF: [
+                            {TYPE: "string", ENUM: ["open", "closed"]},
+                            {TYPE: "integer"},
                         ],
                     },
                     "label": {
-                        "description": "outer",
-                        "anyOf": [
+                        DESC: "outer",
+                        ANY_OF: [
                             {
-                                "type": "object",
-                                "properties": {"text": {"type": "string", "description": "inner"}},
+                                TYPE: "object",
+                                PROPS: {"text": {TYPE: "string", DESC: "inner"}},
                             },
-                            {"type": "string"},
+                            {TYPE: "string"},
                         ],
                     },
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "type": "string",
-                        "enum": ["open", "closed"],
-                        "x-field": "status",
-                        "required": False,
+                        DESC: "Current status",
+                        TYPE: "string",
+                        ENUM: ["open", "closed"],
+                        X_FIELD: "status",
+                        REQUIRED: False,
                     },
                     "label.text": {
-                        "type": "string",
-                        "description": "inner",
-                        "x-field": "text",
-                        "x-parents": ["label"],
-                        "required": False,
+                        TYPE: "string",
+                        DESC: "inner",
+                        X_FIELD: "text",
+                        X_PARENTS: ["label"],
+                        REQUIRED: False,
                     },
                 },
             },
@@ -754,83 +774,83 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet": {
-                        "anyOf": [
+                        ANY_OF: [
                             {
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "name": {"type": "string"},
-                                        "color": {"type": "string"},
+                                TYPE: "array",
+                                ITEMS: {
+                                    TYPE: "object",
+                                    PROPS: {
+                                        "name": {TYPE: "string"},
+                                        "color": {TYPE: "string"},
                                     },
                                 },
                             },
-                            {"type": "string"},
+                            {TYPE: "string"},
                         ]
                     },
                     "labels": {
-                        "anyOf": [
-                            {"type": "array", "items": {"type": "string"}},
-                            {"type": "null"},
+                        ANY_OF: [
+                            {TYPE: "array", ITEMS: {TYPE: "string"}},
+                            {TYPE: "null"},
                         ]
                     },
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "pet.name": {
-                        "type": "string",
-                        "x-field": "name",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "name",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "pet.color": {
-                        "type": "string",
-                        "x-field": "color",
-                        "x-parents": ["pet"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "color",
+                        X_PARENTS: ["pet"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "labels": {
-                        "type": "string",
-                        "x-collection": "array",
-                        "x-field": "labels",
-                        "required": False,
+                        TYPE: "string",
+                        COLLECT: "array",
+                        X_FIELD: "labels",
+                        REQUIRED: False,
                     },
                 },
             },
             id="anyOf-collection",
         ),
-        pytest.param({"anyOf": []}, {"anyOf": []}, id="empty-anyOf"),
+        pytest.param({ANY_OF: []}, {ANY_OF: []}, id="empty-anyOf"),
         pytest.param(
             {
-                "readOnly": True,
-                "anyOf": [
+                READ_ONLY: True,
+                ANY_OF: [
                     {
-                        "type": "object",
-                        "properties": {
-                            "name": {"type": "string"},
-                            "color": {"type": "string", "readOnly": False},
+                        TYPE: "object",
+                        PROPS: {
+                            "name": {TYPE: "string"},
+                            "color": {TYPE: "string", READ_ONLY: False},
                         },
                     },
-                    {"type": "string"},
+                    {TYPE: "string"},
                 ],
             },
             {
-                "readOnly": True,
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string", "readOnly": True, "x-field": "name", "required": False},
+                READ_ONLY: True,
+                TYPE: "object",
+                PROPS: {
+                    "name": {TYPE: "string", READ_ONLY: True, X_FIELD: "name", REQUIRED: False},
                     "color": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "color",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "color",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -838,25 +858,25 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "allOf": [
+                ALL_OF: [
                     {
-                        "type": "object",
-                        "properties": {
-                            "home": {"type": "object", "properties": {"city": {"type": "string"}}}
+                        TYPE: "object",
+                        PROPS: {
+                            "home": {TYPE: "object", PROPS: {"city": {TYPE: "string"}}}
                         },
                     }
                 ]
             },
             {
-                "allOf": [
+                ALL_OF: [
                     {
-                        "type": "object",
-                        "properties": {
+                        TYPE: "object",
+                        PROPS: {
                             "home.city": {
-                                "type": "string",
-                                "x-parents": ["home"],
-                                "x-field": "city",
-                                "required": False,
+                                TYPE: "string",
+                                X_PARENTS: ["home"],
+                                X_FIELD: "city",
+                                REQUIRED: False,
                             },
                         },
                     }
@@ -866,44 +886,44 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
-                    "extra": {"type": "object", "additionalProperties": {"type": "string"}},
-                    "empty": {"type": "object", "properties": {}},
+                TYPE: "object",
+                PROPS: {
+                    "extra": {TYPE: "object", ADDITIONAL_PROPS: {TYPE: "string"}},
+                    "empty": {TYPE: "object", PROPS: {}},
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "extra": {
-                        "type": "object",
-                        "additionalProperties": {"type": "string"},
-                        "x-field": "extra",
-                        "required": False,
+                        TYPE: "object",
+                        ADDITIONAL_PROPS: {TYPE: "string"},
+                        X_FIELD: "extra",
+                        REQUIRED: False,
                     },
-                    "empty": {"type": "object", "properties": {}, "x-field": "empty", "required": False},
+                    "empty": {TYPE: "object", PROPS: {}, X_FIELD: "empty", REQUIRED: False},
                 },
             },
             id="no-cascaded-properties",
         ),
         pytest.param(
             {
-                "properties": {
+                PROPS: {
                     "owner": {
-                        "properties": {
-                            "home.city": {"type": "string", "x-parents": ["home"]},
+                        PROPS: {
+                            "home.city": {TYPE: "string", X_PARENTS: ["home"]},
                             "name": "bad",
                         }
                     }
                 }
             },
             {
-                "properties": {
+                PROPS: {
                     "owner.home.city": {
-                        "type": "string",
-                        "x-parents": ["owner", "home"],
-                        "x-field": "city",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "city",
+                        REQUIRED: False,
                     },
                     "owner.name": "bad",
                 }
@@ -911,14 +931,14 @@ from openapi_spec_tools.core.flatten import is_simple_type
             id="existing-parents",
         ),
         pytest.param(
-            {"properties": {"owner": {"properties": {"city": {"type": "string", "x-parents": "home"}}}}},
+            {PROPS: {"owner": {PROPS: {"city": {TYPE: "string", X_PARENTS: "home"}}}}},
             {
-                "properties": {
+                PROPS: {
                     "owner.city": {
-                        "type": "string",
-                        "x-parents": ["owner", "home"],
-                        "x-field": "city",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "city",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -926,41 +946,41 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "$ref": "#/components/schemas/Owner",
-                "x-reference": "Owner",
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string"},
+                REFS: "#/components/schemas/Owner",
+                X_REF: "Owner",
+                TYPE: "object",
+                PROPS: {
+                    "name": {TYPE: "string"},
                     "home": {
-                        "$ref": "#/components/schemas/Address",
-                        "type": "object",
-                        "properties": {
-                            "street": {"type": "string"},
-                            "zip_code": {"$ref": "#/components/schemas/ZipCode", "type": "string"},
+                        REFS: "#/components/schemas/Address",
+                        TYPE: "object",
+                        PROPS: {
+                            "street": {TYPE: "string"},
+                            "zip_code": {REFS: "#/components/schemas/ZipCode", TYPE: "string"},
                         },
                     },
                 },
             },
             {
-                "$ref": "#/components/schemas/Owner",
-                "x-reference": "Owner",
-                "type": "object",
-                "properties": {
-                    "name": {"type": "string", "x-field": "name", "x-reference": "Owner", "required": False},
+                REFS: "#/components/schemas/Owner",
+                X_REF: "Owner",
+                TYPE: "object",
+                PROPS: {
+                    "name": {TYPE: "string", X_FIELD: "name", X_REF: "Owner", REQUIRED: False},
                     "home.street": {
-                        "type": "string",
-                        "x-field": "street",
-                        "x-parents": ["home"],
-                        "x-reference": "Address",
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "street",
+                        X_PARENTS: ["home"],
+                        X_REF: "Address",
+                        REQUIRED: False,
                     },
                     "home.zip_code": {
-                        "$ref": "#/components/schemas/ZipCode",
-                        "type": "string",
-                        "x-field": "zip_code",
-                        "x-parents": ["home"],
-                        "x-reference": "ZipCode",
-                        "required": False,
+                        REFS: "#/components/schemas/ZipCode",
+                        TYPE: "string",
+                        X_FIELD: "zip_code",
+                        X_PARENTS: ["home"],
+                        X_REF: "ZipCode",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -968,20 +988,20 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "x-reference": "Owner",
-                "properties": {
-                    "home": {"type": "object", "properties": {"city": {"type": "string"}}},
+                X_REF: "Owner",
+                PROPS: {
+                    "home": {TYPE: "object", PROPS: {"city": {TYPE: "string"}}},
                 },
             },
             {
-                "x-reference": "Owner",
-                "properties": {
+                X_REF: "Owner",
+                PROPS: {
                     "home.city": {
-                        "type": "string",
-                        "x-field": "city",
-                        "x-parents": ["home"],
-                        "x-reference": "Owner",
-                        "required": False,
+                        TYPE: "string",
+                        X_FIELD: "city",
+                        X_PARENTS: ["home"],
+                        X_REF: "Owner",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -989,45 +1009,45 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "readOnly": True,
+                TYPE: "object",
+                READ_ONLY: True,
                 "example": {"name": "ada"},
-                "additionalProperties": {"type": "string"},
-                "properties": {
-                    "id": {"type": "integer", "readOnly": False},
+                ADDITIONAL_PROPS: {TYPE: "string"},
+                PROPS: {
+                    "id": {TYPE: "integer", READ_ONLY: False},
                     "owner": {
-                        "type": "object",
-                        "readOnly": False,
-                        "properties": {
-                            "name": {"type": "string"},
+                        TYPE: "object",
+                        READ_ONLY: False,
+                        PROPS: {
+                            "name": {TYPE: "string"},
                             "home": {
-                                "type": "object",
-                                "properties": {"city": {"type": "string", "readOnly": False}},
+                                TYPE: "object",
+                                PROPS: {"city": {TYPE: "string", READ_ONLY: False}},
                             },
                         },
                     },
                 },
             },
             {
-                "type": "object",
-                "readOnly": True,
+                TYPE: "object",
+                READ_ONLY: True,
                 "example": {"name": "ada"},
-                "additionalProperties": {"type": "string", "readOnly": True},
-                "properties": {
-                    "id": {"type": "integer", "readOnly": True, "x-field": "id", "required": False},
+                ADDITIONAL_PROPS: {TYPE: "string", READ_ONLY: True},
+                PROPS: {
+                    "id": {TYPE: "integer", READ_ONLY: True, X_FIELD: "id", REQUIRED: False},
                     "owner.name": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-parents": ["owner"],
-                        "x-field": "name",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "name",
+                        REQUIRED: False,
                     },
                     "owner.home.city": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-parents": ["owner", "home"],
-                        "x-field": "city",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "city",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -1035,18 +1055,18 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "owner": {
-                        "type": "object",
-                        "properties": {
-                            "name": {"type": "string"},
+                        TYPE: "object",
+                        PROPS: {
+                            "name": {TYPE: "string"},
                             "home": {
-                                "type": "object",
-                                "readOnly": True,
-                                "properties": {
-                                    "city": {"type": "string"},
-                                    "zip": {"type": "string", "readOnly": False},
+                                TYPE: "object",
+                                READ_ONLY: True,
+                                PROPS: {
+                                    "city": {TYPE: "string"},
+                                    "zip": {TYPE: "string", READ_ONLY: False},
                                 },
                             },
                         },
@@ -1054,27 +1074,27 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "owner.name": {
-                        "type": "string",
-                        "x-parents": ["owner"],
-                        "x-field": "name",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "name",
+                        REQUIRED: False,
                     },
                     "owner.home.city": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-parents": ["owner", "home"],
-                        "x-field": "city",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "city",
+                        REQUIRED: False,
                     },
                     "owner.home.zip": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-parents": ["owner", "home"],
-                        "x-field": "zip",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_PARENTS: ["owner", "home"],
+                        X_FIELD: "zip",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -1082,41 +1102,41 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "readOnly": False,
-                "properties": {
-                    "id": {"type": "integer", "readOnly": True},
-                    "name": {"type": "string"},
-                    "title": {"type": "string", "readOnly": False},
+                TYPE: "object",
+                READ_ONLY: False,
+                PROPS: {
+                    "id": {TYPE: "integer", READ_ONLY: True},
+                    "name": {TYPE: "string"},
+                    "title": {TYPE: "string", READ_ONLY: False},
                     "owner": {
-                        "type": "object",
-                        "readOnly": False,
-                        "properties": {
-                            "nickname": {"type": "string", "readOnly": True},
-                            "alias": {"type": "string"},
+                        TYPE: "object",
+                        READ_ONLY: False,
+                        PROPS: {
+                            "nickname": {TYPE: "string", READ_ONLY: True},
+                            "alias": {TYPE: "string"},
                         },
                     },
                 },
             },
             {
-                "type": "object",
-                "readOnly": False,
-                "properties": {
-                    "id": {"type": "integer", "readOnly": True, "x-field": "id", "required": False},
-                    "name": {"type": "string", "x-field": "name", "required": False},
-                    "title": {"type": "string", "readOnly": False, "x-field": "title", "required": False},
+                TYPE: "object",
+                READ_ONLY: False,
+                PROPS: {
+                    "id": {TYPE: "integer", READ_ONLY: True, X_FIELD: "id", REQUIRED: False},
+                    "name": {TYPE: "string", X_FIELD: "name", REQUIRED: False},
+                    "title": {TYPE: "string", READ_ONLY: False, X_FIELD: "title", REQUIRED: False},
                     "owner.nickname": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-parents": ["owner"],
-                        "x-field": "nickname",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "nickname",
+                        REQUIRED: False,
                     },
                     "owner.alias": {
-                        "type": "string",
-                        "x-parents": ["owner"],
-                        "x-field": "alias",
-                        "required": False,
+                        TYPE: "string",
+                        X_PARENTS: ["owner"],
+                        X_FIELD: "alias",
+                        REQUIRED: False,
                     },
                 },
             },
@@ -1124,105 +1144,105 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags": {
-                        "type": "array",
-                        "readOnly": True,
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "name": {"type": "string", "readOnly": False},
-                                "color": {"type": "string"},
+                        TYPE: "array",
+                        READ_ONLY: True,
+                        ITEMS: {
+                            TYPE: "object",
+                            PROPS: {
+                                "name": {TYPE: "string", READ_ONLY: False},
+                                "color": {TYPE: "string"},
                             },
                         },
                     },
                     "notes": {
-                        "type": "array",
-                        "readOnly": False,
-                        "items": {
-                            "type": "object",
-                            "readOnly": True,
-                            "properties": {"text": {"type": "string"}},
+                        TYPE: "array",
+                        READ_ONLY: False,
+                        ITEMS: {
+                            TYPE: "object",
+                            READ_ONLY: True,
+                            PROPS: {"text": {TYPE: "string"}},
                         },
                     },
                     "labels": {
-                        "type": "array",
-                        "readOnly": False,
-                        "items": {"type": "string", "readOnly": True},
+                        TYPE: "array",
+                        READ_ONLY: False,
+                        ITEMS: {TYPE: "string", READ_ONLY: True},
                     },
                     "flags": {
-                        "type": "array",
-                        "readOnly": True,
-                        "items": {"type": "boolean", "readOnly": False},
+                        TYPE: "array",
+                        READ_ONLY: True,
+                        ITEMS: {TYPE: "boolean", READ_ONLY: False},
                     },
                     "scores": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "value": {"type": "number"},
-                                "secret": {"type": "string", "readOnly": True},
+                        TYPE: "array",
+                        ITEMS: {
+                            TYPE: "object",
+                            PROPS: {
+                                "value": {TYPE: "number"},
+                                "secret": {TYPE: "string", READ_ONLY: True},
                             },
                         },
                     },
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "tags.name": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "name",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "name",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "tags.color": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "color",
-                        "x-parents": ["tags"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "color",
+                        X_PARENTS: ["tags"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "notes.text": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "text",
-                        "x-parents": ["notes"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "text",
+                        X_PARENTS: ["notes"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "labels": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-collection": "array",
-                        "x-field": "labels",
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        COLLECT: "array",
+                        X_FIELD: "labels",
+                        REQUIRED: False,
                     },
                     "flags": {
-                        "type": "boolean",
-                        "readOnly": True,
-                        "x-collection": "array",
-                        "x-field": "flags",
-                        "required": False,
+                        TYPE: "boolean",
+                        READ_ONLY: True,
+                        COLLECT: "array",
+                        X_FIELD: "flags",
+                        REQUIRED: False,
                     },
                     "scores.value": {
-                        "type": "number",
-                        "x-field": "value",
-                        "x-parents": ["scores"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "number",
+                        X_FIELD: "value",
+                        X_PARENTS: ["scores"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                     "scores.secret": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "secret",
-                        "x-parents": ["scores"],
-                        "x-forced-single": True,
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "secret",
+                        X_PARENTS: ["scores"],
+                        SINGLE: True,
+                        REQUIRED: False,
                     },
                 },
             },
@@ -1230,28 +1250,28 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "readOnly": True,
-                        "oneOf": [
-                            {"type": "string", "readOnly": False, "enum": ["open", "closed"]},
-                            {"type": "integer"},
+                        DESC: "Current status",
+                        READ_ONLY: True,
+                        ONE_OF: [
+                            {TYPE: "string", READ_ONLY: False, ENUM: ["open", "closed"]},
+                            {TYPE: "integer"},
                         ],
                     },
                     "label": {
-                        "readOnly": False,
-                        "oneOf": [{"type": "string", "readOnly": True}],
+                        READ_ONLY: False,
+                        ONE_OF: [{TYPE: "string", READ_ONLY: True}],
                     },
                     "pet": {
-                        "oneOf": [
+                        ONE_OF: [
                             {
-                                "type": "object",
-                                "readOnly": True,
-                                "properties": {
-                                    "name": {"type": "string"},
-                                    "color": {"type": "string", "readOnly": False},
+                                TYPE: "object",
+                                READ_ONLY: True,
+                                PROPS: {
+                                    "name": {TYPE: "string"},
+                                    "color": {TYPE: "string", READ_ONLY: False},
                                 },
                             }
                         ]
@@ -1259,30 +1279,30 @@ from openapi_spec_tools.core.flatten import is_simple_type
                 },
             },
             {
-                "type": "object",
-                "properties": {
+                TYPE: "object",
+                PROPS: {
                     "status": {
-                        "description": "Current status",
-                        "readOnly": True,
-                        "type": "string",
-                        "enum": ["open", "closed"],
-                        "x-field": "status",
-                        "required": False,
+                        DESC: "Current status",
+                        READ_ONLY: True,
+                        TYPE: "string",
+                        ENUM: ["open", "closed"],
+                        X_FIELD: "status",
+                        REQUIRED: False,
                     },
-                    "label": {"type": "string", "readOnly": True, "x-field": "label", "required": False},
+                    "label": {TYPE: "string", READ_ONLY: True, X_FIELD: "label", REQUIRED: False},
                     "pet.name": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "name",
-                        "x-parents": ["pet"],
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "name",
+                        X_PARENTS: ["pet"],
+                        REQUIRED: False,
                     },
                     "pet.color": {
-                        "type": "string",
-                        "readOnly": True,
-                        "x-field": "color",
-                        "x-parents": ["pet"],
-                        "required": False,
+                        TYPE: "string",
+                        READ_ONLY: True,
+                        X_FIELD: "color",
+                        X_PARENTS: ["pet"],
+                        REQUIRED: False,
                     },
                 },
             },
@@ -1290,39 +1310,39 @@ from openapi_spec_tools.core.flatten import is_simple_type
         ),
         pytest.param(
             {
-                "readOnly": True,
-                "allOf": [
+                READ_ONLY: True,
+                ALL_OF: [
                     {
-                        "type": "object",
-                        "properties": {
-                            "name": {"type": "string"},
+                        TYPE: "object",
+                        PROPS: {
+                            "name": {TYPE: "string"},
                             "home": {
-                                "type": "object",
-                                "properties": {"city": {"type": "string", "readOnly": False}},
+                                TYPE: "object",
+                                PROPS: {"city": {TYPE: "string", READ_ONLY: False}},
                             },
                         },
                     }
                 ],
             },
             {
-                "readOnly": True,
-                "allOf": [
+                READ_ONLY: True,
+                ALL_OF: [
                     {
-                        "type": "object",
-                        "readOnly": True,
-                        "properties": {
+                        TYPE: "object",
+                        READ_ONLY: True,
+                        PROPS: {
                             "name": {
-                                "type": "string",
-                                "readOnly": True,
-                                "x-field": "name",
-                                "required": False,
+                                TYPE: "string",
+                                READ_ONLY: True,
+                                X_FIELD: "name",
+                                REQUIRED: False,
                             },
                             "home.city": {
-                                "type": "string",
-                                "readOnly": True,
-                                "x-parents": ["home"],
-                                "x-field": "city",
-                                "required": False,
+                                TYPE: "string",
+                                READ_ONLY: True,
+                                X_PARENTS: ["home"],
+                                X_FIELD: "city",
+                                REQUIRED: False,
                             },
                         },
                     }
@@ -1339,42 +1359,42 @@ def test_flatten_schema(schema: dict[str, Any] | None, expected: dict[str, Any])
 
 def test_flatten_schema_copies() -> None:
     schema = {
-        "type": "object",
-        "required": ["owner"],
-        "properties": {
+        TYPE: "object",
+        REQUIRED: ["owner"],
+        PROPS: {
             "owner": {
-                "type": "object",
-                "required": ["name"],
-                "properties": {"name": {"type": "string"}},
+                TYPE: "object",
+                REQUIRED: ["name"],
+                PROPS: {"name": {TYPE: "string"}},
             }
         },
     }
     original = {
-        "type": "object",
-        "required": ["owner"],
-        "properties": {
+        TYPE: "object",
+        REQUIRED: ["owner"],
+        PROPS: {
             "owner": {
-                "type": "object",
-                "required": ["name"],
-                "properties": {"name": {"type": "string"}},
+                TYPE: "object",
+                REQUIRED: ["name"],
+                PROPS: {"name": {TYPE: "string"}},
             }
         },
     }
     flattened = flatten_schema(schema)
 
-    flattened["properties"]["owner.name"]["type"] = "integer"
-    flattened["required"].append("extra")
+    flattened[PROPS]["owner.name"][TYPE] = "integer"
+    flattened[REQUIRED].append("extra")
     assert schema == original
 
 
 @pytest.mark.parametrize(
     ["model", "expected"],
     [
-        pytest.param({"type": "array"}, "array", id="simple"),
-        pytest.param({"type": "number"}, None, id="type-str"),
-        pytest.param({"type": {"array"}}, None, id="type-set"),
-        pytest.param({"type": ["null", "array"]}, "array", id="list-null"),
-        pytest.param({"type": ["foo", "array"]}, None, id="list-unknown"),
+        pytest.param({TYPE: "array"}, "array", id="simple"),
+        pytest.param({TYPE: "number"}, None, id="type-str"),
+        pytest.param({TYPE: {"array"}}, None, id="type-set"),
+        pytest.param({TYPE: ["null", "array"]}, "array", id="list-null"),
+        pytest.param({TYPE: ["foo", "array"]}, None, id="list-unknown"),
     ]
 )
 def test__collection_type(model: dict[str, Any], expected: str | None) -> None:
@@ -1385,55 +1405,55 @@ def test__collection_type(model: dict[str, Any], expected: str | None) -> None:
     ["model", "force", "updated", "expected"],
     [
         pytest.param({}, True, {}, False, id="empty"),
-        pytest.param({"type": "string"}, True, {"type": "string"}, False, id="no-update"),
-        pytest.param({"type": "array"}, True, {"type": "array"}, False, id="no-item"),
+        pytest.param({TYPE: "string"}, True, {TYPE: "string"}, False, id="no-update"),
+        pytest.param({TYPE: "array"}, True, {TYPE: "array"}, False, id="no-item"),
         pytest.param(
-            {"type": "array", "items": ["string"]},
+            {TYPE: "array", ITEMS: ["string"]},
             True,
-            {"type": "array", "items": ["string"]},
+            {TYPE: "array", ITEMS: ["string"]},
             False,
             id="non-dict-items",
         ),
         pytest.param(
-            {"type": "array", "items": {"type": "string"}, "description": "simple"},
+            {TYPE: "array", ITEMS: {TYPE: "string"}, DESC: "simple"},
             True,
-            {"type": "string", "x-collection": "array", "description": "simple"},
+            {TYPE: "string", COLLECT: "array", DESC: "simple"},
             True,
             id="simple",
         ),
         pytest.param(
-            {"type": "array", "items": {"oneOf": [{"type": "string"}, {"type": "number"}]}, "x-some": "value"},
+            {TYPE: "array", ITEMS: {ONE_OF: [{TYPE: "string"}, {TYPE: "number"}]}, "x-some": "value"},
             True,
-            {"type": "string", "x-collection": "array", "x-some": "value"},
+            {TYPE: "string", COLLECT: "array", "x-some": "value"},
             True,
             id="one-of",
         ),
         pytest.param(
             {
-                "type": "array",
-                "items": {"properties": {"A": {"type": "string"}, "B": {"type": "number"}}},
+                TYPE: "array",
+                ITEMS: {PROPS: {"A": {TYPE: "string"}, "B": {TYPE: "number"}}},
                 "x-some": "value",
             },
             True,
             {
                 "x-some": "value",
-                "x-forced-single": True,
-                "properties": {"A": {"type": "string"}, "B": {"type": "number"}},
+                SINGLE: True,
+                PROPS: {"A": {TYPE: "string"}, "B": {TYPE: "number"}},
             },
             True,
             id="complex-single",
         ),
         pytest.param(
             {
-                "type": "array",
-                "items": {"properties": {"A": {"type": "string"}, "B": {"type": "number"}}},
+                TYPE: "array",
+                ITEMS: {PROPS: {"A": {TYPE: "string"}, "B": {TYPE: "number"}}},
                 "x-some": "value",
             },
             False,
             {
                 "x-some": "value",
-                "x-collection": "array",
-                "properties": {"A": {"type": "string"}, "B": {"type": "number"}},
+                COLLECT: "array",
+                PROPS: {"A": {TYPE: "string"}, "B": {TYPE: "number"}},
             },
             True,
             id="complex-list",
@@ -1449,11 +1469,11 @@ def test_flatten_collection(model: dict[str, Any], force: bool, updated: dict[st
     ["schema", "expected"],
     [
         pytest.param({}, False, id="empty"),
-        pytest.param({"type": {"foo": "bar"}}, False, id="dict"),
-        pytest.param({"type": "object"}, False, id="single-complex"),
-        pytest.param({"type": "number"}, True, id="single-simple"),
-        pytest.param({"type": ["object", "boolean", "foo"]}, True, id="list-simple"),
-        pytest.param({"type": ["object", "foo"]}, False, id="list-complex"),
+        pytest.param({TYPE: {"foo": "bar"}}, False, id="dict"),
+        pytest.param({TYPE: "object"}, False, id="single-complex"),
+        pytest.param({TYPE: "number"}, True, id="single-simple"),
+        pytest.param({TYPE: ["object", "boolean", "foo"]}, True, id="list-simple"),
+        pytest.param({TYPE: ["object", "foo"]}, False, id="list-complex"),
     ]
 )
 def test_is_simple_type(schema: dict[str, Any], expected: bool) -> None:
@@ -1464,13 +1484,13 @@ def test_is_simple_type(schema: dict[str, Any], expected: bool) -> None:
     ["model", "expected"],
     [
         pytest.param({}, False, id="empty"),
-        pytest.param({"properties": {}}, False, id="dict-empty"),
-        pytest.param({"properties": ["a"]}, False, id="prop-list"),
-        pytest.param({"properties": {"a": {"type": "string"}}}, True, id="properties"),
-        pytest.param({"items": {"type": "string"}}, False, id="items-simple"),
-        pytest.param({"items": {"properties": {"a": {"type": "string"}}}}, True, id="items-complex"),
-        pytest.param({"allOf": [{"type": "number"}]}, False, id="all-of-simple"),
-        pytest.param({"allOf": [{"properties": {"a": {"type": "string"}}}]}, True, id="all-of-complex"),
+        pytest.param({PROPS: {}}, False, id="dict-empty"),
+        pytest.param({PROPS: ["a"]}, False, id="prop-list"),
+        pytest.param({PROPS: {"a": {TYPE: "string"}}}, True, id="properties"),
+        pytest.param({ITEMS: {TYPE: "string"}}, False, id="items-simple"),
+        pytest.param({ITEMS: {PROPS: {"a": {TYPE: "string"}}}}, True, id="items-complex"),
+        pytest.param({ALL_OF: [{TYPE: "number"}]}, False, id="all-of-simple"),
+        pytest.param({ALL_OF: [{PROPS: {"a": {TYPE: "string"}}}]}, True, id="all-of-complex"),
     ],
 )
 def test__is_complex(model: dict[str, Any], expected: bool) -> None:
@@ -1482,37 +1502,37 @@ def test__is_complex(model: dict[str, Any], expected: bool) -> None:
     [
         pytest.param({}, {}, False, id="empty"),
         pytest.param(
-            {"anyOf": True},
-            {"anyOf": True},
+            {ANY_OF: True},
+            {ANY_OF: True},
             False,
             id="bool",
         ),
         pytest.param(
-            {"anyOf": []},
-            {"anyOf": []},
+            {ANY_OF: []},
+            {ANY_OF: []},
             False,
             id="empty-list",
         ),
         pytest.param(
-            {"anyOf": [1, True]},
-            {"anyOf": [1, True]},
+            {ANY_OF: [1, True]},
+            {ANY_OF: [1, True]},
             False,
             id="non-dict",
         ),
         pytest.param(
-            {"anyOf": [{"type": "number", "format": "int32"}, {"type": "string"}]},
-            {"type": "number", "format": "int32"},
+            {ANY_OF: [{TYPE: "number", FORMAT: "int32"}, {TYPE: "string"}]},
+            {TYPE: "number", FORMAT: "int32"},
             True,
             id="non-complex",
         ),
         pytest.param(
             {
-                "anyOf": [
-                    {"type": "object", "properties": {"a": {"type": "string", "format": "datetime"}}},
-                    {"properties": {"b": {"type": "number", "format": "uint32"}}},
+                ANY_OF: [
+                    {TYPE: "object", PROPS: {"a": {TYPE: "string", FORMAT: "datetime"}}},
+                    {PROPS: {"b": {TYPE: "number", FORMAT: "uint32"}}},
                 ],
             },
-            {"type": "object", "properties": {"a": {"type": "string", "format": "datetime"}}},
+            {TYPE: "object", PROPS: {"a": {TYPE: "string", FORMAT: "datetime"}}},
             True,
             id="nested-complex",
         ),
@@ -1529,43 +1549,43 @@ def test_apply_any_of(model: dict[str, Any], updated: dict[str, Any], expected: 
     [
         pytest.param({}, {}, False, id="empty"),
         pytest.param(
-            {"oneOf": True},
-            {"oneOf": True},
+            {ONE_OF: True},
+            {ONE_OF: True},
             False,
             id="bool",
         ),
         pytest.param(
-            {"oneOf": []},
-            {"oneOf": []},
+            {ONE_OF: []},
+            {ONE_OF: []},
             False,
             id="empty-list",
         ),
         pytest.param(
-            {"oneOf": [1, True]},
-            {"oneOf": [1, True]},
+            {ONE_OF: [1, True]},
+            {ONE_OF: [1, True]},
             False,
             id="non-dict",
         ),
         pytest.param(
-            {"oneOf": [{"type": "number", "format": "int32"}, {"type": "string"}]},
-            {"type": "string"},
+            {ONE_OF: [{TYPE: "number", FORMAT: "int32"}, {TYPE: "string"}]},
+            {TYPE: "string"},
             True,
             id="non-complex",
         ),
         pytest.param(
             {
-                "oneOf": [
-                    {"type": "object", "properties": {"a": {"type": "string", "format": "datetime"}}},
-                    {"properties": {"b": {"type": "number", "format": "uint32"}}},
+                ONE_OF: [
+                    {TYPE: "object", PROPS: {"a": {TYPE: "string", FORMAT: "datetime"}}},
+                    {PROPS: {"b": {TYPE: "number", FORMAT: "uint32"}}},
                 ],
             },
-            {"type": "object", "properties": {"a": {"type": "string", "format": "datetime"}}},
+            {TYPE: "object", PROPS: {"a": {TYPE: "string", FORMAT: "datetime"}}},
             True,
             id="nested-complex",
         ),
         pytest.param(
-            {"oneOf": [{"type": "foo"}, {"type": "array", "items": {"type": "foo"}}]},
-            {"type": "array", "items": {"type": "foo"}},
+            {ONE_OF: [{TYPE: "foo"}, {TYPE: "array", ITEMS: {TYPE: "foo"}}]},
+            {TYPE: "array", ITEMS: {TYPE: "foo"}},
             True,
             id="complex-list",
         ),
