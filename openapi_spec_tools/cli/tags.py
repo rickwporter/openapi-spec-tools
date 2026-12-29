@@ -11,6 +11,7 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
+from openapi_spec_tools.core import HttpMethod
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import operation_id
 
@@ -31,7 +32,7 @@ def tags_list(
     tags = set()
     for path_data in spec.get(OasField.PATHS, {}).values():
         for method, operation in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(operation, dict):
                 continue
 
             for t in operation.get(OasField.TAGS):
@@ -67,7 +68,7 @@ def tags_show(
     for path, path_data in spec.get(OasField.PATHS, {}).items():
         params = path_data.get(OasField.PARAMS)
         for method, operation in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(operation, dict):
                 continue
 
             if tag_name in operation.get(OasField.TAGS):

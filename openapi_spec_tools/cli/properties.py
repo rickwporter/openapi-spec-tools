@@ -20,6 +20,7 @@ from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
+from openapi_spec_tools.core import HttpMethod
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import PropertyMap
 from openapi_spec_tools.core import PropertyReference
@@ -108,7 +109,7 @@ def _expand_spec(spec: dict[str, Any], expansion: ExpansionType) -> dict[str, An
                 continue
             _expand_parameters(path_item, expansion, components)
             for method, operation in list(path_item.items()):
-                if method == OasField.PARAMS or not isinstance(operation, dict):
+                if not HttpMethod.is_value(method) or not isinstance(operation, dict):
                     continue
                 _expand_parameters(operation, expansion, components)
                 body = operation.get(OasField.REQ_BODY)

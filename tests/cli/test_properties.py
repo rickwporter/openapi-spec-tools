@@ -6,10 +6,13 @@ from rich_objects import to_ascii
 
 from openapi_spec_tools.cli.arguments import ExpansionType
 from openapi_spec_tools.cli.properties import PropertySource
+from openapi_spec_tools.cli.properties import _expand_spec
 from openapi_spec_tools.cli.properties import properties_list
 from openapi_spec_tools.cli.properties import properties_show
+from tests.constants import PATHS
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
+from tests.helpers import open_test_oas
 
 MISC2_YAML = asset_filename("misc2.yaml")
 PET_YAML = asset_filename("pet.yaml")
@@ -213,7 +216,6 @@ Found 10 properties:
 {LEGEND}
 """
 
-
 @pytest.mark.parametrize(
     ["filename", "source", "expansion", "expected"],
     [
@@ -236,6 +238,17 @@ def test_properties_list_expansion(
         properties_list(filename, None, source, expansion=expansion)
 
         assert mock_stdout.getvalue() == expected
+
+
+def test_expand_spec_skips_non_operations() -> None:
+    spec = open_test_oas("path_items.yaml")
+    expanded = _expand_spec(spec, ExpansionType.EXPAND)
+
+    original_path = spec[PATHS]["/pets"]
+    expanded_path = expanded[PATHS]["/pets"]
+    assert expanded_path["get"] != original_path["get"]
+    for field in ("x-operation", "put", "trace"):
+        assert expanded_path[field] == original_path[field]
 
 
 def test_properties_list_expansion_skips_malformed(tmp_path) -> None:
