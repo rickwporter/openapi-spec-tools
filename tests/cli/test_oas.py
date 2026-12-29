@@ -152,6 +152,109 @@ OpenAPI spec (pet2.yaml):
 """
         assert output == expected
 
+
+_SUMMARY_SKIPPED_SPEC = """\
+openapi: "3.0.0"
+info:
+  title: Summary
+  version: "1.0.0"
+paths:
+  /pets:
+    summary: skipped
+    description: skipped
+    servers:
+      - url: https://path.example
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+    x-extension:
+      tags: [skipped]
+    get:
+      tags: [pets]
+      responses:
+        "200":
+          description: ok
+    put: not-an-operation
+    head: not-an-operation
+"""
+
+
+def test_summary_skips_non_operations() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        filename = _write_spec(Path(temp_dir), "summary.yaml", _SUMMARY_SKIPPED_SPEC)
+        with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+            summary(filename)
+
+            output = mock_stdout.getvalue()
+            expected = """\
+OpenAPI spec (summary.yaml):
+    Models: 0
+    Paths: 1
+    Operation methods (1):
+        get: 1
+        put: 0
+        patch: 0
+        delete: 0
+        post: 0
+    Tags (1) with operation counts:
+        pets: 1
+"""
+            assert output == expected
+
+
+_SUMMARY_EXTRA_METHODS_SPEC = """\
+openapi: "3.0.0"
+info:
+  title: Summary
+  version: "1.0.0"
+paths:
+  /pets:
+    head:
+      tags: [pets]
+      responses:
+        "200":
+          description: ok
+    options:
+      responses:
+        "200":
+          description: ok
+  /vets:
+    head:
+      tags: [vets]
+      responses:
+        "200":
+          description: ok
+"""
+
+
+def test_summary_counts_additional_methods() -> None:
+    with tempfile.TemporaryDirectory() as temp_dir:
+        filename = _write_spec(Path(temp_dir), "summary.yaml", _SUMMARY_EXTRA_METHODS_SPEC)
+        with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+            summary(filename)
+
+            output = mock_stdout.getvalue()
+            expected = """\
+OpenAPI spec (summary.yaml):
+    Models: 0
+    Paths: 2
+    Operation methods (3):
+        get: 0
+        put: 0
+        patch: 0
+        delete: 0
+        post: 0
+        head: 2
+        options: 1
+    Tags (2) with operation counts:
+        pets: 1
+        vets: 1
+"""
+            assert output == expected
+
+
 def test_diff_found() -> None:
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         diff(asset_filename("pet.yaml"), PET2_YAML)

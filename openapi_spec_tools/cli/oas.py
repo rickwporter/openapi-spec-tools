@@ -111,9 +111,11 @@ def summary(
     for path_data in spec.get(OasField.PATHS, {}).values():
         path_count += 1
         for method, operation in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(operation, dict):
                 continue
 
+            if method not in method_count:
+                method_count[method] = 0
             method_count[method] += 1
             for tag in operation.get(OasField.TAGS, []):
                 orig = tag_count.get(tag, 0)
