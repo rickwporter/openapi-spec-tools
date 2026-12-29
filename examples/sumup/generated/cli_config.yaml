@@ -1,0 +1,36 @@
+# Generator configuration for `cli-gen generate` and `api-gen generate`.
+# Every property is optional. Leave a property commented out to use the built-in default.
+# See gen_config.md for the full description of each property.
+#
+# package_name: Python package name written into generated imports and copied files.
+#   The generated file sets this property.
+# supported_content: content types checked when selecting a request body.
+#   The first match is used. Defaults to application/json, application/vnd.api+json,
+#   and application/yaml.
+# max_help_length: maximum length of generated help text before it is truncated.
+# reserved: names that generated functions and variables must not use.
+# conflict_suffix: text appended when a generated name is in reserved.
+# copyright: header text written at the top of generated files.
+#   A path to an existing file is read as that text.
+# infra_files: source-to-destination map of infrastructure modules copied into the package.
+# infra_replacements: text replacements applied while copying infrastructure files.
+# test_files: source-to-destination map of test modules copied into the test directory.
+# test_replacements: text replacements applied while copying test files.
+# env_host: environment variable name, or list of names, for the API host.
+# env_key: environment variable name, or list of names, for the API key.
+# env_timeout: environment variable name, or list of names, for the request timeout.
+# env_log_level: environment variable name, or list of names, for the log level.
+# default_host: API host used when the environment variable is unset.
+#   The first OpenAPI server URL is used when this is omitted.
+# default_log_level: log level used when the environment variable is unset.
+# default_timeout: request timeout, in seconds, used when the environment variable is unset.
+# error_handling: how to handle generation errors such as duplicate arguments.
+#   ignore logs the error and continues. defer records the errors and continues.
+#   immediate raises when the error is found. Defaults to defer.
+# raw_body: when true, generated CLI commands with a request body accept --raw-body.
+#   Defaults to true.
+# no_arg_help: when true, generated CLI commands with a required path argument
+#   include no_args_is_help. Defaults to true.
+# hide_deprecated: when true, deprecated operations are generated as hidden commands.
+#   Defaults to true.
+package_name: sumup_cli

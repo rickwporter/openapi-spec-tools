@@ -1,0 +1,35 @@
+# Layout suggestion configuration for `layout suggest`.
+# Every property is optional. Leave a property commented out to use the built-in default.
+# See layout.md for the full description of each property.
+#
+# prefixes: path prefix removed before the remaining segments become commands.
+#   Path parameters such as {id} are dropped. Defaults to an empty string.
+# max_help_length: maximum length of a generated description before it is truncated.
+#   Defaults to 80.
+# supported_content: response content types inspected for pagination body properties.
+#   The first matching type on a successful response is used. Defaults to
+#   application/json, application/vnd.api+json, and application/yaml.
+# common_operations: map of operationId segments and HTTP methods to command names.
+#   The default map is documented in layout.md.
+# page_size_params: query parameter name, or list of names, for the page size.
+# page_start_params: query parameter name, or list of names, for the starting page.
+# item_start_params: query parameter name, or list of names, for the starting item.
+# items_properties: response body property name, or list of names, that holds the items.
+# next_properties: response body property name, or list of names, for the next-page URL.
+#   Nested properties can use dotted notation, such as links.next.
+# next_headers: response header name, or list of names, that holds the next-page URL.
+# summary_fields: property name, or list of names, shown unless the user asks for full details.
+# include_deprecated: when true, deprecated operations are written into the layout.
+#   Defaults to false.
+prefixes:
+  - /v0.1
+  - /v0.2
+  - /v1.0
+  - /v1.1
+  - /v2.1
+  - /v0
+  - /v1
+page_size_params: limit
+item_start_params: offset
+items_properties: items
+summary_fields: items
