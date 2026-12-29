@@ -15,6 +15,7 @@ PET2_YAML = asset_filename("pet2.yaml")
 MISC3_YAML = asset_filename("misc3.yaml")
 CT_YAML = asset_filename("ct_trimmed.yaml")
 MISTRAL_YAML = asset_filename("mistral_ai.yaml")
+PATH_ITEMS_YAML = asset_filename("path_items.yaml")
 
 @pytest.mark.parametrize(
     ["filename", "contains", "starts", "segment", "expected"],
@@ -388,6 +389,14 @@ def test_paths_show_failure() -> None:
             True,
             "/owners/:\n- listOwners\n- createOwner\n- deleteOwners\n/owners/{ownerId}:\n- getOwnersOwnerId\n\n",
             id="no-operation-id",
+        ),
+        pytest.param(
+            PATH_ITEMS_YAML,
+            None,
+            False,
+            "/pets:\n- listPets\n- createPet\n- checkPets\n- describePets\n"
+            "/vets:\n- checkVets\n- traceVets\n- searchVets\n\n",
+            id="path-item-corner-cases",
         ),
     ]
 )

@@ -12,6 +12,7 @@ from openapi_spec_tools.cli.constants import INDENT
 from openapi_spec_tools.cli.utils import error_out
 from openapi_spec_tools.cli.utils import init_logging
 from openapi_spec_tools.cli.utils import open_oas_with_error_handling
+from openapi_spec_tools.core import HttpMethod
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import determine_path_prefixes
 from openapi_spec_tools.core import filter_paths
@@ -142,7 +143,7 @@ def paths_operations(
     paths = find_paths(spec.get(OasField.PATHS, {}), path_name, include_subpaths)
     for path, path_data in paths.items():
         for method, op_data in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
                 continue
             op_id = operation_id(op_data, method, path)
             result.setdefault(path, []).append(op_id)

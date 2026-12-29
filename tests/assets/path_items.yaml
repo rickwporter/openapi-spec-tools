@@ -1,0 +1,109 @@
+# Path item corner cases for code that walks operations:
+# non-operation fields, operation-shaped extensions, malformed operations,
+# and HTTP methods beyond get/put/patch/delete/post.
+openapi: "3.2.0"
+info:
+  title: Path item corner cases
+  version: "1.0.0"
+paths:
+  /pets:
+    summary: skipped
+    description: skipped
+    servers:
+      - url: https://path.example
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+    x-note: skipped
+    x-operation:
+      operationId: skippedExtension
+      tags: [pets, skipped]
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            $ref: "#/components/schemas/Pet"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "200":
+          description: skipped
+          content:
+            text/plain:
+              schema:
+                $ref: "#/components/schemas/Pet"
+    get:
+      operationId: listPets
+      tags: [pets]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+    post:
+      operationId: createPet
+      tags: [pets]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "201":
+          description: created
+    head:
+      operationId: checkPets
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+    options:
+      operationId: describePets
+      tags: [admin]
+      responses:
+        "204":
+          description: ok
+    put: not-an-operation
+    trace:
+      - $ref: "#/components/schemas/Pet"
+  /vets:
+    head:
+      operationId: checkVets
+      tags: [vets]
+      responses:
+        "200":
+          description: ok
+    trace:
+      operationId: traceVets
+      tags: []
+      responses:
+        "200":
+          description: ok
+    query:
+      operationId: searchVets
+      tags: [vets]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/Pet"
+    delete: null
+  /empty:
+    $ref: "#/paths/~1pets"
+    summary: no operations
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        name:
+          type: string

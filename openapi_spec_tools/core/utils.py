@@ -796,7 +796,7 @@ def map_content_types(schema: dict[str, Any]) -> dict[str, set]:
     content = {}
     for path, path_data in schema.get(OasField.PATHS, {}).items():
         for method, op_data in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
                 continue
 
             op_id = operation_id(op_data, method, path)

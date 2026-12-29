@@ -152,6 +152,34 @@ OpenAPI spec (pet2.yaml):
 """
         assert output == expected
 
+
+def test_summary_path_item_corner_cases() -> None:
+    with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
+        summary(asset_filename("path_items.yaml"))
+
+        output = mock_stdout.getvalue()
+        expected = """\
+OpenAPI spec (path_items.yaml):
+    Models: 1
+    Paths: 3
+    Operation methods (7):
+        get: 1
+        put: 0
+        patch: 0
+        delete: 0
+        post: 1
+        head: 2
+        options: 1
+        trace: 1
+        query: 1
+    Tags (3) with operation counts:
+        pets: 2
+        admin: 2
+        vets: 2
+"""
+        assert output == expected
+
+
 def test_diff_found() -> None:
     with mock.patch('sys.stdout', new_callable=StringIo) as mock_stdout:
         diff(asset_filename("pet.yaml"), PET2_YAML)

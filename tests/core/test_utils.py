@@ -965,6 +965,12 @@ def test_map_content_types_without_operation_id() -> None:
     assert {"deleteOwners", "getOwnersOwnerId"} <= result["application/json"]
 
 
+def test_map_content_types_path_item_corner_cases() -> None:
+    schema = open_test_oas("path_items.yaml")
+    result = map_content_types(schema)
+    assert result == {"application/json": {"listPets"}, "application/xml": {"searchVets"}}
+
+
 def test_schema_operations_filter_without_operation_id() -> None:
     original = open_test_oas("misc3.yaml")
     updated = schema_operations_filter(original, remove={"deleteOwners"})

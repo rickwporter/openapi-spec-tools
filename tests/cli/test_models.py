@@ -21,6 +21,7 @@ PET_YAML = asset_filename("pet.yaml")
 PET2_YAML = asset_filename("pet2.yaml")
 MISC2_YAML = asset_filename("misc2.yaml")
 MISC3_YAML = asset_filename("misc3.yaml")
+PATH_ITEMS_YAML = asset_filename("path_items.yaml")
 
 @pytest.mark.parametrize(
     ["filename", "search", "expected"],
@@ -191,6 +192,11 @@ def test_models_used_by_failure() -> None:
             PET2_YAML,
             "Pet", "Found Pet is used by 3 operations:\n    createPets\n    listPets\n    showPetById\n",
             id="multiple",
+        ),
+        pytest.param(
+            PATH_ITEMS_YAML,
+            "Pet", "Found Pet is used by 3 operations:\n    createPet\n    listPets\n    searchVets\n",
+            id="path-item-corner-cases",
         ),
     ]
 )

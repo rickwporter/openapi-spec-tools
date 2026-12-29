@@ -17,6 +17,7 @@ from openapi_spec_tools.cli.utils import open_oas_with_error_handling
 from openapi_spec_tools.cli.utils import perform_expansion
 from openapi_spec_tools.cli.utils import remove_dict_prefix
 from openapi_spec_tools.cli.utils import remove_list_prefix
+from openapi_spec_tools.core import HttpMethod
 from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import find_references
 from openapi_spec_tools.core import map_models
@@ -170,7 +171,7 @@ def models_operations(
     matches = []
     for path, path_data in spec.get(OasField.PATHS, {}).items():
         for method, op_data in path_data.items():
-            if method == OasField.PARAMS:
+            if not HttpMethod.is_value(method) or not isinstance(op_data, dict):
                 continue
             references = find_references(op_data)
             if references.intersection(model_refs):
