@@ -1,0 +1,190 @@
+main:
+    description: SumUp\'s REST API lets you create and process payments, manage saved
+        customers an...
+    operations:
+    -   name: checkouts
+        subcommandId: checkouts
+    -   name: customers
+        subcommandId: customers
+    -   name: memberships
+        operationId: ListMemberships
+        pagination:
+            itemProperty: items
+            itemStart: offset
+            pageSize: limit
+    -   name: merchants
+        subcommandId: merchants
+    -   name: receipts
+        operationId: GetReceipt
+checkouts:
+    description: Manage checkouts
+    operations:
+    -   name: apple-pay-session
+        operationId: CreateApplePaySession
+    -   name: create
+        operationId: CreateCheckout
+    -   name: delete
+        operationId: DeactivateCheckout
+    -   name: list
+        operationId: ListCheckouts
+    -   name: set
+        operationId: ProcessCheckout
+    -   name: show
+        operationId: GetCheckout
+    -   name: update
+        operationId: UpdateCheckout
+customers:
+    description: Manage customers
+    operations:
+    -   name: create
+        operationId: CreateCustomer
+    -   name: payment-instruments
+        subcommandId: customers_payment_instruments
+    -   name: set
+        operationId: UpdateCustomer
+    -   name: show
+        operationId: GetCustomer
+customers_payment_instruments:
+    description: Manage customers payment-instruments
+    operations:
+    -   name: delete
+        operationId: DeactivatePaymentInstrument
+    -   name: list
+        operationId: ListPaymentInstruments
+merchants:
+    description: Manage merchants
+    operations:
+    -   name: members
+        subcommandId: merchants_members
+    -   name: payment-methods
+        operationId: GetPaymentMethods
+    -   name: payments
+        subcommandId: merchants_payments
+    -   name: payouts
+        operationId: ListPayoutsV1
+        pagination:
+            pageSize: limit
+    -   name: persons
+        subcommandId: merchants_persons
+    -   name: readers
+        subcommandId: merchants_readers
+    -   name: roles
+        subcommandId: merchants_roles
+    -   name: sales
+        subcommandId: merchants_sales
+    -   name: show
+        operationId: GetMerchant
+    -   name: tokens
+        operationId: CreateMerchantToken
+    -   name: transactions
+        subcommandId: merchants_transactions
+merchants_members:
+    description: Manage merchants members
+    operations:
+    -   name: create
+        operationId: CreateMerchantMember
+    -   name: delete
+        operationId: DeleteMerchantMember
+    -   name: list
+        operationId: ListMerchantMembers
+        pagination:
+            itemProperty: items
+            itemStart: offset
+            pageSize: limit
+    -   name: set
+        operationId: UpdateMerchantMember
+    -   name: show
+        operationId: GetMerchantMember
+merchants_payments:
+    description: Manage merchants payments
+    operations:
+    -   name: refunds
+        operationId: RefundTransaction
+merchants_persons:
+    description: Manage merchants persons
+    operations:
+    -   name: list
+        operationId: ListPersons
+        summaryFields:
+        - items
+    -   name: show
+        operationId: GetPerson
+merchants_readers:
+    description: Manage merchants readers
+    operations:
+    -   name: checkout
+        subcommandId: merchants_readers_checkout
+    -   name: create
+        operationId: CreateReader
+    -   name: delete
+        operationId: DeleteReader
+    -   name: go-checkout
+        operationId: CreateGoReaderCheckout
+    -   name: list
+        operationId: ListReaders
+        summaryFields:
+        - items
+    -   name: settings
+        subcommandId: merchants_readers_settings
+    -   name: show
+        operationId: GetReader
+    -   name: status
+        operationId: GetReaderStatus
+    -   name: terminate
+        operationId: CreateReaderTerminate
+    -   name: update
+        operationId: UpdateReader
+merchants_readers_checkout:
+    description: Manage merchants readers checkout
+    operations:
+    -   name: create
+        operationId: CreateReaderCheckout
+    -   name: show
+        operationId: GetReaderCheckout
+merchants_readers_settings:
+    description: Manage merchants readers settings
+    operations:
+    -   name: show
+        operationId: GetReaderSettings
+    -   name: update
+        operationId: UpdateReaderSettings
+merchants_roles:
+    description: Manage merchants roles
+    operations:
+    -   name: create
+        operationId: CreateMerchantRole
+    -   name: delete
+        operationId: DeleteMerchantRole
+    -   name: list
+        operationId: ListMerchantRoles
+        summaryFields:
+        - items
+    -   name: show
+        operationId: GetMerchantRole
+    -   name: update
+        operationId: UpdateMerchantRole
+merchants_sales:
+    description: Manage merchants sales
+    operations:
+    -   name: list
+        operationId: ListSalesV10
+        summaryFields:
+        - items
+    -   name: search
+        operationId: SearchSalesV10
+        summaryFields:
+        - items
+    -   name: show
+        operationId: GetSaleV10
+        summaryFields:
+        - items
+merchants_transactions:
+    description: Manage merchants transactions
+    operations:
+    -   name: history
+        operationId: ListTransactionsV2.1
+        pagination:
+            itemProperty: items
+            pageSize: limit
+    -   name: show
+        operationId: GetTransactionV2.1
