@@ -34,17 +34,21 @@ from openapi_spec_tools.core.utils import unroll
 from openapi_spec_tools.core.utils import write_oas
 from tests.constants import ALL_OF
 from tests.constants import COMPONENTS
+from tests.constants import CONTENT
 from tests.constants import DEPRECATED
 from tests.constants import DESC
 from tests.constants import FORMAT
 from tests.constants import IN
+from tests.constants import INFO
 from tests.constants import ITEMS
 from tests.constants import NAME
 from tests.constants import OP_ID
+from tests.constants import OPENAPI
 from tests.constants import PARAMS
 from tests.constants import PATHS
 from tests.constants import PROPS
 from tests.constants import REFS
+from tests.constants import REQ_BODY
 from tests.constants import REQUIRED
 from tests.constants import RESPONSES
 from tests.constants import SCHEMA
@@ -136,7 +140,7 @@ def test_write_oas_round_trip(tmp_path: Path) -> None:
     ],
 )
 def test_write_oas_indent(tmp_path: Path, filename: str, indent: int, expected: str) -> None:
-    spec = {"info": {"title": "Pets", "version": "1.0.0"}}
+    spec = {INFO: {TITLE: "Pets", "version": "1.0.0"}}
     path = tmp_path / filename
     write_oas(str(path), spec, indent=indent)
     assert path.read_text(encoding="utf-8") == expected
@@ -195,27 +199,27 @@ def test_utils_find_path_references(asset, path, references) -> None:
     ["obj", "expected"],
     [
         pytest.param(
-            {"schema": {REFS: "#/components/schemas/Pet"}},
+            {SCHEMA: {REFS: "#/components/schemas/Pet"}},
             {"schemas/Pet"},
             id="local",
         ),
         pytest.param(
-            {"schema": {REFS: "https://example.com/api.yaml#/components/schemas/Pet"}},
+            {SCHEMA: {REFS: "https://example.com/api.yaml#/components/schemas/Pet"}},
             {"https://example.com/api.yaml#/components/schemas/Pet"},
             id="external-url",
         ),
         pytest.param(
-            {"schema": {REFS: "https://example.com/components/common.yaml#/components/schemas/Pet"}},
+            {SCHEMA: {REFS: "https://example.com/components/common.yaml#/components/schemas/Pet"}},
             {"https://example.com/components/common.yaml#/components/schemas/Pet"},
             id="url-path-components",
         ),
         pytest.param(
-            {"schema": {REFS: "./common.yaml#/components/schemas/Error"}},
+            {SCHEMA: {REFS: "./common.yaml#/components/schemas/Error"}},
             {"./common.yaml#/components/schemas/Error"},
             id="relative-file",
         ),
         pytest.param(
-            {"schema": {REFS: "../components/Pet.yaml"}},
+            {SCHEMA: {REFS: "../components/Pet.yaml"}},
             {"../components/Pet.yaml"},
             id="relative-components-path",
         ),
@@ -223,7 +227,7 @@ def test_utils_find_path_references(asset, path, references) -> None:
             {
                 "local": {REFS: "#/components/schemas/Pet"},
                 "remote": {REFS: "other.yaml#/components/schemas/Owner"},
-                "items": [
+                ITEMS: [
                     {REFS: "#/components/parameters/PageSize"},
                     {REFS: "https://cdn.example/defs.json#/Foo"},
                 ],
@@ -451,7 +455,7 @@ def test_map_operations() -> None:
     assert item[X_METHOD] == "get"
     assert item[X_PATH_PARAMS] is None
 
-    expected_keys = baseline_keys | {"requestBody"}
+    expected_keys = baseline_keys | {REQ_BODY}
     item = ops["createPets"]
     assert expected_keys == set(item.keys())
     assert item[OP_ID] == "createPets"
@@ -550,9 +554,9 @@ def test_map_operations_without_operation_id() -> None:
 def test_map_operations_mixed_operation_ids() -> None:
     paths = {
         "/widgets": {
-            "get": {"summary": "List"},
-            "post": {OP_ID: "createWidget", "summary": "Create"},
-            "put": {OP_ID: "", "summary": "Replace"},
+            "get": {SUM: "List"},
+            "post": {OP_ID: "createWidget", SUM: "Create"},
+            "put": {OP_ID: "", SUM: "Replace"},
         },
     }
     ops = map_operations(paths)
@@ -603,7 +607,7 @@ def test_map_operations_ignores_non_http_methods() -> None:
 def test_map_operations_servers() -> None:
     paths = {
         "/businesses/by_email": {
-            "summary": "ignored path field",
+            SUM: "ignored path field",
             "post": {
                 OP_ID: "postBusinessesByEmail",
                 SERVERS: [{URL: "https://api.example/v1"}],
@@ -874,7 +878,7 @@ def test_remove_schema_tags_no_top() -> None:
         ),
         pytest.param(
             "misc2.yaml",
-            {COMPONENTS: {SCHEMAS: {'Foo': {'required': 'removed'}}}},
+            {COMPONENTS: {SCHEMAS: {'Foo': {REQUIRED: 'removed'}}}},
             id="no-required"
         ),
     ]
@@ -1029,14 +1033,14 @@ def test_remove_property():
 
 
 def test_add_models_merges_sections(caplog: pytest.LogCaptureFixture) -> None:
-    schema = {"openapi": "3.0.3", COMPONENTS: {SCHEMAS: {"Local": {TYPE: "object"}}}}
+    schema = {OPENAPI: "3.0.3", COMPONENTS: {SCHEMAS: {"Local": {TYPE: "object"}}}}
     pet = {TYPE: "object", PROPS: {"id": {TYPE: "integer"}}}
-    page_size = {"name": "pageSize", "in": "query", "schema": {TYPE: "integer"}}
+    page_size = {NAME: "pageSize", IN: "query", SCHEMA: {TYPE: "integer"}}
     with caplog.at_level("WARNING", logger="oas.core.utils"):
         add_models(schema, {SCHEMAS: {"Pet": pet}, PARAMS: {"PageSize": page_size}})
 
     components = schema[COMPONENTS]
-    assert schema["openapi"] == "3.0.3"
+    assert schema[OPENAPI] == "3.0.3"
     assert components[SCHEMAS]["Local"] == {TYPE: "object"}
     assert components[SCHEMAS]["Pet"] is pet
     assert components[PARAMS]["PageSize"] is page_size
@@ -1061,7 +1065,7 @@ def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> N
     schema = {
         COMPONENTS: {
             SCHEMAS: {"Pet": {TYPE: "object"}, "Error": {TYPE: "object"}},
-            PARAMS: {"Limit": {"name": "limit"}},
+            PARAMS: {"Limit": {NAME: "limit"}},
         },
     }
     with caplog.at_level("WARNING", logger="oas.core.utils"):
@@ -1073,7 +1077,7 @@ def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> N
                     "Error": {TYPE: "string"},
                     "Owner": {TYPE: "object"},
                 },
-                PARAMS: {"Limit": {"name": "pageSize"}, "Offset": {"name": "offset"}},
+                PARAMS: {"Limit": {NAME: "pageSize"}, "Offset": {NAME: "offset"}},
             },
         )
 
@@ -1090,7 +1094,7 @@ def test_add_models_logs_existing_entries(caplog: pytest.LogCaptureFixture) -> N
 
 
 def test_add_models_creates_components() -> None:
-    schema = {"openapi": "3.0.3"}
+    schema = {OPENAPI: "3.0.3"}
     pet = {TYPE: "object"}
     add_models(schema, {SCHEMAS: {"Pet": pet}})
 
@@ -1102,19 +1106,19 @@ def test_replace_references_updates_nested_refs() -> None:
     local = "#/components/schemas/Pet"
     untouched = "#/components/parameters/Limit"
     schema = {
-        "paths": {
+        PATHS: {
             "/pets": {
                 "get": {
-                    "parameters": [
-                        {"schema": {REFS: external}},
-                        {"schema": {REFS: untouched}},
+                    PARAMS: [
+                        {SCHEMA: {REFS: external}},
+                        {SCHEMA: {REFS: untouched}},
                     ],
-                    "responses": {
+                    RESPONSES: {
                         "200": {
-                            "content": {
+                            CONTENT: {
                                 "application/json": {
-                                    "schema": {
-                                        "allOf": [
+                                    SCHEMA: {
+                                        ALL_OF: [
                                             {REFS: external},
                                             {TYPE: "object", DESC: external},
                                         ],
@@ -1130,19 +1134,19 @@ def test_replace_references_updates_nested_refs() -> None:
 
     replace_references(schema, {external: local})
 
-    parameters = schema["paths"]["/pets"]["get"]["parameters"]
-    assert parameters[0]["schema"][REFS] == local
-    assert parameters[1]["schema"][REFS] == untouched
-    composed = schema["paths"]["/pets"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]["allOf"]
+    parameters = schema[PATHS]["/pets"]["get"][PARAMS]
+    assert parameters[0][SCHEMA][REFS] == local
+    assert parameters[1][SCHEMA][REFS] == untouched
+    composed = schema[PATHS]["/pets"]["get"][RESPONSES]["200"][CONTENT]["application/json"][SCHEMA][ALL_OF]
     assert composed[0][REFS] == local
     assert composed[1] == {TYPE: "object", DESC: external}
 
 
 def test_replace_references_leaves_unmatched_values() -> None:
-    schema = {"schema": {REFS: "#/components/schemas/Pet", X_REF: "Pet"}}
+    schema = {SCHEMA: {REFS: "#/components/schemas/Pet", X_REF: "Pet"}}
     replace_references(schema, {})
     replace_references(schema, {"https://example.com/other.yaml#/components/schemas/Pet": "#/components/schemas/Other"})
-    assert schema == {"schema": {REFS: "#/components/schemas/Pet", X_REF: "Pet"}}
+    assert schema == {SCHEMA: {REFS: "#/components/schemas/Pet", X_REF: "Pet"}}
 
 
 @pytest.mark.parametrize(

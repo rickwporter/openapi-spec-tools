@@ -15,6 +15,19 @@ from openapi_spec_tools.cli.oas import servers
 from openapi_spec_tools.cli.oas import summary
 from openapi_spec_tools.cli.oas import update
 from openapi_spec_tools.core.utils import open_oas
+from tests.constants import COMPONENTS
+from tests.constants import DESC
+from tests.constants import INFO
+from tests.constants import OP_ID
+from tests.constants import OPENAPI
+from tests.constants import PATHS
+from tests.constants import RESPONSES
+from tests.constants import SCHEMAS
+from tests.constants import SERVERS
+from tests.constants import SUM
+from tests.constants import TITLE
+from tests.constants import TYPE
+from tests.constants import URL
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -390,30 +403,30 @@ def test_merge_specs_writes_merged_file() -> None:
         merge_specs(output.as_posix(), [pets, vets], indent=2)
 
         assert open_oas(output.as_posix()) == {
-            "components": {
-                "schemas": {
-                    "Pet": {"description": "A pet", "type": "object"},
-                    "Vet": {"type": "object"},
+            COMPONENTS: {
+                SCHEMAS: {
+                    "Pet": {DESC: "A pet", TYPE: "object"},
+                    "Vet": {TYPE: "object"},
                 },
             },
-            "info": {"title": "Pets"},
-            "openapi": "3.0.3",
-            "paths": {
+            INFO: {TITLE: "Pets"},
+            OPENAPI: "3.0.3",
+            PATHS: {
                 "/pets": {
                     "get": {
-                        "operationId": "listPets",
-                        "responses": {"200": {"description": "ok"}},
-                        "summary": "List",
+                        OP_ID: "listPets",
+                        RESPONSES: {"200": {DESC: "ok"}},
+                        SUM: "List",
                     },
                 },
                 "/vets": {
                     "get": {
-                        "operationId": "listVets",
-                        "responses": {"200": {"description": "ok"}},
+                        OP_ID: "listVets",
+                        RESPONSES: {"200": {DESC: "ok"}},
                     },
                 },
             },
-            "servers": [{"description": "A", "url": "https://api.example"}],
+            SERVERS: [{DESC: "A", URL: "https://api.example"}],
         }
         assert "  title: Pets\n" in output.read_text(encoding="utf-8")
         assert (directory / "pets.yaml").read_text(encoding="utf-8") == _PETS_SPEC

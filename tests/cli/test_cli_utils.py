@@ -23,6 +23,14 @@ from openapi_spec_tools.cli.utils import remove_dict_prefix
 from openapi_spec_tools.cli.utils import remove_list_prefix
 from openapi_spec_tools.cli_gen import CliConfig
 from openapi_spec_tools.layout import LayoutConfig
+from tests.constants import PROPS
+from tests.constants import REFS
+from tests.constants import REQUIRED
+from tests.constants import SCHEMAS
+from tests.constants import TYPE
+from tests.constants import X_FIELD
+from tests.constants import X_PARENTS
+from tests.constants import X_REF
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 
@@ -330,31 +338,31 @@ def test_remove_dict_prefix(map, expected) -> None:
 
 def test_perform_expansion() -> None:
     components = {
-        "schemas": {
+        SCHEMAS: {
             "Owner": {
-                "type": "object",
-                "properties": {"name": {"type": "string"}},
-                "required": ["name"],
+                TYPE: "object",
+                PROPS: {"name": {TYPE: "string"}},
+                REQUIRED: ["name"],
             }
         }
     }
-    schema = {"type": "object", "properties": {"owner": {"$ref": "#/components/schemas/Owner"}}}
+    schema = {TYPE: "object", PROPS: {"owner": {REFS: "#/components/schemas/Owner"}}}
 
     assert perform_expansion(ExpansionType.NONE, schema, components, "schemas/Pet") is schema
 
     expanded = perform_expansion(ExpansionType.EXPAND, schema, components, "schemas/Pet")
-    owner = expanded["properties"]["owner"]
-    assert owner["x-reference"] == "Owner"
-    assert owner["properties"]["name"]["type"] == "string"
-    assert "$ref" not in owner
+    owner = expanded[PROPS]["owner"]
+    assert owner[X_REF] == "Owner"
+    assert owner[PROPS]["name"][TYPE] == "string"
+    assert REFS not in owner
 
     flat = perform_expansion(ExpansionType.FLATTEN, schema, components, "schemas/Pet")
-    assert "owner" not in flat["properties"]
-    assert flat["properties"]["owner.name"] == {
-        "type": "string",
-        "x-reference": "Owner",
-        "required": False,
-        "x-parents": ["owner"],
-        "x-field": "name",
+    assert "owner" not in flat[PROPS]
+    assert flat[PROPS]["owner.name"] == {
+        TYPE: "string",
+        X_REF: "Owner",
+        REQUIRED: False,
+        X_PARENTS: ["owner"],
+        X_FIELD: "name",
     }
-    assert schema["properties"]["owner"] == {"$ref": "#/components/schemas/Owner"}
+    assert schema[PROPS]["owner"] == {REFS: "#/components/schemas/Owner"}

@@ -17,6 +17,18 @@ from openapi_spec_tools.cli.references import get_spec_data
 from openapi_spec_tools.cli.references import is_url
 from openapi_spec_tools.cli.references import update_references
 from tests.cli.helpers import read_text
+from tests.constants import COMPONENTS
+from tests.constants import CONTENT
+from tests.constants import INFO
+from tests.constants import OPENAPI
+from tests.constants import PATHS
+from tests.constants import PROPS
+from tests.constants import REFS
+from tests.constants import RESPONSES
+from tests.constants import SCHEMA
+from tests.constants import SCHEMAS
+from tests.constants import TITLE
+from tests.constants import TYPE
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
 from tests.helpers import open_test_oas
@@ -37,12 +49,12 @@ https://example.com/common.yaml:
 
 
 def _spec_with_refs(*refs: str) -> dict[str, Any]:
-    properties = {f"item{index}": {"$ref": ref} for index, ref in enumerate(refs)}
+    properties = {f"item{index}": {REFS: ref} for index, ref in enumerate(refs)}
     return {
-        "openapi": "3.0.3",
-        "info": {"title": "external", "version": "1.0.0"},
-        "paths": {},
-        "components": {"schemas": {"Local": {"type": "object", "properties": properties}}},
+        OPENAPI: "3.0.3",
+        INFO: {TITLE: "external", "version": "1.0.0"},
+        PATHS: {},
+        COMPONENTS: {SCHEMAS: {"Local": {TYPE: "object", PROPS: properties}}},
     }
 
 
@@ -133,7 +145,7 @@ def _response_text(text: str) -> mock.Mock:
     return response
 
 
-PETS = {"openapi": "3.0.3", "info": {"title": "Pets"}}
+PETS = {OPENAPI: "3.0.3", INFO: {TITLE: "Pets"}}
 
 
 @pytest.mark.parametrize(
@@ -160,7 +172,7 @@ def test_get_spec_data_url(caplog: pytest.LogCaptureFixture) -> None:
         caplog.at_level("INFO", logger="oas.cli.references"),
         mock.patch("openapi_spec_tools.cli.references.requests.get", return_value=response) as mock_get,
     ):
-        assert get_spec_data(url) == {"openapi": "3.0.3"}
+        assert get_spec_data(url) == {OPENAPI: "3.0.3"}
     mock_get.assert_called_once_with(url, timeout=_DOWNLOAD_TIMEOUT_SECONDS)
     assert f"Download of {url} too " in caplog.text
 
@@ -438,16 +450,16 @@ def test_references_missing_file(command) -> None:
 
 def _assert_pet_external_resolved(spec: dict[str, Any]) -> None:
     """Assert pet.yaml models were copied and the external refs are local."""
-    shared = open_test_oas("pet.yaml")["components"]["schemas"]
-    schemas = spec["components"]["schemas"]
+    shared = open_test_oas("pet.yaml")[COMPONENTS][SCHEMAS]
+    schemas = spec[COMPONENTS][SCHEMAS]
     assert set(schemas) == {"Catalog", "Error", "Pet", "Pets"}
-    assert schemas["Catalog"] == {"type": "object", "properties": {"name": {"type": "string"}}}
+    assert schemas["Catalog"] == {TYPE: "object", PROPS: {"name": {TYPE: "string"}}}
     assert schemas["Pet"] == shared["Pet"]
     assert schemas["Pets"] == shared["Pets"]
     assert schemas["Error"] == shared["Error"]
-    responses = spec["paths"]["/catalog"]["get"]["responses"]
-    assert responses["200"]["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/Pets"
-    assert responses["default"]["content"]["application/json"]["schema"]["$ref"] == "#/components/schemas/Error"
+    responses = spec[PATHS]["/catalog"]["get"][RESPONSES]
+    assert responses["200"][CONTENT]["application/json"][SCHEMA][REFS] == "#/components/schemas/Pets"
+    assert responses["default"][CONTENT]["application/json"][SCHEMA][REFS] == "#/components/schemas/Error"
 
 
 def test_update_references_none(tmp_path: Path) -> None:
@@ -480,11 +492,11 @@ def test_update_references_out_file(tmp_path: Path) -> None:
 
 def test_update_references_missing_inner_model(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     common = {
-        "components": {
-            "schemas": {
+        COMPONENTS: {
+            SCHEMAS: {
                 "Pet": {
-                    "type": "object",
-                    "properties": {"friend": {"$ref": "#/components/schemas/Missing"}},
+                    TYPE: "object",
+                    PROPS: {"friend": {REFS: "#/components/schemas/Missing"}},
                 },
             },
         },
@@ -495,7 +507,7 @@ def test_update_references_missing_inner_model(tmp_path: Path, caplog: pytest.Lo
     with caplog.at_level("WARNING", logger="oas.cli.references"):
         update_references(str(filename))
     assert "Failed to find ref for schemas/Missing" in caplog.text
-    schemas = yaml.safe_load(read_text(filename))["components"]["schemas"]
+    schemas = yaml.safe_load(read_text(filename))[COMPONENTS][SCHEMAS]
     assert "Missing" not in schemas
-    assert schemas["Pet"]["properties"]["friend"]["$ref"] == "#/components/schemas/Missing"
-    assert schemas["Local"]["properties"]["item0"]["$ref"] == "#/components/schemas/Pet"
+    assert schemas["Pet"][PROPS]["friend"][REFS] == "#/components/schemas/Missing"
+    assert schemas["Local"][PROPS]["item0"][REFS] == "#/components/schemas/Pet"
