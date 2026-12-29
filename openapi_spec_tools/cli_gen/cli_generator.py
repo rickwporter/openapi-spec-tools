@@ -152,12 +152,12 @@ from {self.package_name} import _requests as _r
     def subcommand_imports(self, node: LayoutNode) -> str:
         """Get the imports needed for the subcommands/children."""
         imports = [
-            f"from {self.package_name}.{to_snake_case(n.identifier)} import app as {to_snake_case(n.identifier)}"
+            f"from {self.package_name}.{to_snake_case(n.identifier)} import app as {to_snake_case(n.identifier)}_"
             for n in node.subcommands()
         ]
         for n in node.references():
             var_name = self.variable_name(n.command)
-            imports.append(f"from {n.reference.package} import {n.reference.app_name} as {var_name}")
+            imports.append(f"from {n.reference.package} import {n.reference.app_name} as {var_name}_")
 
         if not imports:
             return ""
@@ -197,11 +197,11 @@ app = typer.Typer(no_args_is_help=True{hidden}, help="{simple_escape(node.descri
 """
         for child in node.subcommands():
             result += f"""\
-app.add_typer({to_snake_case(child.identifier)}, name="{child.command}")
+app.add_typer({to_snake_case(child.identifier)}_, name="{child.command}")
 """
         for child in node.references():
             result += f"""\
-app.add_typer({self.variable_name(child.command)}, name="{child.command}")
+app.add_typer({self.variable_name(child.command)}_, name="{child.command}")
 """
         result += "\n"
 

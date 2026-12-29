@@ -102,10 +102,10 @@ def test_app_definition():
     hidden_text = uut.app_definition(tree)
     assert 'app = typer.Typer(no_args_is_help=True, hidden=True, help="Pet management application")' in hidden_text
     for name, command in {
-        "pets": "pet",
-        "owners": "owners",
-        "other_command": "other-command",
-        "child": "child",
+        "pets_": "pet",
+        "owners_": "owners",
+        "other_command_": "other-command",
+        "child_": "child",
     }.items():
         # NOTE: this is not universal, but works here
         line = f'app.add_typer({name}, name="{command}")'
@@ -192,16 +192,16 @@ def test_app_definition_hides_parents_without_visible_operations():
     text = uut.app_definition(root)
 
     mounted = [
-        'app.add_typer(visible_group, name="visible")',
-        'app.add_typer(deprecated_group, name="deprecated")',
-        'app.add_typer(mixed_group, name="mixed")',
-        'app.add_typer(nested_visible, name="nested-visible")',
-        'app.add_typer(nested_hidden, name="nested-hidden")',
-        'app.add_typer(with_ref, name="with-ref")',
-        'app.add_typer(ref_nested, name="ref-nested")',
-        'app.add_typer(ignored_group, name="ignored")',
-        'app.add_typer(bugged_group, name="bugged")',
-        'app.add_typer(blank_x, name="blank-x")',
+        'app.add_typer(visible_group_, name="visible")',
+        'app.add_typer(deprecated_group_, name="deprecated")',
+        'app.add_typer(mixed_group_, name="mixed")',
+        'app.add_typer(nested_visible_, name="nested-visible")',
+        'app.add_typer(nested_hidden_, name="nested-hidden")',
+        'app.add_typer(with_ref_, name="with-ref")',
+        'app.add_typer(ref_nested_, name="ref-nested")',
+        'app.add_typer(ignored_group_, name="ignored")',
+        'app.add_typer(bugged_group_, name="bugged")',
+        'app.add_typer(blank_x_, name="blank-x")',
     ]
     for line in mounted:
         assert line in text
@@ -215,22 +215,22 @@ def test_app_definition_hides_parents_without_visible_operations():
         assert shown_typer in uut.app_definition(root.find(command))
 
     visible_text = uut.app_definition(root.find("nested-visible"))
-    assert 'app.add_typer(nested_visible_inner, name="inner")' in visible_text
+    assert 'app.add_typer(nested_visible_inner_, name="inner")' in visible_text
     assert "hidden=True" not in visible_text
     deep_visible = uut.app_definition(root.find("nested-visible", "inner"))
-    assert 'app.add_typer(nested_visible_deep, name="deep")' in deep_visible
+    assert 'app.add_typer(nested_visible_deep_, name="deep")' in deep_visible
     assert shown_typer in uut.app_definition(root.find("nested-visible", "inner", "deep"))
 
     hidden_text = uut.app_definition(root.find("nested-hidden"))
-    assert 'app.add_typer(nested_hidden_inner, name="inner")' in hidden_text
+    assert 'app.add_typer(nested_hidden_inner_, name="inner")' in hidden_text
     assert hidden_typer in hidden_text
     assert hidden_typer in uut.app_definition(root.find("nested-hidden", "inner"))
     deep_hidden = uut.app_definition(root.find("nested-hidden", "inner"))
-    assert 'app.add_typer(nested_hidden_deep, name="deep")' in deep_hidden
+    assert 'app.add_typer(nested_hidden_deep_, name="deep")' in deep_hidden
     assert hidden_typer in uut.app_definition(root.find("nested-hidden", "inner", "deep"))
 
     ref_text = uut.app_definition(root.find("ref-nested"))
-    assert 'app.add_typer(ref_nested_inner, name="inner")' in ref_text
+    assert 'app.add_typer(ref_nested_inner_, name="inner")' in ref_text
     assert "hidden=True" not in ref_text
 
 
@@ -271,11 +271,11 @@ def test_app_definition_hides_hidden_op_commands():
     )
     uut = CliGenerator(package_name="cli_package", oas=oas)
     text = uut.app_definition(root)
-    assert 'app.add_typer(flagged_ops, name="flagged-ops")' in text
-    assert 'app.add_typer(mixed_flag, name="mixed-flag")' in text
-    assert 'app.add_typer(flagged_group, name="flagged-group")' in text
-    assert 'app.add_typer(nested_flag, name="nested-flag")' in text
-    assert 'app.add_typer(hidden_ref, name="hidden-ref")' in text
+    assert 'app.add_typer(flagged_ops_, name="flagged-ops")' in text
+    assert 'app.add_typer(mixed_flag_, name="mixed-flag")' in text
+    assert 'app.add_typer(flagged_group_, name="flagged-group")' in text
+    assert 'app.add_typer(nested_flag_, name="nested-flag")' in text
+    assert 'app.add_typer(hidden_ref_, name="hidden-ref")' in text
     assert "hidden=True" not in text
 
     hidden_typer = 'app = typer.Typer(no_args_is_help=True, hidden=True, help="")'
@@ -287,11 +287,11 @@ def test_app_definition_hides_hidden_op_commands():
     assert hidden_typer in uut.app_definition(root.find("hidden-ref"))
 
     nested_text = uut.app_definition(root.find("nested-flag"))
-    assert 'app.add_typer(nested_flag_inner, name="inner")' in nested_text
+    assert 'app.add_typer(nested_flag_inner_, name="inner")' in nested_text
     assert hidden_typer in uut.app_definition(root.find("nested-flag", "inner"))
 
     ref_text = uut.app_definition(root.find("hidden-ref"))
-    assert 'app.add_typer(extra, name="extra")' in ref_text
+    assert 'app.add_typer(extra_, name="extra")' in ref_text
 
 
 def test_op_path_arguments():
