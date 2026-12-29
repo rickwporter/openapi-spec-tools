@@ -20,18 +20,18 @@ from cloudtruth_gen_cli import _exceptions as _e
 from cloudtruth_gen_cli import _logging as _l
 from cloudtruth_gen_cli import _requests as _r
 from cloudtruth_gen_cli import _tree as _t
-from cloudtruth_gen_cli.audit import app as audit
-from cloudtruth_gen_cli.environments import app as environments
-from cloudtruth_gen_cli.grants import app as grants
-from cloudtruth_gen_cli.memberships import app as memberships
-from cloudtruth_gen_cli.users import app as users
+from cloudtruth_gen_cli.audit import app as audit_
+from cloudtruth_gen_cli.environments import app as environments_
+from cloudtruth_gen_cli.grants import app as grants_
+from cloudtruth_gen_cli.memberships import app as memberships_
+from cloudtruth_gen_cli.users import app as users_
 
 app = typer.Typer(no_args_is_help=True, help="Manage CloudTruth application")
-app.add_typer(audit, name="audit")
-app.add_typer(environments, name="environment")
-app.add_typer(grants, name="grants")
-app.add_typer(memberships, name="membership")
-app.add_typer(users, name="user")
+app.add_typer(audit_, name="audit")
+app.add_typer(environments_, name="environment")
+app.add_typer(grants_, name="grants")
+app.add_typer(memberships_, name="membership")
+app.add_typer(users_, name="user")
 
 
 @app.command("commands", short_help="Display commands tree for main sub-commands")
