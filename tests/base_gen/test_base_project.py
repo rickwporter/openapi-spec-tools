@@ -426,6 +426,7 @@ def test_layout_config_includes_prefixes(temp_working_dir):
         page_start_params="page",
         items_properties="results",
         next_properties="next",
+        summary_fields="results",
     ) == LayoutConfig.from_yaml(layout_path)
 
     multi_oas = Path(temp_working_dir) / "multi_oas.yaml"
@@ -466,6 +467,7 @@ def test_layout_config_includes_pagination(temp_working_dir):
     assert "page_start_params: page\n" in nested_text
     assert "items_properties: data\n" in nested_text
     assert "next_properties: links.next\n" in nested_text
+    assert "summary_fields: data\n" in nested_text
     nested_path = Path(temp_working_dir) / "nested.yaml"
     nested_path.write_text(nested_text, encoding="utf-8")
     assert LayoutConfig(
@@ -473,6 +475,7 @@ def test_layout_config_includes_pagination(temp_working_dir):
         page_start_params="page",
         items_properties="data",
         next_properties="links.next",
+        summary_fields="data",
     ) == LayoutConfig.from_yaml(nested_path)
 
     multi_oas = Path(temp_working_dir) / "multi_items.yaml"
@@ -519,9 +522,13 @@ def test_layout_config_includes_pagination(temp_working_dir):
     multi.read_oas()
     multi_text = multi.render_layout_config()
     assert "items_properties:\n  - values\n  - entries\n" in multi_text
+    assert "summary_fields:\n  - values\n  - entries\n" in multi_text
     multi_path = Path(temp_working_dir) / "multi_items_config.yaml"
     multi_path.write_text(multi_text, encoding="utf-8")
-    assert LayoutConfig(items_properties=["values", "entries"]) == LayoutConfig.from_yaml(multi_path)
+    assert LayoutConfig(
+        items_properties=["values", "entries"],
+        summary_fields=["values", "entries"],
+    ) == LayoutConfig.from_yaml(multi_path)
 
 
 def test_layout_config_missing_openapi(temp_working_dir):
@@ -560,6 +567,7 @@ def test_layout_values(temp_working_dir):
     mistral = CliProject("pets_cli", temp_working_dir, openapi_file=asset_filename("mistral_ai.yaml"))
     mistral_hints = mistral.layout_values(mistral.read_oas())
     assert ["data", "results"] == mistral_hints["items_properties"]
+    assert ["data", "results"] == mistral_hints["summary_fields"]
 
 
 def test_gen_config_uses_module_name(temp_working_dir):

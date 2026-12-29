@@ -574,6 +574,10 @@ class BaseProject(ABC):
         for field, sources in found.items():
             names = [source.name for source in sources]
             values[LAYOUT_PAGINATION_KEYS[field]] = names[0] if len(names) == 1 else names
+        # piggyback summary_fields on the items_properties
+        summary = values.get("items_properties")
+        if summary:
+            values["summary_fields"] = summary
         return values
 
     def render_layout_config(self) -> str:

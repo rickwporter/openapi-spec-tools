@@ -503,6 +503,9 @@ def test_api_generate_project_files_detects_prefixes(temp_working_dir):
         "items_properties:\n"
         "  - data\n"
         "  - results\n"
+        "summary_fields:\n"
+        "  - data\n"
+        "  - results\n"
     )
 
 
