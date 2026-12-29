@@ -20,10 +20,10 @@ from cloudtruth_gen_cli import _exceptions as _e
 from cloudtruth_gen_cli import _logging as _l
 from cloudtruth_gen_cli import _requests as _r
 from cloudtruth_gen_cli import _tree as _t
-from cloudtruth_gen_cli.environments_tags import app as environments_tags
+from cloudtruth_gen_cli.environments_tags import app as environments_tags_
 
 app = typer.Typer(no_args_is_help=True, help="Manage CloudTruth environments")
-app.add_typer(environments_tags, name="tags")
+app.add_typer(environments_tags_, name="tags")
 
 
 @app.command("commands", short_help="Display commands tree for environment sub-commands")

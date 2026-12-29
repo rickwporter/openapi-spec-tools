@@ -20,10 +20,10 @@ from trains import _exceptions as _e
 from trains import _logging as _l
 from trains import _requests as _r
 from trains import _tree as _t
-from trains.bookings import app as bookings
+from trains.bookings import app as bookings_
 
 app = typer.Typer(no_args_is_help=True, help="API for finding and booking train trips across Europe.")
-app.add_typer(bookings, name="bookings")
+app.add_typer(bookings_, name="bookings")
 
 
 @app.command("commands", short_help="Display commands tree for main sub-commands")

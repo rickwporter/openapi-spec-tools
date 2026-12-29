@@ -65,9 +65,9 @@ def test_generate_node_multiple():
     path = Path(directory.name)
     expectations = {
         "main": [
-            'app.add_typer(owners, name="owners")',
-            'app.add_typer(pets, name="pet")',
-            'app.add_typer(veterinarians, name="vets")',
+            'app.add_typer(owners_, name="owners")',
+            'app.add_typer(pets_, name="pet")',
+            'app.add_typer(veterinarians_, name="vets")',
         ],
         "owners": [
             '@app.command("create", short_help="Create a pet owner")',
