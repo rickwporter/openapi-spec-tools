@@ -29,6 +29,9 @@ project-clean: ## Removes generated project files
 project-files: project-clean ## Generates project files
 	cd $(PROJECT_DIR) && $(UV_RUN) cli-gen project-files $(OPENAPI_SPEC) --package $(PACKAGE_NAME) --local-path $(LOCAL_TOOLS_DIR)
 
+project-unlock: ## Remove uv.lock changes since PyPi updates can cause differences
+	git checkout -- $(PROJECT_DIR)/uv.lock
+
 ###########
 ##@ CLI generation
 cli-all: ## Generate CLI code
@@ -41,6 +44,6 @@ cli-clean: ## Remove generated CLI code
 ##@ General
 all: project-files cli-all ## Renerate the project files, and code
 
-clean: cli-clean ## Removes generated code
-	# PyPi updates will cause differences, so remove those
-	git checkout -- $(PROJECT_DIR)/uv.lock
+gen: project-files project-unlock ## Regenerate the project files
+
+clean: cli-clean project-unlock ## Removes generated code
