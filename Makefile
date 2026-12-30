@@ -12,6 +12,7 @@ uv_run ?= uv run
 EXAMPLE_GEN_DIRS := examples/cloudtruth-api
 EXAMPLE_GEN_DIRS += examples/cloudtruth-gen-cli
 EXAMPLE_GEN_DIRS += examples/pets-cli
+EXAMPLE_GEN_DIRS += examples/sumup
 EXAMPLE_GEN_DIRS += examples/trains
 
 # EXAMPLE_DIRS are kept updated with Python dependencies, but do NOT generate code by default
