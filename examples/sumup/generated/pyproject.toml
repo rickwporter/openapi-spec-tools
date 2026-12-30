@@ -1,0 +1,65 @@
+[project]
+name = "sumup-cli"
+version = "0.1.0"
+description = "Generated CLI for sumup-cli"
+readme = "README.md"
+requires-python = ">=3.10,<4"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "typer>=0.29.1",
+    "rich>=15.0.0",
+    "requests>=2.34.2",
+    "pyyaml>=6.0.3",
+    "rich-objects>=0.4.0",
+    "pydantic>=2.14.3,<3",
+]
+
+[project.scripts]
+# this adds the main CLI function to allow calling directly from a shell
+sumup-cli = "sumup_cli.main:app"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.16.10",
+    "openapi-spec-tools",
+]
+
+[tool.uv]
+default-groups = "all"
+
+[tool.uv.sources]
+openapi-spec-tools = { path = "../../..", editable = true }
+
+[tool.uv.build-backend]
+module-name = "sumup_cli"
+module-root = ""
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 150
+
+[tool.ruff.lint.isort]
+force-single-line = true
+split-on-trailing-comma = true
+
+[tool.ruff.lint.pylint]
+max-args = 25
+max-branches = 12
+max-returns = 10
+max-statements = 75
+
+[tool.ruff.lint.per-file-ignores]
+"*.py" = [
+    "RUF100",  # non-enabled: allow unused noqa values
+    "SIM102",  # combine if-statements depends on number of required parameters (not worth changes)
+]
