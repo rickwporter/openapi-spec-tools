@@ -11,6 +11,7 @@ from rich import print_json
 from rich.table import Table
 from rich_objects import console_factory
 
+from openapi_spec_tools.base_gen import to_camel_case
 from openapi_spec_tools.cli.arguments import ConfigFileOption
 from openapi_spec_tools.cli.arguments import IndentOption
 from openapi_spec_tools.cli.arguments import LayoutFilenameArgument
@@ -388,6 +389,10 @@ def layout_copy_properties(
     init_logging(log_level)
     source_node = layout_tree_with_error_handling(source_file, start=start)
     dest_node = layout_tree_with_error_handling(dest_file, start=start)
+
+    # accept camelCase equivalents of LayoutNode properties (e.g. hiddenFields -> hidden_fields)
+    aliases = {to_camel_case(name): name for name in LayoutNode.model_fields}
+    properties = [aliases.get(prop, prop) for prop in properties]
 
     result = copy_node_properties(properties, source_node, dest_node)
 
