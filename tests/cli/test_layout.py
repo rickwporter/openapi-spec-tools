@@ -586,7 +586,15 @@ def test_layout_suggest_missing_config():
     assert mock_stdout.getvalue().startswith("ERROR: failed to find missing-layout-config.yaml")
 
 
-def test_copy_layout_properties():
+@pytest.mark.parametrize(
+    "properties",
+    [
+        pytest.param(["hidden_fields", "allowed_fields"], id="snake"),
+        pytest.param(["hiddenFields", "allowedFields"], id="camel"),
+        pytest.param(["hiddenFields", "allowed_fields"], id="mixed"),
+    ]
+)
+def test_copy_layout_properties(properties):
     directory = TemporaryDirectory()
     final_file = Path(directory.name) / "final.yaml"
     src_file = asset_filename("layout_pets2.yaml")
@@ -596,7 +604,7 @@ def test_copy_layout_properties():
     layout_copy_properties(
         source_file=src_file,
         dest_file=dst_file,
-        properties=["hidden_fields", "allowed_fields"],
+        properties=properties,
         out_file=final_file.as_posix(),
     )
 
