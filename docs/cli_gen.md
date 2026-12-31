@@ -165,6 +165,8 @@ More details are provided in [layout.md](layout.md).
 
 ### Run the CLI generation tool
 
+CLI generation reports an error when a path template names a parameter that the OpenAPI operation does not declare. Path parameters are required, so a command cannot be generated without them. Use `bugIds` in the layout file to skip those operations. The same check runs during API generation.
+
 The CLI generation tools are installed as `cli-gen`. The command to generate the CLI code looks like:
 ```terminal
 cli-gen generate openapi.yaml --package widgets --layout-file layout.yaml --code-dir src/widgets --test-dir tests --tests

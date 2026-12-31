@@ -11,6 +11,7 @@ from openapi_spec_tools.api_gen import BodyType
 from openapi_spec_tools.cli.api_gen import generate_api
 from openapi_spec_tools.cli.api_gen import generate_api_project_files
 from tests.cli.helpers import DUPLICATE_ERRORS
+from tests.cli.helpers import MISSING_ERRORS
 from tests.cli.helpers import read_text
 from tests.helpers import StringIo
 from tests.helpers import asset_filename
@@ -260,6 +261,36 @@ def test_api_generate_defers_duplicate_arguments(body_type):
     text = (code_dir / "main.py").read_text()
     assert "def show_pet(" in text
     assert "def show_vet(" in text
+
+
+@pytest.mark.parametrize("body_type", ["flat", "opaque", "property"])
+def test_api_generate_defers_missing_path_parameters(body_type):
+    directory = TemporaryDirectory()
+    base_dir = Path(directory.name)
+    oas_file = asset_filename("pets_missing.yaml")
+    layout_file = asset_filename("layout_missing.yaml")
+    config_file = base_dir / "config.yaml"
+    config_file.write_text("error_handling: defer\n", encoding="utf-8")
+    code_dir = base_dir / "pkg"
+
+    with (
+        mock.patch("sys.stdout", new_callable=StringIo) as mock_stdout,
+        pytest.raises(typer.Exit) as err,
+    ):
+        generate_api(
+            oas_file,
+            "pkg",
+            layout_file=layout_file,
+            code_dir=code_dir.as_posix(),
+            config_file=config_file.as_posix(),
+            body_type=body_type,
+        )
+
+    assert 1 == err.value.exit_code
+    assert MISSING_ERRORS == mock_stdout.getvalue()
+    text = (code_dir / "main.py").read_text()
+    assert "def migrate_pet(" in text
+    assert "pet_id" in text
 
 
 def test_api_generate_extra_config_property():

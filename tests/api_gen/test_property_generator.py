@@ -189,3 +189,13 @@ def test_function_header_params():
         'headers = _r.request_headers(_api_key, content_type="application/json", **user_headers)'
         in text
     )
+
+
+def test_function_definition_missing_path_parameter() -> None:
+    oas = open_oas(asset_filename("pets_missing.yaml"))
+    item = LayoutNode(command="migrate-pet", identifier="migratePet")
+    uut = PropertyApiGenerator(package_name="api_package", oas=oas)
+    text = uut.function_definition(item)
+
+    assert "pet_id" in text
+    assert ["Missing path parameter for migratePet: petId"] == uut.errors

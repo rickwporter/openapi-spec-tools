@@ -1,4 +1,5 @@
 """Declares the Generator class that is used for most of the CLi generation capability."""
+import re
 import textwrap
 from copy import deepcopy
 from pathlib import Path
@@ -41,6 +42,8 @@ from openapi_spec_tools.core import map_operations
 from openapi_spec_tools.core import reference_classname
 
 logger = get_logger(__name__)
+
+_PATH_TEMPLATE = re.compile(r"\{([^{}]+)\}")
 
 
 class BaseGenerator:
@@ -903,4 +906,31 @@ class BaseGenerator:
             return
 
         message = f"Duplicate arguments for {op_id}: {', '.join(duplicates)}"
+        self.add_error(message)
+
+    def path_parameter_names(self, path: str) -> list[str]:
+        """Return parameter names from an OpenAPI path template."""
+        return _PATH_TEMPLATE.findall(path or "")
+
+    def check_missing_path_parameters(
+        self,
+        op_id: str,
+        path: str,
+        path_params: list[dict[str, Any]],
+    ) -> None:
+        """Record path template names that are not declared as path parameters.
+
+        Path parameters are required even when the OpenAPI operation omits them.
+        Every mode logs the error. Ignore then continues. Immediate raises
+        CodeGeneration. Defer stores the message for the caller to report.
+        """
+        declared = {param.get(OasField.NAME) for param in path_params}
+        missing = []
+        for name in self.path_parameter_names(path):
+            if name not in declared and name not in missing:
+                missing.append(name)
+        if not missing:
+            return
+
+        message = f"Missing path parameter for {op_id}: {', '.join(missing)}"
         self.add_error(message)

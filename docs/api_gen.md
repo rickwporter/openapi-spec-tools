@@ -203,6 +203,8 @@ More details are provided in [layout.md](layout.md).
 
 ### Run the API generation tool
 
+API generation reports an error when a path template names a parameter that the OpenAPI operation does not declare. Path parameters are required, so a function cannot be generated without them. Use `bugIds` in the layout file to skip those operations.
+
 The API generation tools are installed as `api-gen`. The command to generate the API code looks like:
 ```terminal
 api-gen generate openapi.yaml --package widgets --layout-file layout.yaml --code-dir widgets --body-type flat
