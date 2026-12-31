@@ -11,7 +11,7 @@ The generation of a layout file is covered first, since it is likely most intere
 `layout suggest` writes a starting layout from an OpenAPI specification. Path segments become commands, and each operation becomes a command under that path. Treat the file as a draft: command names can collide, and a path with one operation can leave an extra layer (for example `deploy list` where `deploy` is the command you want). Run `layout check` and edit the file before generating a CLI.
 
 ```terminal
-layout suggest openapi.yaml layout.yaml --prefix /api/v1 --config layout-config.yaml
+layout suggest openapi.yaml layout.yaml --config layout_config.yaml
 ```
 
 | Argument | Description |
