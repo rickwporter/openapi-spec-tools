@@ -99,10 +99,10 @@ account_relay_auto_configs:
         operationId: postRelayAutoConfig
     -   name: delete
         operationId: deleteRelayAutoConfig
+    -   name: list
+        operationId: getRelayProxyConfigs
     -   name: reset
         operationId: resetRelayAutoConfig
-    -   name: show
-        operationId: getRelayProxyConfigs
     -   name: show
         operationId: getRelayProxyConfig
     -   name: update
@@ -224,7 +224,7 @@ code_refs_repositories:
         operationId: postRepository
     -   name: delete
         operationId: deleteRepository
-    -   name: show
+    -   name: list
         operationId: getRepositories
     -   name: show
         operationId: getRepository
@@ -235,16 +235,16 @@ code_refs_repositories_branches:
     operations:
     -   name: extinction-events
         operationId: postExtinction
+    -   name: list
+        operationId: getBranches
     -   name: set
         operationId: putBranch
-    -   name: show
-        operationId: getBranches
     -   name: show
         operationId: getBranch
 code_refs_statistics:
     description: Manage code-refs statistics
     operations:
-    -   name: show
+    -   name: list
         operationId: getRootStatistic
     -   name: show
         operationId: getStatistics
@@ -257,10 +257,10 @@ destinations:
         operationId: deleteDestination
     -   name: generate-warehouse-destination-key-pair
         operationId: postGenerateWarehouseDestinationKeyPair
+    -   name: list
+        operationId: getDestinations
     -   name: projects
         subcommandId: destinations_projects
-    -   name: show
-        operationId: getDestinations
     -   name: show
         operationId: getDestination
     -   name: update
@@ -411,7 +411,7 @@ flag_links_projects_flags:
 flag_statuses:
     description: Manage flag-statuses
     operations:
-    -   name: show
+    -   name: list
         operationId: getFeatureFlagStatuses
     -   name: show
         operationId: getFeatureFlagStatus
@@ -445,10 +445,10 @@ flags:
 flags_dependent_flags:
     description: Manage flags dependent-flags
     operations:
+    -   name: list
+        operationId: getDependentFlags
     -   name: show
         operationId: getDependentFlagsByEnv
-    -   name: show
-        operationId: getDependentFlags
 flags_expiring_targets:
     description: Manage flags expiring-targets
     operations:
@@ -470,7 +470,7 @@ flags_triggers:
         operationId: createTriggerWorkflow
     -   name: delete
         operationId: deleteTriggerWorkflow
-    -   name: show
+    -   name: list
         operationId: getTriggerWorkflows
     -   name: show
         operationId: getTriggerWorkflowById
@@ -492,7 +492,7 @@ integration_capabilities_big_segment_store:
         operationId: createBigSegmentStoreIntegration
     -   name: delete
         operationId: deleteBigSegmentStoreIntegration
-    -   name: show
+    -   name: list
         operationId: getBigSegmentStoreIntegrations
     -   name: show
         operationId: getBigSegmentStoreIntegration
@@ -505,7 +505,7 @@ integration_capabilities_feature_store:
         operationId: createIntegrationDeliveryConfiguration
     -   name: delete
         operationId: deleteIntegrationDeliveryConfiguration
-    -   name: show
+    -   name: list
         operationId: getIntegrationDeliveryConfigurations
     -   name: show
         operationId: getIntegrationDeliveryConfigurationByEnvironment
@@ -522,7 +522,7 @@ integration_capabilities_flag_import:
         operationId: createFlagImportConfiguration
     -   name: delete
         operationId: deleteFlagImportConfiguration
-    -   name: show
+    -   name: list
         operationId: getFlagImportConfigurations
     -   name: show
         operationId: getFlagImportConfiguration
@@ -555,7 +555,7 @@ integrations:
         operationId: createSubscription
     -   name: delete
         operationId: deleteSubscription
-    -   name: show
+    -   name: list
         operationId: getSubscriptions
     -   name: show
         operationId: getSubscriptionByID
@@ -611,7 +611,7 @@ oauth_clients:
         operationId: createOAuth2Client
     -   name: delete
         operationId: deleteOAuthClient
-    -   name: show
+    -   name: list
         operationId: getOAuthClients
     -   name: show
         operationId: getOAuthClientById
@@ -993,7 +993,7 @@ projects_environments_context_attributes:
         pagination:
             itemProperty: items
             pageSize: limit
-    -   name: list
+    -   name: show
         operationId: getContextAttributeValues
         pagination:
             itemProperty: items
@@ -1168,10 +1168,10 @@ projects_flags_environments_approval_requests:
         operationId: postApprovalRequestForFlag
     -   name: delete
         operationId: deleteApprovalRequestForFlag
+    -   name: list
+        operationId: getApprovalsForFlag
     -   name: reviews
         operationId: postApprovalRequestReviewForFlag
-    -   name: show
-        operationId: getApprovalsForFlag
     -   name: show
         operationId: getApprovalForFlag
     -   name: update
@@ -1207,7 +1207,7 @@ projects_flags_environments_scheduled_changes:
         operationId: postFlagConfigScheduledChanges
     -   name: delete
         operationId: deleteFlagConfigScheduledChanges
-    -   name: show
+    -   name: list
         operationId: getFlagConfigScheduledChanges
     -   name: show
         operationId: getFeatureFlagScheduledChange
@@ -1275,7 +1275,7 @@ projects_views:
             itemProperty: items
             itemStart: offset
             pageSize: limit
-    -   name: list
+    -   name: show
         operationId: getView
         pagination:
             itemStart: offset
@@ -1379,7 +1379,7 @@ segments_scheduled_changes:
         operationId: postSegmentScheduledChange
     -   name: delete
         operationId: deleteSegmentScheduledChange
-    -   name: show
+    -   name: list
         operationId: getSegmentScheduledChanges
     -   name: show
         operationId: getSegmentScheduledChange
@@ -1546,7 +1546,7 @@ webhooks:
         operationId: postWebhook
     -   name: delete
         operationId: deleteWebhook
-    -   name: show
+    -   name: list
         operationId: getAllWebhooks
     -   name: show
         operationId: getWebhook

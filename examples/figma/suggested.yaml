@@ -195,11 +195,11 @@ webhooks:
         operationId: postWebhook
     -   name: delete
         operationId: deleteWebhook
+    -   name: list
+        operationId: getWebhooks
     -   name: requests
         operationId: getWebhookRequests
     -   name: set
         operationId: putWebhook
-    -   name: show
-        operationId: getWebhooks
     -   name: show
         operationId: getWebhook
