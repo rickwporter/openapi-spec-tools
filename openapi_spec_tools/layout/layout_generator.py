@@ -14,6 +14,7 @@ from openapi_spec_tools.core import OasField
 from openapi_spec_tools.core import _or
 from openapi_spec_tools.core import expand_schema
 from openapi_spec_tools.core import get_logger
+from openapi_spec_tools.core import map_operations
 from openapi_spec_tools.core import operation_id
 from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout.config import LayoutConfig
@@ -435,6 +436,89 @@ class LayoutGenerator:
         node.children = condensed
         return node
 
+    def _path_param_count(self, operations: dict[str, Any], op_id: str) -> int | None:
+        """Return the number of path parameters for ``op_id``, or None when the operation is unknown."""
+        op_data = operations.get(op_id)
+        if not op_data:
+            return None
+        return str(op_data.get(OasField.X_PATH, "")).count("{")
+
+    @staticmethod
+    def _delete_suffix(op_id: str) -> str | None:
+        """Return ``bulk`` or ``many`` when that word appears in the operationId."""
+        text = op_id.lower()
+        if "bulk" in text:
+            return "bulk"
+        if "many" in text:
+            return "many"
+        return None
+
+    def _rename_unique_path_extreme(
+        self,
+        ops: list[LayoutNode],
+        operations: dict[str, Any],
+        command: str,
+        *,
+        fewest: bool,
+    ) -> None:
+        """Rename the operation with a unique fewest or most path-parameter count."""
+        counts: list[tuple[int, LayoutNode]] = []
+        for op in ops:
+            count = self._path_param_count(operations, op.identifier)
+            if count is None:
+                return
+            counts.append((count, op))
+
+        extreme = min(count for count, _op in counts) if fewest else max(count for count, _op in counts)
+        matches = [op for count, op in counts if count == extreme]
+        if len(matches) == 1:
+            matches[0].command = command
+
+    def deduplicate(self, node: LayoutNode) -> LayoutNode:
+        """Rename duplicate ``show``, ``list``, and ``delete`` commands.
+
+        When a command group has more than one ``show`` operation and no ``list`` operation,
+        the ``show`` whose path has the fewest parameters is renamed to ``list``. The rename
+        happens only when that fewest count belongs to exactly one operation.
+
+        When a command group has more than one ``list`` operation and no ``show`` operation,
+        the ``list`` whose path has the most parameters is renamed to ``show``. The rename
+        happens only when that most count belongs to exactly one operation.
+
+        When a command group has more than one ``delete`` operation, a ``delete`` whose
+        ``operationId`` contains ``bulk`` or ``many`` is renamed to ``delete-bulk`` or
+        ``delete-many``.
+        """
+        operations = map_operations(self.paths)
+        return self._deduplicate(node, operations)
+
+    def _deduplicate(self, node: LayoutNode, operations: dict[str, Any]) -> LayoutNode:
+        """Apply duplicate-command renaming to ``node`` and its descendants."""
+        for child in node.children:
+            if child.children:
+                self._deduplicate(child, operations)
+
+        ops = node.operations()
+        commands = {op.command for op in ops}
+
+        shows = [op for op in ops if op.command == SHOW]
+        if len(shows) > 1 and LIST not in commands:
+            self._rename_unique_path_extreme(shows, operations, LIST, fewest=True)
+
+        lists = [op for op in ops if op.command == LIST]
+        if len(lists) > 1 and SHOW not in {op.command for op in ops}:
+            self._rename_unique_path_extreme(lists, operations, SHOW, fewest=False)
+
+        deletes = [op for op in ops if op.command == DELETE]
+        if len(deletes) > 1:
+            for op in deletes:
+                suffix = self._delete_suffix(op.identifier)
+                if suffix:
+                    op.command = f"{DELETE}-{suffix}"
+
+        node.children = sorted(node.children, key=lambda x: x.command)
+        return node
+
     def generate(self, description: str | None = None) -> LayoutNode:
         """Create a suggested layout for the provided OpenAPI spec."""
         help = self.short_help(description or self.description or DEFAULT_HELP)
@@ -485,8 +569,8 @@ class LayoutGenerator:
         if skipped:
             logger.info(f"Skipped {skipped} deprecated operations")
 
-        # try to condense
-        main = self.condense(main)
+        # try to condense, then de-duplicate command names
+        main = self.deduplicate(self.condense(main))
 
         # finally, sort the main children
         main.children = sorted(main.children, key=lambda x: x.command)

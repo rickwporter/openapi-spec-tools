@@ -385,6 +385,219 @@ def test_condense(node: LayoutNode, expected: LayoutNode) -> None:
     assert expected.as_dict() == result.as_dict()
 
 
+def _op(command: str, identifier: str) -> LayoutNode:
+    return LayoutNode(command=command, identifier=identifier)
+
+
+def _group(command: str, children: list[LayoutNode]) -> LayoutNode:
+    return LayoutNode(command=command, identifier=command, children=children)
+
+
+def _oas_paths(paths: dict[str, Any]) -> dict[str, Any]:
+    return {PATHS: paths}
+
+
+SHOW_LIST_OAS = _oas_paths({
+    "/accounts": {"get": {OP_ID: "getAccounts"}},
+    "/accounts/{accountId}": {"get": {OP_ID: "getAccount"}},
+    "/orgs/{orgId}/accounts": {"get": {OP_ID: "getOrgAccounts"}},
+    "/orgs/{orgId}/accounts/{accountId}": {"get": {OP_ID: "getOrgAccount"}},
+    "/pets": {"get": {OP_ID: "listPets"}},
+    "/pets/{petId}": {"get": {OP_ID: "getPet"}},
+})
+
+DELETE_OAS = _oas_paths({
+    "/items/{itemId}": {"delete": {OP_ID: "deleteItem"}},
+    "/items": {"delete": {OP_ID: "deleteBulkItems"}},
+    "/widgets/{widgetId}": {"delete": {OP_ID: "deleteWidget"}},
+    "/widgets": {"delete": {OP_ID: "deleteManyWidgets"}},
+    "/gadgets/{gadgetId}": {"delete": {OP_ID: "deleteGadget"}},
+    "/gadgets": {"delete": {OP_ID: "deleteGadgets"}},
+    "/tools/{toolId}": {"delete": {OP_ID: "DeleteBulkTools"}},
+})
+
+
+@pytest.mark.parametrize(
+    ["oas", "node", "expected"],
+    [
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("show", "getAccounts"), _op("show", "getAccount")]),
+            _group("main", [_op("list", "getAccounts"), _op("show", "getAccount")]),
+            id="show-to-list",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "listPets"), _op("show", "getPet"), _op("show", "getAccount")]),
+            _group("main", [_op("list", "listPets"), _op("show", "getPet"), _op("show", "getAccount")]),
+            id="show-keeps-existing-list",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("show", "getAccount")]),
+            _group("main", [_op("show", "getAccount")]),
+            id="single-show",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("show", "getAccount"), _op("show", "getOrgAccounts")]),
+            _group("main", [_op("show", "getAccount"), _op("show", "getOrgAccounts")]),
+            id="show-tied-path-params",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("show", "missingShow"), _op("show", "getAccount")]),
+            _group("main", [_op("show", "missingShow"), _op("show", "getAccount")]),
+            id="show-unknown-operation",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group(
+                "main",
+                [
+                    _group("accounts", [_op("show", "getAccount"), _op("show", "getAccounts")]),
+                ],
+            ),
+            _group(
+                "main",
+                [
+                    _group("accounts", [_op("list", "getAccounts"), _op("show", "getAccount")]),
+                ],
+            ),
+            id="nested-show-to-list",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "getAccounts"), _op("list", "getAccount")]),
+            _group("main", [_op("list", "getAccounts"), _op("show", "getAccount")]),
+            id="list-to-show",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "listPets"), _op("list", "getPet"), _op("show", "getAccount")]),
+            _group("main", [_op("list", "listPets"), _op("list", "getPet"), _op("show", "getAccount")]),
+            id="list-keeps-existing-show",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "getAccounts")]),
+            _group("main", [_op("list", "getAccounts")]),
+            id="single-list",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "getAccount"), _op("list", "getOrgAccounts")]),
+            _group("main", [_op("list", "getAccount"), _op("list", "getOrgAccounts")]),
+            id="list-tied-path-params",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group("main", [_op("list", "missingList"), _op("list", "getAccount")]),
+            _group("main", [_op("list", "missingList"), _op("list", "getAccount")]),
+            id="list-unknown-operation",
+        ),
+        pytest.param(
+            SHOW_LIST_OAS,
+            _group(
+                "main",
+                [
+                    _group("accounts", [_op("list", "getAccount"), _op("list", "getAccounts")]),
+                ],
+            ),
+            _group(
+                "main",
+                [
+                    _group("accounts", [_op("list", "getAccounts"), _op("show", "getAccount")]),
+                ],
+            ),
+            id="nested-list-to-show",
+        ),
+        pytest.param(
+            DELETE_OAS,
+            _group("main", [_op("delete", "deleteItem"), _op("delete", "deleteBulkItems")]),
+            _group("main", [_op("delete", "deleteItem"), _op("delete-bulk", "deleteBulkItems")]),
+            id="delete-bulk",
+        ),
+        pytest.param(
+            DELETE_OAS,
+            _group("main", [_op("delete", "deleteWidget"), _op("delete", "deleteManyWidgets")]),
+            _group("main", [_op("delete", "deleteWidget"), _op("delete-many", "deleteManyWidgets")]),
+            id="delete-many",
+        ),
+        pytest.param(
+            DELETE_OAS,
+            _group("main", [_op("delete", "deleteGadget"), _op("delete", "deleteGadgets")]),
+            _group("main", [_op("delete", "deleteGadget"), _op("delete", "deleteGadgets")]),
+            id="delete-no-suffix",
+        ),
+        pytest.param(
+            DELETE_OAS,
+            _group("main", [_op("delete", "deleteBulkItems")]),
+            _group("main", [_op("delete", "deleteBulkItems")]),
+            id="single-delete-bulk",
+        ),
+        pytest.param(
+            DELETE_OAS,
+            _group("main", [_op("delete", "deleteItem"), _op("delete", "DeleteBulkTools")]),
+            _group("main", [_op("delete", "deleteItem"), _op("delete-bulk", "DeleteBulkTools")]),
+            id="delete-bulk-case",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("show", "getItem")]),
+            _group("main", [_op("create", "createItem"), _op("show", "getItem")]),
+            id="unchanged",
+        ),
+    ],
+)
+def test_deduplicate(oas: dict[str, Any], node: LayoutNode, expected: LayoutNode) -> None:
+    uut = LayoutGenerator(oas)
+    result = uut.deduplicate(node)
+    assert expected.as_dict() == result.as_dict()
+
+
+def test_generate_deduplicates_show_and_delete():
+    oas = {
+        PATHS: {
+            "/accounts": {
+                "get": {OP_ID: "getAccounts"},
+                "delete": {OP_ID: "deleteManyAccounts"},
+            },
+            "/accounts/{accountId}": {
+                "get": {OP_ID: "getAccount"},
+                "delete": {OP_ID: "deleteAccount"},
+            },
+        },
+    }
+    node = LayoutGenerator(oas).generate()
+    accounts = node.find("accounts")
+    assert [(op.command, op.identifier) for op in accounts.operations()] == [
+        ("delete", "deleteAccount"),
+        ("delete-many", "deleteManyAccounts"),
+        ("list", "getAccounts"),
+        ("show", "getAccount"),
+    ]
+
+
+def test_generate_deduplicates_list():
+    oas = {
+        PATHS: {
+            "/accounts": {
+                "get": {OP_ID: "listAccounts"},
+            },
+            "/accounts/{accountId}": {
+                "get": {OP_ID: "listAccount"},
+            },
+        },
+    }
+    node = LayoutGenerator(oas).generate()
+    accounts = node.find("accounts")
+    assert [(op.command, op.identifier) for op in accounts.operations()] == [
+        ("list", "listAccounts"),
+        ("show", "listAccount"),
+    ]
+
+
 def test_generate_pets(caplog: pytest.LogCaptureFixture):
     oas = open_oas(asset_filename("pet.yaml"))
 

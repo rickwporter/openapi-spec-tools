@@ -8,7 +8,7 @@ The generation of a layout file is covered first, since it is likely most intere
 
 ## Generating a Layout File
 
-`layout suggest` writes a starting layout from an OpenAPI specification. Path segments become commands, and each operation becomes a command under that path. Treat the file as a draft: command names can collide, and a path with one operation can leave an extra layer (for example `deploy list` where `deploy` is the command you want). Run `layout check` and edit the file before generating a CLI.
+`layout suggest` writes a starting layout from an OpenAPI specification. Path segments become commands, and each operation becomes a command under that path. Treat the file as a draft: some command names can still collide, and a path with one operation can leave an extra layer (for example `deploy list` where `deploy` is the command you want). Run `layout check` and edit the file before generating a CLI.
 
 ```terminal
 layout suggest openapi.yaml layout.yaml --config layout_config.yaml
@@ -25,6 +25,8 @@ layout suggest openapi.yaml layout.yaml --config layout_config.yaml
 | `--indent` | Spaces used to indent each level. Defaults to 4. |
 
 Each remaining path segment is converted to kebab-case and becomes a command or sub-command. A command that has a single operation and no sub-commands is flattened, so the parent command points at that operation.
+
+After flattening, duplicate command names are adjusted when the operations make the choice clear. If a group has more than one `show` command and no `list` command, the `show` whose path has the fewest parameters is renamed to `list`. If a group has more than one `list` command and no `show` command, the `list` whose path has the most parameters is renamed to `show`. If a group has more than one `delete` command, a `delete` whose `operationId` contains `bulk` or `many` is renamed to `delete-bulk` or `delete-many`.
 
 ### Configuration File
 
