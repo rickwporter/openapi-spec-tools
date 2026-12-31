@@ -1,0 +1,18 @@
+openapi: "3.0.0"
+info:
+  title: Unknown types
+  version: "1.0.0"
+paths:
+  /pets/{pet_id}:
+    get:
+      operationId: showPet
+      summary: Show a pet
+      parameters:
+        - name: pet_id
+          in: path
+          required: true
+          schema:
+            type: bogus
+      responses:
+        "200":
+          description: ok

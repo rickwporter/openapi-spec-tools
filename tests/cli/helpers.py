@@ -4,6 +4,9 @@ DUPLICATE_ERRORS = """\
 ERROR: Duplicate arguments for showPet: pet_id
 ERROR: Duplicate arguments for showVet: vet_id
 """
+UNKNOWN_ERRORS = """\
+ERROR: Unknown parameter type for showPet: pet_id
+"""
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 

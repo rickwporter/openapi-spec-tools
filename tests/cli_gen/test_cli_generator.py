@@ -4,6 +4,8 @@ from typing import Any
 
 import pytest
 
+from openapi_spec_tools.base_gen.config import ErrorHandling
+from openapi_spec_tools.base_gen.exceptions import CodeGeneration
 from openapi_spec_tools.cli_gen.cli_generator import CliGenerator
 from openapi_spec_tools.cli_gen.config import CliConfig
 from openapi_spec_tools.core.utils import map_operations
@@ -76,6 +78,7 @@ def test_standard_imports():
     text = uut.standard_imports(operations=True, include_json=True)
     assert "from cli_package import _json as _j" in text
     assert text.index("import _exceptions") < text.index("import _json") < text.index("import _logging")
+    assert "from typing import Any" not in text
 
 
 def test_subcommand_imports():
@@ -1059,6 +1062,121 @@ def test_function_header_params():
     assert "# initialize hard-coded values" in text
     assert "has_param = 23" in text  # initialization
     assert "if has_param is None" in text  # still checks missing
+
+
+def test_function_definition_unknown_type() -> None:
+    oas = open_oas(asset_filename("pets_unknown.yaml"))
+    item = LayoutNode(command="show-pet", identifier="showPet")
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+    text = uut.function_definition(item)
+
+    assert "pet_id: Annotated[Any, typer.Argument(show_default=False)]" in text
+    assert ["Unknown parameter type for showPet: pet_id"] == uut.errors
+    assert "from typing import Any" not in uut.standard_imports(operations=True)
+
+    immediate = CliGenerator(
+        package_name="cli_package",
+        oas=oas,
+        error_handling=ErrorHandling.IMMEDIATE,
+    )
+    with pytest.raises(CodeGeneration, match="Unknown parameter type for showPet: pet_id"):
+        immediate.function_definition(item)
+
+
+def test_cli_object_parameter_is_unknown() -> None:
+    uut = CliGenerator(package_name="cli_package", oas={})
+    assert uut.is_unknown_parameter_type("Any")
+    assert uut.is_unknown_parameter_type("Any | None")
+    assert uut.is_unknown_parameter_type("dict[str, Any]")
+    assert uut.is_unknown_parameter_type("list[dict[str, Any]]")
+    assert not uut.is_unknown_parameter_type("str")
+    assert not uut.is_unknown_parameter_type("list[str]")
+    assert not uut.is_unknown_parameter_type("Anything")
+    assert not uut.is_unknown_parameter_type("Company")
+
+    uut.check_unknown_types(
+        "getRecent",
+        [
+            'properties: Annotated[dict[str, Any] | None, typer.Option(show_default=False)] = None',
+            "_api_key: _a.ApiKeyOption = None",
+        ],
+    )
+    assert ["Unknown parameter type for getRecent: properties"] == uut.errors
+
+
+UNKNOWN_MESSAGE = "Unknown parameter type for showPet: pet_id"
+KNOWN_ARG = "pet_id: Annotated[str, typer.Argument(show_default=False)]"
+UNKNOWN_ARG = "pet_id: Annotated[Any, typer.Argument(show_default=False)]"
+
+
+def test_annotated_pytype() -> None:
+    uut = CliGenerator(package_name="cli_package", oas={})
+    assert "str" == uut.annotated_pytype(KNOWN_ARG)
+    assert "Any" == uut.annotated_pytype(UNKNOWN_ARG)
+    assert "dict[str, Any] | None" == uut.annotated_pytype(
+        'properties: Annotated[dict[str, Any] | None, typer.Option(show_default=False)] = None'
+    )
+    assert uut.annotated_pytype("_api_key: _a.ApiKeyOption = None") is None
+    assert uut.annotated_pytype("pet_id: Annotated[str]") is None
+    assert uut.annotated_pytype("pet_id: Annotated[list[str]") is None
+    assert uut.annotated_pytype("pet_id: Annotated[str,]") is None
+
+
+def test_check_unknown_types(caplog: pytest.LogCaptureFixture) -> None:
+    uut = CliGenerator(package_name="cli_package", oas={}, error_handling=ErrorHandling.IGNORE)
+    with caplog.at_level("ERROR"):
+        uut.check_unknown_types("showPet", [KNOWN_ARG, "_api_key: _a.ApiKeyOption = None"])
+    assert [] == [record.message for record in caplog.records]
+    assert [] == uut.errors
+
+    caplog.clear()
+    with caplog.at_level("ERROR"):
+        uut.check_unknown_types("showPet", [UNKNOWN_ARG])
+        assert [UNKNOWN_MESSAGE] == [record.message for record in caplog.records]
+        assert [] == uut.errors
+
+    uut.error_handling = ErrorHandling.DEFER
+    caplog.clear()
+    with caplog.at_level("ERROR"):
+        uut.check_unknown_types("showPet", [UNKNOWN_ARG])
+        assert [UNKNOWN_MESSAGE] == [record.message for record in caplog.records]
+        assert [UNKNOWN_MESSAGE] == uut.errors
+
+    uut.error_handling = ErrorHandling.IMMEDIATE
+    uut.errors.clear()
+    caplog.clear()
+    with (
+        caplog.at_level("ERROR"),
+        pytest.raises(CodeGeneration, match=UNKNOWN_MESSAGE)
+    ):
+        uut.check_unknown_types("showPet", [UNKNOWN_ARG])
+        assert [UNKNOWN_MESSAGE] == [record.message for record in caplog.records]
+
+
+def test_check_unknown_types_reports_body_and_collections() -> None:
+    uut = CliGenerator(package_name="cli_package", oas={}, error_handling=ErrorHandling.DEFER)
+    uut.check_unknown_types(
+        "updatePet",
+        [
+            'payload: Annotated[Any | None, typer.Option(show_default=False)] = None',
+            'name: Annotated[str | None, typer.Option(show_default=False)] = None',
+        ],
+    )
+    assert ["Unknown parameter type for updatePet: payload"] == uut.errors
+
+    uut.errors.clear()
+    uut.check_unknown_types(
+        "listPets",
+        ['tags: Annotated[list[Any] | None, typer.Option(show_default=False)] = None'],
+    )
+    assert ["Unknown parameter type for listPets: tags"] == uut.errors
+
+    uut.errors.clear()
+    uut.check_unknown_types(
+        "showPet",
+        ['kind: Annotated[Anything | None, typer.Option(show_default=False)] = None'],
+    )
+    assert [] == uut.errors
 
 
 def test_main():

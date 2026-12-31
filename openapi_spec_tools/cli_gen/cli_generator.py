@@ -1,5 +1,6 @@
 """Declares the Generator class that is used for most of the CLi generation capability."""
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,11 @@ from openapi_spec_tools.core import operation_is_deprecated
 from openapi_spec_tools.layout import LayoutNode
 
 logger = get_logger(__name__)
+
+# Generated CLI args look like: name: Annotated[<type>, typer.Option(...)].
+# Nested commas in types such as dict[str, Any] stay inside the captured type.
+_ANNOTATED_PYTYPE = re.compile(r"Annotated\[(.+?),\s*typer\.")
+_STANDALONE_ANY = re.compile(r"\bAny\b")
 
 
 class CliGenerator(BaseGenerator):
@@ -234,6 +240,44 @@ if __name__ == "__main__":
             args.append('_raw_body: _a.RawBodyOption = None')
         return args
 
+    def annotated_pytype(self, argument: str) -> str | None:
+        """Return the type from an ``Annotated[...]`` CLI argument line.
+
+        Lines that do not match ``Annotated[<type>, typer.`` are ignored.
+        """
+        match = _ANNOTATED_PYTYPE.search(argument)
+        if not match:
+            return None
+        return match.group(1).strip()
+
+    def is_unknown_parameter_type(self, py_type: str) -> bool:
+        """Return whether a CLI parameter type uses standalone ``Any``.
+
+        Typer cannot handle ``Any`` or object types such as ``dict[str, Any]``.
+        """
+        return bool(_STANDALONE_ANY.search(py_type))
+
+    def check_unknown_types(self, op_id: str, arguments: list[str]) -> None:
+        """Record CLI arguments whose Python type cannot be determined.
+
+        Every mode logs the error. Ignore then continues. Immediate raises
+        CodeGeneration. Defer stores the message for the caller to report.
+        """
+        unknown = []
+        for line in arguments:
+            py_type = self.annotated_pytype(line)
+            if py_type is None:
+                continue
+            if self.is_unknown_parameter_type(py_type):
+                unknown.append(line.split(":", 1)[0].strip())
+
+        names = sorted(set(unknown))
+        if not names:
+            return
+
+        message = f"Unknown parameter type for {op_id}: {', '.join(names)}"
+        self.add_error(message)
+
     def include_raw_body(self, body_params: dict[str, Any]) -> bool:
         """Return whether this command accepts an unchecked JSON body."""
         if not self.raw_body:
@@ -275,8 +319,7 @@ if __name__ == "__main__":
         enum_values = prop.get(OasField.ENUM)
         py_type = self.get_parameter_pytype(prop)
         if not py_type:
-            # log an error and use 'Any'
-            logger.error(f"Unable to determine Python type for {prop}")
+            # Typer cannot handle Any, so keep the fallback without importing it.
             py_type = 'Any'
 
         typer_args = []
@@ -542,6 +585,7 @@ if __name__ == "__main__":
             command_args.append(f'short_help="{short_help}"')
 
         logger.debug(f"{func_name}({len(path_params)} path, {len(query_params)} query, {len(body_params)} body)")
+        self.check_unknown_types(node.identifier, func_args)
         self.check_duplicates(node.identifier, func_args)
 
         hardcoded_values = self.initialize_hardcoded(node.hardcoded)
