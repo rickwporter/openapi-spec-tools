@@ -2,7 +2,7 @@
 
 This tool provides some OpenAPI spec analysis and modification functionality.
 
-Much of the work is done in the `utils.py`, while the `oas.py` provides a CLI wrapper over many of the functions. The intention is to allow the `utils.py` to grow with functionality that can be readily imported without using the CLI. 
+Much of the work is done in `openapi_spec_tools/core/utils.py`, while `openapi_spec_tools/cli/oas.py` provides a CLI wrapper over many of the functions. The intention is to allow `openapi_spec_tools/core/utils.py` to grow with functionality that can be readily imported without using the CLI. 
 
 This section highlights some of the reasons for these tools.
 

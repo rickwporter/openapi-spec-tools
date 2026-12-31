@@ -116,13 +116,13 @@ Not all services do a good job of adhering to their OpenAPI specification. For e
 
 The modules whose names start with an underscore (`_`) are modules that get "copied" to the projects using the API generation. These modules can refer to other modules with the leading underscore in the name, but should not refer to the modules without the leading underscore.
 
-Here are some quick explanations of the modules:
-* `cli/api_gen` - code for the `api-gen` commands. This should remain rather thin -- most utility functions should live (and be tested) elsewhere such that other developers can use them
-* `api_generator` - contains the `ApiGenerator` class with shared logic for generating API modules
-* `flat_generator` - generates functions that unroll request body properties
-* `property_generator` - generates functions that take top-level request body properties
-* `opaque_generator` - generates functions that take the request body as a single argument
-* `api_project` - writes the project files for a generated API package
+Here are some quick explanations of the `openapi_spec_tools` modules:
+* `cli/api_gen` - code for the `api-gen` CLI commands. This should remain rather thin -- most utility functions should live (and be tested) elsewhere such that other developers can use them
+* `api_gen/api_project` - writes the project files for a generated API package
+* `api_gen/api_generator` - contains the `ApiGenerator` class with shared logic for generating API modules
+* `api_gen/flat_generator` - generates functions that unroll request body properties
+* `api_gen/property_generator` - generates functions that take top-level request body properties
+* `api_gen/opaque_generator` - generates functions that take the request body as a single argument
 
 Shared generation behavior lives in `base_gen`.
 

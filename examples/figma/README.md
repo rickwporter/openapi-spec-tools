@@ -68,4 +68,4 @@ The CLI is generated based on a layout file. For this project, an initial sugges
 * `gen_config.yaml` - provide additional inputs to CLI code generator
     * `package_name` - determines Python package name
     * `hide_deprecated` - tells CLI generator to show the deprecated command (e.g. `projects`)
-* `figma_cil/` - directory with the generated code
+* `figma_cli/` - directory with the generated code

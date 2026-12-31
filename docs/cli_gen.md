@@ -78,18 +78,17 @@ Not all services do a good job of adhering to their OpenAPI specification. For e
 
 The modules whose names start with an underscore (`_`) are modules that get "copied" to the projects using the CLI generation. These modules can refer to other modules with the leading underscore in the name, but should not refer to the modules without the leading underscore. 
 
-Here are some quick explanations of the modules:
-* `cli` - code for the `cli-gen` commands. This should remain rather thin -- most utility functions should live (and be tested) elsewhere such that other developers can use them
-* `constants` - only current use-case is the `cli-gen` log class name (avoids circular dependencies)
-* `files` - utilities to create/copy files
-* `generator` - contains the `Generator` class with bulk of logic for generating CLI
-* `layout_types` - enumeration and data class definitions for layout object
-* `layout` - functions for reading a JSON or YAML layout file and parsing into tree of layout objects
-* `utils` - small utility functions which should be language agnostic
+Here are some quick explanations of the `openapi_spec_tools` modules:
+* `cli/cli_gen` - code for the `cli-gen` commands. This should remain rather thin -- most utility functions should live (and be tested) elsewhere such that other developers can use them
+* `cli_gen/cli_project` - writes the project files for a generated CLI package
+* `cli_gen/cli_generator` - contains the `CliGenerator` class with bulk of logic for generating CLI code
+* `cli_gen/files` - utilities to create/copy CLI files
+
+Shared generation behavior lives in `base_gen`.
 
 ### Extension
 
-The `Generator` was done in an object-oriented fashion to allow for easier extensions by others if they decide to fork the repository. Some utility functions were left out of the object-oriented, but those should not be anything where an override is needed.
+The `CliGenerator` was done in an object-oriented fashion to allow for easier extensions by others if they decide to fork the repository. Some utility functions were left out of the object-oriented, but those should not be anything where an override is needed.
 
 The OpenAPI spec objects are treated as dictionaries to allow for easier extension. This means your additional properties should be forwarded to the point where you can use those in CLI generation.
 

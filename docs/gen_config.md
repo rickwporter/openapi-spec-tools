@@ -63,4 +63,4 @@ These options apply to API generation only.
 
 ## Example
 
-Currently, the `examples/cloudtruth-gen-cli/` uses a configuration file ([config.yaml](../examples/cloudtruth-gen-cli/config.yaml)) for CLI generation.
+Currently, the `examples/cloudtruth-gen-cli/` uses a configuration file ([gen_config.yaml](../examples/cloudtruth-gen-cli/gen_config.yaml)) for CLI generation.
