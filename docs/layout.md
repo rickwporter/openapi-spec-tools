@@ -26,7 +26,7 @@ layout suggest openapi.yaml layout.yaml --config layout_config.yaml
 
 Each remaining path segment is converted to kebab-case and becomes a command or sub-command. A command that has a single operation and no sub-commands is flattened, so the parent command points at that operation.
 
-After flattening, duplicate command names are adjusted when the operations make the choice clear. If a group has more than one `show` command and no `list` command, the `show` whose path has the fewest parameters is renamed to `list`. If a group has more than one `list` command and no `show` command, the `list` whose path has the most parameters is renamed to `show`. If a group has more than one `delete` command, a `delete` whose `operationId` contains `bulk` or `many` is renamed to `delete-bulk` or `delete-many`.
+After flattening, duplicate command names are adjusted when the operations make the choice clear. If a group has more than one `show` command and no `list` command, the `show` whose path has the fewest parameters is renamed to `list`. If a group has more than one `list` command and no `show` command, the `list` whose path has the most parameters is renamed to `show`. If a group has more than one `create`, `update`, `delete`, `set`, `list`, or `show` command, an operation whose `operationId` has a part named `bulk`, `many`, `one`, or `all` is renamed by appending that suffix, such as `delete-bulk` or `create-all`. A name such as `createAllowance` does not match `all`.
 
 ### Configuration File
 

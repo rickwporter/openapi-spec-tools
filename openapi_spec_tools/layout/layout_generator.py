@@ -32,6 +32,9 @@ SET = "set"
 SHOW = "show"
 UPDATE = "update"
 
+DEDUP_SUFFIX_COMMANDS = (CREATE, UPDATE, DELETE, SET, LIST, SHOW)
+COMMAND_SUFFIXES = ("bulk", "many", "one", "all")
+
 DEFAULT_HELP = "CLI to manage your application"
 DEFAULT_MAX_HELP_LENGTH = 80
 DEFAULT_OPERATION_MAP = {
@@ -446,13 +449,12 @@ class LayoutGenerator:
         return str(op_data.get(OasField.X_PATH, "")).count("{")
 
     @staticmethod
-    def _delete_suffix(op_id: str) -> str | None:
-        """Return ``bulk`` or ``many`` when that word appears in the operationId."""
-        text = op_id.lower()
-        if "bulk" in text:
-            return "bulk"
-        if "many" in text:
-            return "many"
+    def _command_suffix(op_id: str) -> str | None:
+        """Return a dedup suffix when that word is a part of the operationId."""
+        tokens = to_tokens(op_id)
+        for suffix in COMMAND_SUFFIXES:
+            if suffix in tokens:
+                return suffix
         return None
 
     def _rename_unique_path_extreme(
@@ -477,7 +479,7 @@ class LayoutGenerator:
             matches[0].command = command
 
     def deduplicate(self, node: LayoutNode) -> LayoutNode:
-        """Rename duplicate ``show``, ``list``, and ``delete`` commands.
+        """Rename duplicate ``show``, ``list``, ``create``, ``update``, ``delete``, and ``set`` commands.
 
         When a command group has more than one ``show`` operation and no ``list`` operation,
         the ``show`` whose path has the fewest parameters is renamed to ``list``. The rename
@@ -487,9 +489,9 @@ class LayoutGenerator:
         the ``list`` whose path has the most parameters is renamed to ``show``. The rename
         happens only when that most count belongs to exactly one operation.
 
-        When a command group has more than one ``delete`` operation, a ``delete`` whose
-        ``operationId`` contains ``bulk`` or ``many`` is renamed to ``delete-bulk`` or
-        ``delete-many``.
+        When a command group has more than one ``create``, ``update``, ``delete``, ``set``, ``list``,
+        or ``show`` operation, an operation whose ``operationId`` has a part named ``bulk``, ``many``,
+        ``one``, or ``all`` is renamed by appending that suffix, such as ``delete-bulk`` or ``create-all``.
         """
         operations = map_operations(self.paths)
         return self._deduplicate(node, operations)
@@ -511,12 +513,13 @@ class LayoutGenerator:
         if len(lists) > 1 and SHOW not in {op.command for op in ops}:
             self._rename_unique_path_extreme(lists, operations, SHOW, fewest=False)
 
-        deletes = [op for op in ops if op.command == DELETE]
-        if len(deletes) > 1:
-            for op in deletes:
-                suffix = self._delete_suffix(op.identifier)
-                if suffix:
-                    op.command = f"{DELETE}-{suffix}"
+        for command in DEDUP_SUFFIX_COMMANDS:
+            matches = [op for op in ops if op.command == command]
+            if len(matches) > 1:
+                for op in matches:
+                    suffix = self._command_suffix(op.identifier)
+                    if suffix:
+                        op.command = f"{command}-{suffix}"
 
         node.children = sorted(node.children, key=lambda x: x.command)
         return node

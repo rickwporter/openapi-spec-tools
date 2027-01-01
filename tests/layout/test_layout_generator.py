@@ -544,6 +544,156 @@ DELETE_OAS = _oas_paths({
         ),
         pytest.param(
             {},
+            _group("main", [_op("delete", "deleteItem"), _op("delete", "deleteOneItem")]),
+            _group("main", [_op("delete", "deleteItem"), _op("delete-one", "deleteOneItem")]),
+            id="delete-one",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("delete", "deleteItem"), _op("delete", "deleteAllItems")]),
+            _group("main", [_op("delete", "deleteItem"), _op("delete-all", "deleteAllItems")]),
+            id="delete-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("create", "createBulkItems")]),
+            _group("main", [_op("create", "createItem"), _op("create-bulk", "createBulkItems")]),
+            id="create-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("create", "createManyItems")]),
+            _group("main", [_op("create", "createItem"), _op("create-many", "createManyItems")]),
+            id="create-many",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("create", "createOneItem")]),
+            _group("main", [_op("create", "createItem"), _op("create-one", "createOneItem")]),
+            id="create-one",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("create", "createAllItems")]),
+            _group("main", [_op("create", "createItem"), _op("create-all", "createAllItems")]),
+            id="create-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createAllowance"), _op("create", "createAllowanceOne")]),
+            _group("main", [_op("create", "createAllowance"), _op("create-one", "createAllowanceOne")]),
+            id="create-allowance-one",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createItem"), _op("create", "createItems")]),
+            _group("main", [_op("create", "createItem"), _op("create", "createItems")]),
+            id="create-no-suffix",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("create", "createBulkItems")]),
+            _group("main", [_op("create", "createBulkItems")]),
+            id="single-create-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateItem"), _op("update", "updateBulkItems")]),
+            _group("main", [_op("update", "updateItem"), _op("update-bulk", "updateBulkItems")]),
+            id="update-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateItem"), _op("update", "updateManyItems")]),
+            _group("main", [_op("update", "updateItem"), _op("update-many", "updateManyItems")]),
+            id="update-many",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateItem"), _op("update", "updateOneItem")]),
+            _group("main", [_op("update", "updateItem"), _op("update-one", "updateOneItem")]),
+            id="update-one",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateItem"), _op("update", "updateAllItems")]),
+            _group("main", [_op("update", "updateItem"), _op("update-all", "updateAllItems")]),
+            id="update-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateItem"), _op("update", "updateItems")]),
+            _group("main", [_op("update", "updateItem"), _op("update", "updateItems")]),
+            id="update-no-suffix",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("update", "updateBulkItems")]),
+            _group("main", [_op("update", "updateBulkItems")]),
+            id="single-update-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setItem"), _op("set", "setBulkItems")]),
+            _group("main", [_op("set", "setItem"), _op("set-bulk", "setBulkItems")]),
+            id="set-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setItem"), _op("set", "setManyItems")]),
+            _group("main", [_op("set", "setItem"), _op("set-many", "setManyItems")]),
+            id="set-many",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setItem"), _op("set", "setOneItem")]),
+            _group("main", [_op("set", "setItem"), _op("set-one", "setOneItem")]),
+            id="set-one",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setItem"), _op("set", "setAllItems")]),
+            _group("main", [_op("set", "setItem"), _op("set-all", "setAllItems")]),
+            id="set-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setItem"), _op("set", "setItems")]),
+            _group("main", [_op("set", "setItem"), _op("set", "setItems")]),
+            id="set-no-suffix",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("set", "setBulkItems")]),
+            _group("main", [_op("set", "setBulkItems")]),
+            id="single-set-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("list", "listItems"), _op("list", "listAllItems")]),
+            _group("main", [_op("list", "listItems"), _op("list-all", "listAllItems")]),
+            id="list-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("show", "getItem"), _op("show", "getAllItems")]),
+            _group("main", [_op("show", "getItem"), _op("show-all", "getAllItems")]),
+            id="show-all",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("list", "listItems"), _op("list", "listBulkItems")]),
+            _group("main", [_op("list", "listItems"), _op("list-bulk", "listBulkItems")]),
+            id="list-bulk",
+        ),
+        pytest.param(
+            {},
+            _group("main", [_op("show", "getItem"), _op("show", "getManyItems")]),
+            _group("main", [_op("show", "getItem"), _op("show-many", "getManyItems")]),
+            id="show-many",
+        ),
+        pytest.param(
+            {},
             _group("main", [_op("create", "createItem"), _op("show", "getItem")]),
             _group("main", [_op("create", "createItem"), _op("show", "getItem")]),
             id="unchanged",
@@ -576,6 +726,63 @@ def test_generate_deduplicates_show_and_delete():
         ("delete-many", "deleteManyAccounts"),
         ("list", "getAccounts"),
         ("show", "getAccount"),
+    ]
+
+
+def test_generate_deduplicates_create_update_and_set():
+    oas = {
+        PATHS: {
+            "/accounts": {
+                "post": {OP_ID: "createAllAccounts"},
+                "patch": {OP_ID: "updateAllAccounts"},
+                "put": {OP_ID: "setAllAccounts"},
+            },
+            "/accounts/{accountId}": {
+                "post": {OP_ID: "createAccount"},
+                "patch": {OP_ID: "updateAccount"},
+                "put": {OP_ID: "setAccount"},
+            },
+        },
+    }
+    node = LayoutGenerator(oas).generate()
+    accounts = node.find("accounts")
+    assert [(op.command, op.identifier) for op in accounts.operations()] == [
+        ("create", "createAccount"),
+        ("create-all", "createAllAccounts"),
+        ("set", "setAccount"),
+        ("set-all", "setAllAccounts"),
+        ("update", "updateAccount"),
+        ("update-all", "updateAllAccounts"),
+    ]
+
+
+def test_generate_deduplicates_list_and_show_suffixes():
+    oas = {
+        PATHS: {
+            "/accounts/{accountId}": {
+                "get": {OP_ID: "listAccounts"},
+            },
+            "/accounts/{accountName}": {
+                "get": {OP_ID: "listAllAccounts"},
+            },
+            "/owners/{ownerId}": {
+                "get": {OP_ID: "getOwner"},
+            },
+            "/owners/{ownerName}": {
+                "get": {OP_ID: "getAllOwners"},
+            },
+        },
+    }
+    node = LayoutGenerator(oas).generate()
+    accounts = node.find("accounts")
+    assert [(op.command, op.identifier) for op in accounts.operations()] == [
+        ("list", "listAccounts"),
+        ("list-all", "listAllAccounts"),
+    ]
+    owners = node.find("owners")
+    assert [(op.command, op.identifier) for op in owners.operations()] == [
+        ("show", "getOwner"),
+        ("show-all", "getAllOwners"),
     ]
 
 
