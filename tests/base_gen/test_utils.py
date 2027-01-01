@@ -7,7 +7,9 @@ from openapi_spec_tools.base_gen.utils import replace_special
 from openapi_spec_tools.base_gen.utils import set_missing
 from openapi_spec_tools.base_gen.utils import shallow
 from openapi_spec_tools.base_gen.utils import to_camel_case
+from openapi_spec_tools.base_gen.utils import to_kebab_case
 from openapi_spec_tools.base_gen.utils import to_snake_case
+from openapi_spec_tools.base_gen.utils import to_tokens
 
 
 @pytest.mark.parametrize(
@@ -40,6 +42,40 @@ def test_snake_case(text, expected):
 )
 def test_camel_case(text, expected):
     assert expected == to_camel_case(text)
+
+
+@pytest.mark.parametrize(
+    ["text", "expected"],
+    [
+        pytest.param("", "", id="empty"),
+        pytest.param("foo", "foo", id="unchanged"),
+        pytest.param("fooBar", "foo-bar", id="simple"),
+        pytest.param("snaFooBar", "sna-foo-bar", id="two"),
+        pytest.param("SNAFoo", "sna-foo", id="multi-caps"),
+        pytest.param("sna_foo", "sna-foo", id="snake"),
+        pytest.param("sna-foo", "sna-foo", id="kebab"),
+        pytest.param("SnaFooBar123_MORE", "sna-foo-bar123-more", id="numbers"),
+    ]
+)
+def test_kebab_case(text, expected):
+    assert expected == to_kebab_case(text)
+
+
+@pytest.mark.parametrize(
+    ["text", "expected"],
+    [
+        pytest.param("", [], id="empty"),
+        pytest.param("foo", ["foo"], id="unchanged"),
+        pytest.param("fooBar", ["foo", "bar"], id="simple"),
+        pytest.param("snaFooBar", ["sna", "foo", "bar"], id="two"),
+        pytest.param("SNAFoo", ["sna", "foo"], id="multi-caps"),
+        pytest.param("sna_foo", ["sna", "foo"], id="snake"),
+        pytest.param("SnaFooBar123_MORE", ["sna", "foo", "bar123", "more"], id="numbers"),
+        pytest.param("_foo__bar_", ["foo", "bar"], id="empty-tokens"),
+    ]
+)
+def test_tokens(text, expected):
+    assert expected == to_tokens(text)
 
 
 @pytest.mark.parametrize(

@@ -6,7 +6,9 @@ from datetime import timezone
 from typing import Any
 
 from openapi_spec_tools.base_gen.utils import simple_escape
+from openapi_spec_tools.base_gen.utils import to_kebab_case
 from openapi_spec_tools.base_gen.utils import to_snake_case
+from openapi_spec_tools.base_gen.utils import to_tokens
 from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
 from openapi_spec_tools.core import ContentType
 from openapi_spec_tools.core import HttpMethod
@@ -136,7 +138,7 @@ class LayoutGenerator:
     @staticmethod
     def parts_to_commands(path_parts: list[str]) -> list[str]:
         """Convert list of path parts to list of commands."""
-        return [to_snake_case(part).replace("_", "-") for part in path_parts]
+        return [to_kebab_case(part) for part in path_parts]
 
     @staticmethod
     def commands_to_identifier(commands: list[str]) -> str:
@@ -240,7 +242,7 @@ class LayoutGenerator:
         if _method == "get" and pagination:
             return LIST
 
-        operation = [_ for _ in to_snake_case(op_id).split('_') if _]
+        operation = to_tokens(op_id)
         begin = operation[0]
         if begin in self.common_ops:
             return self.common_ops.get(begin)

@@ -28,6 +28,7 @@ from openapi_spec_tools.base_gen.utils import quoted
 from openapi_spec_tools.base_gen.utils import replace_special
 from openapi_spec_tools.base_gen.utils import simple_escape
 from openapi_spec_tools.base_gen.utils import to_camel_case
+from openapi_spec_tools.base_gen.utils import to_kebab_case
 from openapi_spec_tools.base_gen.utils import to_snake_case
 from openapi_spec_tools.core import DEFAULT_SUPPORTED_CONTENT
 from openapi_spec_tools.core import NULL_TYPES
@@ -226,8 +227,8 @@ class BaseGenerator:
 
     def option_name(self, s: str) -> str:
         """Get the typer option name for the provided string."""
-        value = to_snake_case(replace_special(s))
-        return "--" + value.rstrip("_").replace("_", "-")
+        value = to_kebab_case(replace_special(s))
+        return "--" + value.rstrip("-")
 
     def shebang(self) -> str:
         """Get the shebang line that goes at the top of each file."""

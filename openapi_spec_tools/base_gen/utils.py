@@ -24,6 +24,16 @@ def to_camel_case(text: str) -> str:
     return re.sub(r'_([a-z])', lambda match: match.group(1).upper(), text)
 
 
+def to_kebab_case(text: str) -> str:
+    """Convert provided text to a-kebab-case value."""
+    return to_snake_case(text).replace("_", "-")
+
+
+def to_tokens(text: str) -> list[str]:
+    """Convert provided text to ["a", "list", "of", "strings"]."""
+    return [_ for _ in to_snake_case(text).split('_') if _]
+
+
 def maybe_quoted(item: Any) -> str:
     """Add leading/trailing quotes to an item of type string, otherwise just convert item to a string."""
     if isinstance(item, str):
