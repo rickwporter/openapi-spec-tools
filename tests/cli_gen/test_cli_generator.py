@@ -1064,6 +1064,24 @@ def test_function_header_params():
     assert "if has_param is None" in text  # still checks missing
 
 
+def test_function_definition_missing_path_parameter() -> None:
+    oas = open_oas(asset_filename("pets_missing.yaml"))
+    item = LayoutNode(command="migrate-pet", identifier="migratePet")
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+    text = uut.function_definition(item)
+
+    assert "pet_id" in text
+    assert ["Missing path parameter for migratePet: petId"] == uut.errors
+
+    immediate = CliGenerator(
+        package_name="cli_package",
+        oas=oas,
+        error_handling=ErrorHandling.IMMEDIATE,
+    )
+    with pytest.raises(CodeGeneration, match="Missing path parameter for migratePet: petId"):
+        immediate.function_definition(item)
+
+
 def test_function_definition_unknown_type() -> None:
     oas = open_oas(asset_filename("pets_unknown.yaml"))
     item = LayoutNode(command="show-pet", identifier="showPet")
@@ -1151,6 +1169,16 @@ def test_check_unknown_types(caplog: pytest.LogCaptureFixture) -> None:
     ):
         uut.check_unknown_types("showPet", [UNKNOWN_ARG])
         assert [UNKNOWN_MESSAGE] == [record.message for record in caplog.records]
+
+
+def test_function_definition_path_level_parameter() -> None:
+    oas = open_oas(asset_filename("pets_missing.yaml"))
+    item = LayoutNode(command="show-pet", identifier="showPet")
+    uut = CliGenerator(package_name="cli_package", oas=oas)
+    text = uut.function_definition(item)
+
+    assert "pet_id: Annotated[str, typer.Argument(show_default=False)]" in text
+    assert [] == uut.errors
 
 
 def test_check_unknown_types_reports_body_and_collections() -> None:

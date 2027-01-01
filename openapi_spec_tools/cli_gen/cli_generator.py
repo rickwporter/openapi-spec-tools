@@ -585,6 +585,7 @@ if __name__ == "__main__":
             command_args.append(f'short_help="{short_help}"')
 
         logger.debug(f"{func_name}({len(path_params)} path, {len(query_params)} query, {len(body_params)} body)")
+        self.check_missing_path_parameters(node.identifier, path, path_params)
         self.check_unknown_types(node.identifier, func_args)
         self.check_duplicates(node.identifier, func_args)
 

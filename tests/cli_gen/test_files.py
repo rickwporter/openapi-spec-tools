@@ -71,13 +71,13 @@ def test_generate_node_multiple():
         ],
         "owners": [
             '@app.command("create", short_help="Create a pet owner")',
-            '@app.command("delete", short_help="Delete an owner")',
-            '@app.command("pets", short_help="List owners pets")',
-            '@app.command("update", short_help="Update an owner")',
+            '@app.command("delete", no_args_is_help=True, short_help="Delete an owner")',
+            '@app.command("pets", no_args_is_help=True, short_help="List owners pets")',
+            '@app.command("update", no_args_is_help=True, short_help="Update an owner")',
         ],
         "pets": [
             '@app.command("create", short_help="Create a pet")',
-            '@app.command("delete", short_help="Delete a pet")',
+            '@app.command("delete", no_args_is_help=True, short_help="Delete a pet")',
             '@app.command("update", no_args_is_help=True, short_help="Info for a specific pet")',
         ],
         "pets_examine":[
@@ -86,7 +86,7 @@ def test_generate_node_multiple():
         ],
         "veterinarians": [
             '@app.command("add", short_help="Create a veterinarian")',
-            '@app.command("delete", short_help="Delete a veterinarian")',
+            '@app.command("delete", no_args_is_help=True, short_help="Delete a veterinarian")',
         ],
     }
 
@@ -133,7 +133,7 @@ def test_generate_node_skip_bugged():
             'app.add_typer(owners, name="owners")',
         ],
         "pets": [
-            '@app.command("delete", short_help="Delete a pet")',
+            '@app.command("delete", no_args_is_help=True, short_help="Delete a pet")',
         ],
     }
 

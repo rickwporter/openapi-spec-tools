@@ -7,6 +7,9 @@ ERROR: Duplicate arguments for showVet: vet_id
 UNKNOWN_ERRORS = """\
 ERROR: Unknown parameter type for showPet: pet_id
 """
+MISSING_ERRORS = """\
+ERROR: Missing path parameter for migratePet: petId
+"""
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 

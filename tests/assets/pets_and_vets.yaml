@@ -29,6 +29,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
   /owners/{ownerId}:
+    parameters:
+      - name: ownerId
+        in: path
+        required: true
+        schema:
+          type: string
     delete:
       summary: Delete an owner
       operationId: deleteOwner
@@ -64,6 +70,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
   /owners/{ownerId}/pets:
+    parameters:
+      - name: ownerId
+        in: path
+        required: true
+        schema:
+          type: string
     get:
       summary: List owners pets
       operationId: listOwnerPets
@@ -171,6 +183,13 @@ paths:
       operationId: deletePetById
       tags:
         - pets
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          description: The id of the pet to retrieve
+          schema:
+            type: string
       responses:
         '204':
           description: Expected empty response for successful delete
@@ -264,6 +283,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
   /vets/{vetId}:
+    parameters:
+      - name: vetId
+        in: path
+        required: true
+        schema:
+          type: string
     delete:
       summary: Delete a veterinarian
       operationId: deleteVet

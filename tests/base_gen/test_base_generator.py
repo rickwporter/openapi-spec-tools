@@ -2031,6 +2031,72 @@ def test_check_duplicates(caplog: pytest.LogCaptureFixture) -> None:
         assert [DUPLICATE_MESSAGE] == [record.message for record in caplog.records]
 
 
+MISSING_MESSAGE = "Missing path parameter for migratePet: petId"
+
+
+def test_path_parameter_names() -> None:
+    uut = BaseGenerator(oas={}, package_name=PKG)
+    assert [] == uut.path_parameter_names("")
+    assert [] == uut.path_parameter_names("/pets")
+    assert ["petId"] == uut.path_parameter_names("/pets/{petId}/migrate")
+    assert ["orgId", "petId"] == uut.path_parameter_names("/orgs/{orgId}/pets/{petId}")
+
+
+def test_check_missing_path_parameters(caplog: pytest.LogCaptureFixture) -> None:
+    uut = BaseGenerator(oas={}, package_name=PKG, error_handling=ErrorHandling.IGNORE)
+    declared = [{NAME: "petId"}]
+    with caplog.at_level("ERROR"):
+        uut.check_missing_path_parameters("showPet", "/pets/{petId}", declared)
+        uut.check_missing_path_parameters("listPets", "/pets", [])
+    assert [] == [record.message for record in caplog.records]
+    assert [] == uut.errors
+
+    caplog.clear()
+    with caplog.at_level("ERROR"):
+        uut.check_missing_path_parameters("migratePet", "/pets/{petId}/migrate", [])
+        assert [MISSING_MESSAGE] == [record.message for record in caplog.records]
+        assert [] == uut.errors
+
+    uut.error_handling = ErrorHandling.DEFER
+    caplog.clear()
+    with caplog.at_level("ERROR"):
+        uut.check_missing_path_parameters("migratePet", "/pets/{petId}/migrate", [])
+        assert [MISSING_MESSAGE] == [record.message for record in caplog.records]
+        assert [MISSING_MESSAGE] == uut.errors
+
+    uut.error_handling = ErrorHandling.IMMEDIATE
+    uut.errors.clear()
+    caplog.clear()
+    with (
+        caplog.at_level("ERROR"),
+        pytest.raises(CodeGeneration, match=MISSING_MESSAGE),
+    ):
+        uut.check_missing_path_parameters("migratePet", "/pets/{petId}/migrate", [])
+        assert [MISSING_MESSAGE] == [record.message for record in caplog.records]
+
+
+def test_check_missing_path_parameters_reports_each_name() -> None:
+    uut = BaseGenerator(oas={}, package_name=PKG, error_handling=ErrorHandling.DEFER)
+    uut.check_missing_path_parameters("showOrgPet", "/orgs/{orgId}/pets/{petId}", [])
+    assert ["Missing path parameter for showOrgPet: orgId, petId"] == uut.errors
+
+    uut.errors.clear()
+    uut.check_missing_path_parameters(
+        "showOrgPet",
+        "/orgs/{orgId}/pets/{petId}",
+        [{NAME: "orgId"}],
+    )
+    assert ["Missing path parameter for showOrgPet: petId"] == uut.errors
+
+    uut.errors.clear()
+    uut.check_missing_path_parameters(
+        "showOrgPet",
+        "/orgs/{orgId}/pets/{orgId}",
+        [],
+    )
+    assert ["Missing path parameter for showOrgPet: orgId"] == uut.errors
+
+
 def test_add_error(caplog: pytest.LogCaptureFixture) -> None:
     message = "Duplicate arguments for updatePet: name"
 
