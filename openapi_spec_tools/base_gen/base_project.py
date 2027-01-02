@@ -296,6 +296,10 @@ class BaseProject(ABC):
         """Return Makefile variables specific to this project type."""
         return []
 
+    def makefile_layout_lint_args(self) -> str:
+        """Return extra arguments for the ``layout-lint`` check."""
+        return ""
+
     @abstractmethod
     def makefile_all(self) -> list[str]:
         """Return the Makefile ``all`` target."""
@@ -477,7 +481,7 @@ class BaseProject(ABC):
             "###########",
             "##@ Layout",
             "layout-lint:  ## Check the layout file format",
-            "\t$(UV_RUN) layout check $(LAYOUT_FILE)",
+            f"\t$(UV_RUN) layout check $(LAYOUT_FILE){self.makefile_layout_lint_args()}",
             "",
             "suggest: ## Generates the suggested layout for OAS",
             "\t$(UV_RUN) layout suggest $(OPENAPI_SPEC) $(SUGGESTED_FILE) --config $(LAYOUT_CONFIG)",
