@@ -107,6 +107,8 @@ def test_render_makefile_with_tests(temp_working_dir):
     assert "layout copy-ops $(SUGGESTED_FILE) $(LAYOUT_FILE)" in text
     assert "missing:" in text
     assert "layout-lint:" in text
+    assert "layout check $(LAYOUT_FILE)" in text
+    assert "--no-op-dups" not in text
     assert "all: suggest update regen lint install" in text
     assert "regen: cli-regen" in text
     assert "cli-regen:" in text

@@ -65,6 +65,7 @@ def test_render_makefile(temp_working_dir):
     assert "cli-gen" not in text
     assert "suggest:" in text
     assert "##@ Layout" in text
+    assert "layout check $(LAYOUT_FILE) --no-op-dups" in text
     assert "tree-suggest:" in text
     assert "layout tree $(SUGGESTED_FILE)" in text
     assert "tree-layout:" in text

@@ -67,6 +67,10 @@ class ApiProject(BaseProject):
             "```",
         ]
 
+    def makefile_layout_lint_args(self) -> str:
+        """Skip duplicate command names, which API generation does not require."""
+        return " --no-op-dups"
+
     def makefile_all(self) -> list[str]:
         """Return the API Makefile ``all`` target."""
         return ["all: install regen lint ## Perform a full cycle"]
